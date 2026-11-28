@@ -1,7 +1,8 @@
 parameters:
     level: 8
     paths:
-        - ../../shared
+        - ../../shared/Di
+        - ../../shared/Tests
         - ../ContractTest.php
         - src
         - tests

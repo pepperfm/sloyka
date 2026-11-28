@@ -27,3 +27,5 @@ Symfony DI отклонён для этого этапа, не из-за кач�
 ## Проверка
 
 17 тестов / 97 assertions для PHP-DI; 17 / 99 для Symfony DI, оба PHPStan level 8 зелёные. Циклы в отдельном процессе. Воспроизведение и матрица в research/spikes.md. Следующее действие: Tasks 9–12 с одинаковым PHP-DI в обеих HTTP-сборках.
+
+Повторная проверка после обновления latest stable 28.11.2026: Symfony DI 8.2.0 и PHPUnit 13.4.8. PHP-DI 17/97, Symfony DI 17/99; оба PHPStan exit 0. Решение сохраняется.

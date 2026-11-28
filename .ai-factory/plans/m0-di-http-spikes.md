@@ -38,6 +38,10 @@ Constraints:
 
 Open questions: выбрать DI, HTTP lifecycle и PHP baseline по эквивалентным runtime-пробам; оценить объём собственного кода, прозрачность, lifecycle и стоимость сопровождения. Сравнить с тонкой Symfony-интеграцией, если собственная композиция не даёт пользы.
 
+## Уточнение политики версий — 28.11.2026
+
+Пользователь явно выбрал latest compatible stable после релиза Symfony 8.2.0. Это уточнение заменяет исходный выбор 7.4 LTS в историческом Research Context (snapshot и hash не изменяем). Все четыре manifests/lockfiles обновлены: Symfony ^8.2, PHPUnit ^13.4; фактически Symfony 8.2.0, PHPUnit 13.4.8, PHP-DI 7.1.1, PHPStan 2.3.7. Composer validate/platform/audit прошли; общий DI-контракт повторно прошёл 34 теста / 196 assertions и PHPStan level 8. История первых проб сохранена. Дальнейшие установки проверяют latest stable и совместимость, не требуют обновления за пределами проекта.
+
 ## Границы и методика
 
 Основной план: [implementation-plan.md](../../implementation-plan.md), §3. Архитектурные ограничения: [architecture.md](../../architecture.md), §§3–6, 8, 10. DX: [developer-experience.md](../../developer-experience.md), §§2–3, 12. Правила: [RULES.md](../RULES.md), [rules/base.md](../rules/base.md).
@@ -118,25 +122,25 @@ Checkpoint означает остановку для проверки и сог
 
 ### Фаза 3. HTTP lifecycle
 
-- [ ] Task 9: Подготовить маршруты и общий HTTP-контракт. (depends on 4, 8)
+- [x] Task 9: Подготовить маршруты и общий HTTP-контракт. (depends on 4, 8)
   - Files: research/spikes/shared/Http/, research/spikes/http/*/tests/, research/spikes/http/{thin,kernel}/composer.json и composer.lock.
   - Использовать HttpFoundation Request/Response и Symfony Routing; один набор деклараций: GET /health (closure), GET /hello/{name}, числовой маршрут с constraint, POST /tasks и именованный маршрут для URL generation. Обязателен class/method handler с constructor injection, Request и typed route parameter; дополнительный явно зарегистрированный argument resolver проверяет приоритет источников. Контроллеры и middleware без глобального состояния и persistence. Добавить один выбранный в Task 8 DI в оба HTTP manifests, зафиксировать согласованные версии и lockfiles, повторить platform/audit checks; не использовать разные DI ради упрощения отдельных проб.
   - Проверять path/query separation, URL encoding, именованные URL (включая base path), приоритет статического и динамического маршрута, дубликат имени и одинакового method/path, 404/405/Allow (сравнивать множество методов), HEAD без тела на подготовленном к отправке Response, строгое преобразование route parameters (нечисловое значение, overflow, отсутствующий аргумент). Неверный constraint → 404, ошибка преобразования входного параметра → 400, ошибка конфигурации/resolver или неизвестный return type → developer error/500 без утечки деталей. Не смешивать TypeError прикладного кода с 400. Проверить непроверенный Host: не использовать его для абсолютных URL, определить доверенный host/context. Не изменять Symfony matcher.
   - Приёмка: один executable contract suite и матрица ожидаемых статусов, headers, body, результата DI и последовательности наблюдаемых эффектов используются обеими реализациями. До Task 10 обозначить обязательные сценарии и желательные возможности; не ослаблять обязательные ожидания задним числом для удобства кандидата.
 
-- [ ] Task 10: Проверить thin dispatcher. (depends on 8, 9)
+- [x] Task 10: Проверить thin dispatcher. (depends on 8, 9)
   - Files: research/spikes/http/thin/src/, tests/, phpunit.xml, phpstan.neon.
   - Минимально соединить Request, matcher, handler invocation, route/global middleware и Response. Обязательно создать class/method handler через DI из Task 9, проверить Request/route parameters/explicit resolver и приоритет источников. Проверить порядок входа/выхода middleware тестовым массивом событий (не runtime logging), short-circuit, исключения до matching, в matching, middleware, handler и нормализации. Exception boundary охватывает весь pipeline; cleanup выполняется и при исключениях. Проверить 404/405 через тот же global middleware, не только happy path.
   - Публичные HTTP-типы HttpFoundation; не создавать отдельный Request/Response или matcher. Декларативный результат страницы проверить на минимальном test-only value object и его явной нормализации, без Inertia/Vue.
   - Приёмка: общий HTTP contract suite реально исполнен; обязательные сценарии pass либо явно провалены для этого кандидата. Ошибки без раскрытия stack trace и секретов; middleware, DI, нормализация и cleanup подтверждены. Состояние запроса не переносится между вызовами в поддерживаемом режиме.
 
-- [ ] Task 11: Проверить Symfony HttpKernel. (depends on 8, 9)
+- [x] Task 11: Проверить Symfony HttpKernel. (depends on 8, 9)
   - Files: research/spikes/http/kernel/src/, tests/, phpunit.xml, phpstan.neon.
   - Настроить HttpKernel, routing, native controller/argument resolvers и events/listeners только в объёме общего контракта. Не подключать FrameworkBundle; не имитировать thin dispatcher поверх HttpKernel. Обязательно использовать тот же DI для создания class/method handler, что и в Task 10. Указать механизм разрешения Request, route parameters и explicit resolver; записать необходимый glue.
   - Проверить эквивалентные результаты, включая порядок observable effects, short-circuit, исключения, PageResult-подобную нормализацию и отсутствие утечек между запросами. Различия native lifecycle допустимы, если сохраняется требуемая семантика.
   - Приёмка: тот же executable contract suite выполнен с теми же fixtures и ожиданиями; обязательные сценарии pass либо явно провалены для кандидата. Exception boundary и cleanup охватывают ошибки matching, middleware, handler и нормализации; код не превращается в обход HttpKernel.
 
-- [ ] Task 12: Сравнить HTTP реализации и выбрать фундамент. (depends on 10, 11)
+- [x] Task 12: Сравнить HTTP реализации и выбрать фундамент. (depends on 10, 11)
   - Files: research/spikes.md, docs/adr/0002-http-lifecycle.md.
   - Запустить обе реализации на общей матрице; сравнить нативные механизмы, собственный glue, API обработчиков, читаемость pipeline, error mapping, обратимость выбора и стоимость поддержки. Отдельно перечислить механизмы, которые thin dispatcher фактически дублирует из HttpKernel.
   - Кандидат допускается к выбору только при прохождении всех обязательных сценариев из Task 9. Если оба проходят и thin dispatcher требует существенного повторения HttpKernel, предпочесть HttpKernel; иначе обосновать выигрыш в прозрачности и сопровождении. Если ни один не проходит, выявить минимальную причину, повторить ограниченную пробу либо зафиксировать блокер; не ослаблять тесты и не создавать третий стек. При недостаточной ценности собственного ядра рассмотреть тонкую Symfony-интеграцию как контрольную альтернативу.

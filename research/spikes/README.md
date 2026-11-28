@@ -170,3 +170,7 @@ Tasks 1–4 выполнены; checkpoint 1 готов к review. M0 остаё
 ## Checkpoint 2 — сравнение DI
 
 Обе DI-сборки выполняют общий native contract и собственные registration tests. PHP-DI: 17 tests / 97 assertions; Symfony DI: 17 / 99. PHPStan level 8 в обеих сборках exit 0. Сводка и ограничения: [результаты](../spikes.md), [ADR 0001](../../docs/adr/0001-di-container.md). Tasks 5–8 выполнены; M0 открыт.
+
+## Checkpoint 3 — latest stable и HTTP
+
+28.11.2026: все четыре fixtures обновлены до последних совместимых стабильных версий (Symfony ^8.2, PHPUnit ^13.4; фактически 8.2.0 и 13.4.8). Composer update, strict validate, platform checks, audit exit 0. Общие версии в сравниваемых парах совпадают. DI повторно прошёл 34/196. HTTP после review: thin 38/157, kernel 38/157; PHPStan level 8 exit 0 в обоих. Добавлены 8 regression cases на кандидат (malformed Host и provenance routing metadata). См. [результаты](../spikes.md), [ADR 0002](../../docs/adr/0002-http-lifecycle.md). Tasks 9–12 выполнены; checkpoint 3 готов к review. M0 открыт.

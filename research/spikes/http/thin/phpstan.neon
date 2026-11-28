@@ -2,4 +2,7 @@ parameters:
     level: 8
     paths:
         - ../../shared
+        - ../ContractTest.php
+        - src
+        - tests
     tmpDir: .phpstan.cache
