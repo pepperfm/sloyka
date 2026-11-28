@@ -1,8 +1,8 @@
 # Components Research — PHP-first Fullstack Framework
 
-**Статус:** исследование и рекомендации для архитектурного этапа.
+**Статус:** исследование и результаты M0; strict verify PASS.
 
-**Версия:** 0.2 (уточнение рекомендаций после ревью). Дата исходной проверки: 28 ноября 2026 года; новые runtime-пробы не проводились.
+**Версия:** 0.2 (уточнение рекомендаций после ревью). Дата исходного исследования: 28 ноября 2026 года; результаты последующих runtime-проб M0 добавлены вне исторического Active Summary.
 
 **Предыдущие документы:** [концепция](framework-concept.md), [Developer Experience](developer-experience.md).
 
@@ -28,15 +28,15 @@ Open questions: выбрать DI, HTTP lifecycle и PHP baseline по экви�
 
 Не требуется создавать новый ORM, HTTP parser, DI-контейнер, matcher, клиентский SPA-роутер или компилятор Vue. Собственная ценность находится в композиции приложения, явном жизненном цикле, удобном PHP API, типизированной связи с Vue, диагностике и согласованных defaults.
 
-Рекомендуемая исходная конфигурация для архитектурного обсуждения: Symfony HttpFoundation + Routing; PHP-DI как кандидат контейнера; Symfony Validator; Inertia 3 как протокол; Vue 3 + Nuxt UI через Vite; Spatie TypeScript Transformer как dev-инструмент; Doctrine DBAL и Symfony Console как подключаемые возможности. Это не утверждённые ADR.
+Исходные кандидаты ниже сохранены для истории. По M0 выбраны PHP-DI 7.1.1, Symfony HttpFoundation/Routing/HttpKernel 8.2.0 и PHP ^8.5 (испытан 8.5.13 CLI/cli-server). [ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md). Symfony Validator, Inertia 3, Vue/Nuxt UI через Vite, Spatie TypeScript Transformer, DBAL и Console остаются кандидатами.
 
-Метод: официальные документации, опубликованные метаданные Composer, проверка разрешения зависимостей в изолированных временных каталогах без установки пакетов. Не проведены runtime-тесты, аудит исходного кода целиком, npm-сборка, сравнение скорости или полный анализ лицензий транзитивных зависимостей. Не считать выводы подтверждением production-готовности.
+Исходный метод: документация, Composer metadata и dry-run. Позже M0 проверил реальные DI/HTTP fixtures, clean install, 110 tests/510 assertions, PHPStan, 13 SAPI-запросов и metadata 15 маршрутов. См. [evidence](research/spikes.md). Не проведены полный security/license audit, npm-сборка, performance или production FPM/Linux. Не считать результат production-ready.
 
 ## 2. PHP и стратегия версий
 
 Локальная команда через Local Workspace вернула PHP 8.5.13 и драйверы PDO dblib, mysql, odbc, pgsql, sqlite. Это фактическое окружение команды, а не утверждение о всех PHP runtime на машине.
 
-PHP 8.5 — разумная предварительная минимальная версия для исследования: позволяет пользоваться современным PHP и рассматривать Tempest 3.21. Платформа Composer проверяется с 8.5.0. Не повышать минимум до PHP 8.6 исключительно из желания использовать последний runtime; необходимость определяется возможностями языка и доступностью пакетов/расширений. При утверждении версии сверить требования production.
+PHP ^8.5 — принятое проектное требование для M1 по ADR 0003: позволяет пользоваться современным PHP и рассматривать Tempest 3.21. Платформа Composer проверяется с 8.5.0. Не повышать минимум до PHP 8.6 исключительно из желания использовать последний runtime; необходимость определяется возможностями языка и доступностью пакетов/расширений. При утверждении версии сверить требования production.
 
 Историческая исходная рекомендация: Symfony 7.4 LTS (bug fixes до ноября 2028, security fixes до ноября 2029, PHP >=8.2). На момент первых проб рассматривалась 7.4.*, но 28.11.2026 вышел стабильный Symfony 8.2.0, и пользователь уточнил политику: latest compatible stable, без привязки к LTS. Теперь прямые Symfony-компоненты в M0 используют ^8.2, фактические версии 8.2.0 в lockfiles. Предыдущий dry-run и Active Summary сохраняются как исторические evidence; правило версий уточнено ниже и в активном плане.
 
@@ -57,11 +57,11 @@ HttpFoundation 8.2.0 имеет три прямые обязательные п�
 
 Рекомендация: HttpFoundation как baseline. Использовать его Request, Response, JsonResponse, RedirectResponse непосредственно либо через тонкие фабрики. Не наследовать собственные классы только ради переименования методов. Page::render из DX — кандидат фабрики самостоятельного PageResult с явной нормализацией в Response; смешанный handler возвращает Response|PageResult. Это согласованная рабочая гипотеза архитектуры, не результат runtime-пробы.
 
-Два варианта lifecycle нужно сравнить на одной пробе:
+Два варианта lifecycle сравнили на одной пробе:
 - тонкий собственный dispatcher (match → middleware → invoke → normalize → response/error);
 - Symfony HttpKernel с готовыми resolvers и явно зарегистрированными listeners.
 
-HttpKernel не запрещён. Его следует предпочесть, если он уменьшает собственный код без скрытого порядка обработчиков. Не строить одновременно полноценный event-kernel и второй самостоятельный pipeline.
+По ADR 0002 выбран HttpKernel. Он не уменьшил LOC конкретного fixture, но передаёт upstream базовые обязанности kernel и снижает риск роста собственного dispatcher. Не строить одновременно event-kernel и второй pipeline. Around-middleware API и session lifecycle ещё не подтверждены.
 
 PSR-15 зависит от PSR-7, поэтому нельзя заявлять нативную PSR-15-совместимость middleware на HttpFoundation без bridge. PSR-11 и PSR-6/16 можно принимать независимо, когда их семантика подходит. PSR-3 как транзитивная зависимость библиотек допустим, но фреймворк не вводит собственный logger или Monolog как прямую зависимость.
 
@@ -94,7 +94,7 @@ FastRoute — альтернатива для сопоставления URI и 
 
 PHP-DI требует php-di/invoker, psr/container, laravel/serializable-closure, но не laravel/framework. Illuminate Container 13.44.1 требует contracts, reflection, psr/container и polyfills. Tempest Container 3.21.0 требует PHP ^8.5, psr/container ^2 и tempest/reflection ровно 3.21.0. Точные связи Tempest могут связывать обновления нескольких его компонентов.
 
-Предварительный выбор PHP-DI, не потому что он обязательно лучше, а как framework-agnostic baseline с понятным API. Illuminate и Symfony DI остаются контрольными вариантами; результат lifecycle-пробы важнее размера дерева.
+По ADR 0001 выбран PHP-DI: оба DI прошли обязательные сценарии, Symfony DI лучше ранней диагностикой, PHP-DI компактнее для concrete autowiring. Illuminate не понадобился. Изоляция основана на новом графе на запрос; native reuse с заменой identity у обоих сохраняет захваченную зависимость.
 
 Требования:
 - один контейнер для сборки приложения; зависимости интерфейсов регистрируются явно;
@@ -284,7 +284,7 @@ composer update --dry-run --no-install --no-plugins --no-scripts --no-interactio
 | --- | --- |
 | Composition root, modules, lifecycle | DI-container |
 | Явный route registry и удобный API | Matcher и PHP URL generator |
-| Controller invocation, scope и HTTP glue | HttpFoundation; возможно HttpKernel |
+| HTTP glue, политика аргументов и lifecycle приложения | HttpFoundation, HttpKernel (ADR 0002) |
 | Input mapping и согласованный error contract | Validator |
 | Page registry, server adapter, assets | Inertia Vue client, Vue, Nuxt UI, Vite |
 | Генерация именованных маршрутов и page contracts | Spatie DTO transformer |
@@ -293,9 +293,9 @@ composer update --dry-run --no-install --no-plugins --no-scripts --no-interactio
 
 Наиболее рискованная собственная часть — не matching маршрутов, а корректная связка HTTP lifecycle, сессий, протокола Inertia, ошибок, авторизации и type generation. Не считать её тривиальной из-за небольшого размера PHP-адаптера.
 
-## 14. Следующий этап: архитектура и технические пробы
+## 14. Исторический порядок исследования и актуальный итог
 
-Для architecture.md зафиксировать предварительные границы ядра, module registration, request/job scopes, HTTP contract, page result, маршрутизацию, сборку и типизацию. Явно оставить открытыми выбор DI и HTTP lifecycle до испытаний, окончательную минимальную версию PHP, имена пакетов, схему auth/SSR и лицензию проекта. Не вводить универсальные интерфейсы между DBAL/ORM, контейнерами и HTTP-реализациями без сценария.
+Исходный план до проб: описать границы ядра, module registration, request/job scopes, HTTP contract, page result, маршрутизацию, сборку и типизацию. DI, HTTP lifecycle и PHP baseline теперь выбраны по ADR 0001–0003; имена пакетов, auth/SSR и лицензия остаются открытыми. Не вводить универсальные интерфейсы между DBAL/ORM, контейнерами и HTTP-реализациями без сценария.
 
 Порядок проверок после согласования архитектуры:
 
@@ -307,4 +307,4 @@ composer update --dry-run --no-install --no-plugins --no-scripts --no-interactio
 
 Очереди, SSR, auth для production, долгоживущий worker и эксплуатационные модули — отдельные проверки, а не обязательный объём первого spike. Поддержку заявляем только после тестов.
 
-**Решение на этой стадии:** есть технически совместимая кандидатная PHP-сборка и документированная frontend-основа. Этого достаточно, чтобы проектировать архитектуру, но недостаточно для утверждения готового стека или начала production-разработки.
+**Актуальный итог M0:** DI и HTTP решения подтверждены ограниченными runtime-пробами; PHP baseline выбран, clean install и cli-server проверены. Frontend и остальные кандидаты ещё не испытаны. Итоговый gate пройден; следующий этап — отдельный M1 Core/HTTP, не production deployment. Исторический Active Summary сохранён для проверки исходного M0-плана; при подготовке M1 его актуализировать отдельно.

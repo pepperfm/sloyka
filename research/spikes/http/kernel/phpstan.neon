@@ -3,6 +3,8 @@ parameters:
     paths:
         - ../../shared
         - ../ContractTest.php
+        - ../metadata-probe.php
         - src
+        - sapi-router.php
         - tests
     tmpDir: .phpstan.cache

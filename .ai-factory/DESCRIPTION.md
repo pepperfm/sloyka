@@ -1,6 +1,6 @@
 # Описание проекта
 
-**Состояние:** M0, Tasks 1–12 выполнены; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. Production Core и JS-проект отсутствуют.
+**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. Production Core и JS-проект отсутствуют.
 
 ## Назначение
 
@@ -10,10 +10,10 @@
 
 - PHP — серверная логика, маршрутизация, доступ к данным, авторизация.
 - Vue 3 + Nuxt UI — опциональный frontend; TypeScript для клиентского кода.
-- Кандидаты, не утверждённые зависимости: PHP 8.5, Symfony HttpFoundation/Routing/Validator/Console, Doctrine DBAL, Inertia 3, Vite, Spatie TypeScript Transformer.
+- Выбранный фундамент: PHP ^8.5, PHP-DI, Symfony HttpFoundation/Routing/HttpKernel. Кандидаты: Symfony Validator/Console, Doctrine DBAL, Inertia 3, Vite, Spatie TypeScript Transformer.
 - Не навязываем ORM, отдельный REST API для каждой страницы, SSR, Docker или архитектурные слои прикладному коду.
 
-Composer validate/install/platform/audit и общие smoke-тесты прошли во всех четырёх fixtures. DI: два реальных контейнера проверены, 34 исполнения тестов и 196 assertions, PHPStan level 8 без ошибок. PHP-DI выбран для HTTP-проб по ADR 0001. HTTP: оба кандидата прошли 76 исполнений тестов / 314 assertions; PHPStan level 8 без ошибок. Symfony HttpKernel выбран по ADR 0002. Реальный SAPI и frontend build ещё не проверены.
+Composer validate/install/platform/audit и общие smoke-тесты прошли во всех четырёх fixtures. DI: два реальных контейнера проверены, 34 исполнения тестов и 196 assertions, PHPStan level 8 без ошибок. PHP-DI выбран для HTTP-проб по ADR 0001. HTTP: оба кандидата прошли 76 исполнений тестов / 314 assertions; PHPStan level 8 без ошибок. Symfony HttpKernel выбран по ADR 0002. Чистые installs и 13 реальных HTTP-запросов cli-server, 15 декларативных маршрутов подтверждены; [ADR 0003](../docs/adr/0003-php-baseline.md) фиксирует PHP ^8.5, испытан 8.5.13. PHP-FPM/Linux и frontend build ещё не проверены.
 
 ## Архитектура
 
@@ -27,4 +27,4 @@ Composer validate/install/platform/audit и общие smoke-тесты прош
 - [План](../implementation-plan.md) — этапы и приёмка.
 - [Roadmap](ROADMAP.md) — обзор контрольных точек.
 
-Первый практический этап — изолированные технические пробы, затем минимальный Core/HTTP. Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; сравнение DI и HTTP завершено; впереди проверка SAPI, воспроизводимости и итоговая верификация. Не публиковать прототип и не переносить работающие приложения без отдельного решения.
+Первый практический этап — изолированные технические пробы, затем минимальный Core/HTTP. Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; DI/HTTP/SAPI и воспроизводимость проверены, протокол DX закреплён. Review/fix/strict verify M0 завершены; M1 не начинать без отдельного плана. Не публиковать прототип и не переносить работающие приложения без отдельного решения.

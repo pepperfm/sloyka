@@ -3,6 +3,7 @@ parameters:
     paths:
         - ../../shared
         - ../ContractTest.php
+        - ../metadata-probe.php
         - src
         - tests
     tmpDir: .phpstan.cache

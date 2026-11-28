@@ -1,8 +1,8 @@
 # Architecture — PHP-first Fullstack Framework
 
-**Статус:** проект архитектуры, до технических проб и реализации.
+**Статус:** архитектурные решения M0 подтверждены пробами и strict verify. Production Core ещё не реализован.
 
-**Версия:** 0.2 (после критического ревью R1–R9).
+**Версия:** 0.3 (решения M0, strict verify PASS).
 
 **Основание:** [концепция](framework-concept.md), [DX](developer-experience.md), [исследование компонентов](components-research.md).
 
@@ -20,14 +20,15 @@
 | --- | --- |
 | Собственное композиционное ядро, PHP-first маршрутизация | Принцип, зафиксирован в концепции |
 | Vue 3 + Nuxt UI, опциональный frontend | Целевая интеграция |
-| HttpFoundation, Symfony Routing, PHP 8.5 | Рабочая исходная конфигурация |
-| PHP-DI, Symfony Validator, DBAL, Symfony Console | Первые кандидаты |
+| PHP ^8.5, PHP-DI 7.1.1 | Выбрано по ADR 0001/0003; испытан PHP 8.5.13 |
+| HttpFoundation, Symfony Routing, HttpKernel 8.2.0 | Выбрано по ADR 0002; HTTP/SAPI-пробы прошли |
+| Symfony Validator, DBAL, Symfony Console | Первые кандидаты |
 | Inertia 3, Vite, Spatie TypeScript Transformer | Первые кандидаты frontend-интеграции |
-| Thin HTTP dispatcher или HttpKernel; точный DI lifecycle | Проверить техническими пробами |
+| Новый DI graph на SAPI-запрос | Проверен в M0; shared только внутри графа |
 | Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
 | Название, лицензия, публичная стабильность API | Открыто |
 
-Совместимость Composer подтверждена в предыдущем исследовании только на уровне разрешения зависимостей. Ни один API ниже не является реализованным или протестированным.
+[ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Публичный API ниже остаётся эскизом; optional modules, PHP-FPM/Linux и worker не испытаны.
 
 ## 2. Логическая архитектура
 
@@ -124,20 +125,18 @@ Registration — ограниченный интерфейс этапа сбор
 
 ~~~mermaid
 flowchart TD
-    Start[Entry point] --> Build[Build application]
-    Build --> Ready[Application ready]
-    Ready --> Scope[Open operation scope]
-    Scope --> Handle[Execute HTTP / CLI / job]
-    Handle --> Close[Close scope in finally]
-    Close --> Ready
-    Ready --> Stop[Shutdown application]
+    Start[SAPI request] --> Build[Build fresh application graph]
+    Build --> Handle[HttpKernel handles request]
+    Handle --> Close[Release operation resources in finally]
+    Close --> Send[Send non-streamed Response]
+    Send --> Stop[End request]
 ~~~
 
-Application scope содержит неизменяемые настройки и безопасно переиспользуемые сервисы. Operation scope принадлежит одному HTTP-запросу, запуску команды или заданию. Transient — новый экземпляр при соответствующем разрешении. Shared-сервисы не захватывают operation-scoped зависимости напрямую или через цепочку других сервисов.
+Application/operation scope — логические границы, не обещание native scope API. В первой SAPI-модели один новый graph на запрос, shared только внутри этого graph. Transient и переиспользование безопасных application services между операциями требуют отдельных контрактов. Shared-сервис не должен захватывать state более короткого lifetime, если позже появится повторное использование graph.
 
 Для первого прототипа обычный PHP SAPI: один application на запрос, без обещания повторного использования контейнера в worker. Однако request context не становится глобальным singleton, а входной Request передаётся явно. Это упрощает переход к долгоживущим процессам без проектирования полноценного scope engine заранее.
 
-PHP-DI и Symfony DI проверяем на следующих свойствах: явные bindings, autowiring, исключения при неоднозначности, фабрики, отсутствие request leak, возможность очистить scope, диагностика зависимостей. Не предполагать, что PSR-11 стандартизирует lifecycle или изменение registrations. Если выбранный контейнер не имеет требуемой области жизни, проверяем безопасную сборку дочернего графа или отдельного контейнера операции; не называем это нативным scope.
+PHP-DI выбран после сравнения с Symfony DI 8.2.0: оба прошли обязательные DI-сценарии, PHP-DI требует меньше явных регистраций concrete classes, но в испытанном режиме сообщает ряд ошибок при resolve вместо compile. Оба сохраняют старую constructor-injected identity при мутации уже разрешённого графа. Поэтому не вводим native scope или worker reuse. Собственные декларации контролируют provenance, duplicates/explicit override и freeze; нативные lazy caches не запрещаются. PSR-11 не стандартизирует lifecycle/registration. Не выводить upstream diagnostics со значениями definitions в публичные ошибки.
 
 Обработка HTTP:
 - Request создаётся из SAPI на границе HTTP entrypoint.
@@ -153,14 +152,7 @@ PHP-DI и Symfony DI проверяем на следующих свойства
 
 Базовые публичные типы — Symfony HttpFoundation Request и Response. Не вводим свои дублирующие HTTP-классы без доказанной пользы. Для JSON/redirect используем стандартные ответы или тонкие фабрики.
 
-Два кандидата реализации dispatch:
-
-| Вариант | Что остаётся нашим |
-| --- | --- |
-| Thin dispatcher | Pipeline, вызов handler, разрешение аргументов, нормализация, mapping исключений |
-| HttpKernel | Сборка listeners/resolvers, регистрация middleware и mapping исключений |
-
-Предпочтительная стартовая гипотеза — thin dispatcher: его легко прочитать, если он остаётся тонким. Если probe покажет дублирование значимой части HttpKernel, используем готовый kernel. Не реализуем оба варианта как взаимозаменяемые публичные стратегии.
+По ADR 0002 выбран Symfony HttpKernel: оба варианта прошли единый контракт (38/157 каждый), thin меньше по LOC, но уже самостоятельно воспроизводит базовые обязанности kernel. Используем native RouterListener, RequestStack, ControllerResolver с PHP-DI, ArgumentResolver/ValueResolver и события результата/исключения. Наши обязанности: композиция, строгая политика аргументов, нормализация зарегистрированных результатов, error mapping, middleware contract и lifecycle приложения. Не создаём альтернативный dispatcher, FrameworkBundle или прикладной EventBus ради kernel events.
 
 ~~~mermaid
 flowchart TD
@@ -176,13 +168,13 @@ flowchart TD
     Error --> Response
 ~~~
 
-Порядок middleware явный: общие охватывают matching и route middleware; route middleware запускаются до handler. Session start должен предшествовать CSRF и auth, а сохранение session происходит до отправки ответа. Exception boundary охватывает весь pipeline. Для исключений из route middleware определяем порядок завершения session и преобразования ответа; проверяем интеграционными тестами, а не только диаграммой.
+Целевой порядок middleware явный: общие охватывают matching и route middleware; route middleware запускаются до handler. M0 подтверждает stage order, short circuit и finally cleanup через fixture events/markers, но не полноценный around-middleware API и обработку возвращённого Response; это обязательная проба M1. Session start должен предшествовать CSRF и auth, а сохранение session происходит до отправки ответа. Exception boundary охватывает весь pipeline. Для исключений из route middleware определяем порядок завершения session и преобразования ответа; проверяем интеграционными тестами, а не только диаграммой.
 
 Routing имеет один реестр RouteDefinition: method, path, name, handler, constraints, middleware. Регистрация производится в общей декларативной фазе до создания runtime-контейнера; handler хранится как closure или class/method metadata, но не исполняется и не разрешается при генерации. Symfony RouteCollection/matcher/generator используют этот реестр. Собственный fluent API сокращает повторения, не добавляет второго matcher. Имена маршрутов уникальны; одинаковые method/path без явной причины диагностируются. Пересечения с динамическими маршрутами допускаются с документированным порядком.
 
-Handler: closure либо класс/метод. Constructor autowiring через выбранный DI. Аргументы handler разрешаются по фиксированным правилам: Request из контекста, параметры маршрута со строгим преобразованием, явно зарегистрированные resolvers, затем допустимые сервисы DI. Конфликты имён/типов должны диагностироваться; не пытаться угадывать произвольный scalar. Route model binding отложен.
+Handler: closure либо класс/метод. Constructor autowiring через выбранный DI. Аргументы handler разрешаются по фиксированным правилам: Request из контекста, параметры маршрута со строгим преобразованием, явно зарегистрированные resolvers, затем допустимые сервисы DI. На границе main request очищаем зарезервированные routing metadata до matching; аргументы берём из текущих matched _route_params, не произвольных Request attributes. Доверенный код после matching не должен подменять metadata. Конфликты имён/типов должны диагностироваться; не пытаться угадывать произвольный scalar. Route model binding отложен.
 
-Поддержка 404/405/Allow, HEAD, безопасного URL encoding, именованных URL, base path и доверия к Host проверяется отдельно. Редиректы строятся через общий URL generator; пользовательский next/return URL проверяется на допустимое назначение. Не использовать непроверенный Host для абсолютных ссылок.
+404/405/Allow, HEAD, URL encoding, именованные URL, base path, malformed/untrusted Host и overflow проверены в M0; SAPI отдельно подтвердил ключевые ответы. Полная production policy для trusted proxies/hosts остаётся открытой. Редиректы строятся через общий URL generator; пользовательский next/return URL проверяется на допустимое назначение. Не использовать непроверенный Host для абсолютных ссылок.
 
 ### 6.1. Уточнение контракта результата страницы
 
@@ -211,7 +203,7 @@ public function index(CurrentUser $user): PageResult
 
 Page::render только строит PageResult, не использует глобальный Request. HTTP-интеграция Frontend регистрирует преобразователь PageResult в Response, получающий Request явно. Обычный Response проходит без конвертации. JSON endpoint возвращает JsonResponse явно. Не добавлять универсальную систему сериализации любых return values. Неизвестный результат — понятная ошибка разработчика.
 
-Handler может возвращать Response|PageResult, если у него несколько сценариев. Этот кандидат согласован с текущим DX; окончательный синтаксис подтверждается техническими пробами.
+Handler может возвращать Response|PageResult, если у него несколько сценариев. M0 подтвердил сам механизм на тестовом PageValue: Response проходит как есть, известный value нормализуется, неизвестный результат → safe 500. Имена API и frontend adapter ещё не реализованы.
 
 ## 7. Vue, Inertia и Vite
 
@@ -366,8 +358,8 @@ Unit-тесты для своих pure-компонентов, integration — �
 
 | Развилка | Рабочая гипотеза | Когда изменить |
 | --- | --- | --- |
-| HTTP dispatcher | Тонкая композиция HttpFoundation + Symfony Routing | Если начинает дублировать существенную часть HttpKernel |
-| DI | PHP-DI | Если Symfony DI или Illuminate дают более ясный lifecycle и диагностику |
+| HTTP dispatcher | Symfony HttpKernel (ADR 0002) | Только при evidence блокера или чрезмерной интеграционной стоимости |
+| DI | PHP-DI (ADR 0001) | Если поздняя диагностика/registration glue перевесят DX-выгоду |
 | Module API | Явный register, зависимости, freeze | Если достаточно обычных definitions без дополнительного реестра, упростить |
 | Page response | PageResult + нормализатор | Если стандартный Response даёт столь же чистый DX без скрытого контекста |
 | Frontend | Inertia 3 server adapter | Если корректная реализация протокола неприемлема по стоимости или не закрывает сценарий |
@@ -389,4 +381,4 @@ Unit-тесты для своих pure-компонентов, integration — �
 
 Первый milestone — не полноценная замена Laravel, а доказательство ценности архитектуры на сквозном сценарии. Если тесты покажут, что новый слой усложняет работу по сравнению с Laravel + Inertia, остановиться или сузить проект — нормальное инженерное решение.
 
-Не создаём код ядра, composer.json или npm-проект до согласования плана. Документ фиксирует архитектурные гипотезы, а не выдаёт их за проверенную реализацию.
+M0 содержит только изолированные Composer fixtures. Не создаём production Core, root composer.json или npm-проект до отдельного согласованного M1-плана и успешного gate M0. Не выдаём эскизы прикладного API за реализацию.

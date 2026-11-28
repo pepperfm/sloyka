@@ -174,3 +174,17 @@ Tasks 1–4 выполнены; checkpoint 1 готов к review. M0 остаё
 ## Checkpoint 3 — latest stable и HTTP
 
 28.11.2026: все четыре fixtures обновлены до последних совместимых стабильных версий (Symfony ^8.2, PHPUnit ^13.4; фактически 8.2.0 и 13.4.8). Composer update, strict validate, platform checks, audit exit 0. Общие версии в сравниваемых парах совпадают. DI повторно прошёл 34/196. HTTP после review: thin 38/157, kernel 38/157; PHPStan level 8 exit 0 в обоих. Добавлены 8 regression cases на кандидат (malformed Host и provenance routing metadata). См. [результаты](../spikes.md), [ADR 0002](../../docs/adr/0002-http-lifecycle.md). Tasks 9–12 выполнены; checkpoint 3 готов к review. M0 открыт.
+
+## Checkpoint 4 — воспроизводимость и SAPI
+
+28.11.2026. Из корня проекта:
+
+~~~sh
+python3 research/spikes/verify-clean.py
+~~~
+
+Скрипт копирует только дерево проб во временный каталог без vendor/cache, .env*, auth.json и символических ссылок, устанавливает четыре lockfile без update, проверяет platform/audit, PHPUnit и PHPStan level 8, одинаковые версии общих пакетов и неизменность lock hashes. Затем сравнивает metadata 15 маршрутов без загрузки runtime graph и выполняет 13 реальных HTTP-запросов на PHP cli-server. Временный процесс и каталог удаляются при штатном завершении. На POSIX при timeout SAPI-драйвера verification runner завершает принадлежащую ему группу процессов и ожидает завершения драйвера; принудительный SIGKILL самого runner не покрывается. Последний полный запуск exit 0: 110 tests / 510 assertions, все 24 команды по fixtures exit 0, metadata и SAPI PASS. Дополнительно можно запустить python3 research/spikes/verify-sapi.py в уже установленном окружении. Нужны PHP, Composer, Python 3, POSIX (macOS/Linux) и доступность loopback/Composer repositories. Проверка защитных механизмов runner: `python3 research/spikes/test-verify-runner.py -v` (2 теста: исключение фиктивных локальных файлов/симлинков и остановка реально запущенного PHP при timeout).
+
+PHP baseline ^8.5, реально испытан 8.5.13 CLI/cli-server на Darwin arm64. PHP-FPM/Linux и минимальный patch 8.5.0 не проверены. См. [ADR 0003](../../docs/adr/0003-php-baseline.md) и [evidence / Evaluation protocol](../spikes.md). Tasks 13–15 выполнены, M0 остаётся открытым до review/fix/strict verify. Production Core отсутствует.
+
+**Итог M0:** strict verify PASS, этап закрыт 28.11.2026. Повторно подтверждены 110 PHPUnit tests / 510 assertions, 2 regression tests runner, 13 SAPI requests, 15 route metadata entries, все Composer/PHPStan checks. [Итоговый gate и ограничения](../spikes.md#итоговый-gate-m0--28112026). M1 ещё не начат.
