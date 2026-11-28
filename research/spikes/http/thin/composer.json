@@ -1,0 +1,35 @@
+{
+  "name": "pepperfm/framework-spike-http-thin",
+  "description": "Isolated M0 research fixture; not a distributable framework package.",
+  "type": "project",
+  "require": {
+    "php": "^8.5",
+    "symfony/http-foundation": "7.4.*",
+    "symfony/routing": "7.4.*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12.0",
+    "phpstan/phpstan": "^2.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Framework\\Spikes\\Fixture\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Framework\\Spikes\\Shared\\": "../../shared/",
+      "Framework\\Spikes\\Fixture\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.5.0"
+    },
+    "sort-packages": true,
+    "allow-plugins": false
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "license": "proprietary"
+}

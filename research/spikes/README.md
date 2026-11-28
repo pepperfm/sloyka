@@ -1,0 +1,168 @@
+# Технические пробы M0
+
+**Состояние:** подготовка. Проверки выполнены 2026-11-28 в локальном проекте framework.
+
+## Environment
+
+Darwin arm64; локальный CLI не является доказательством production-совместимости.
+
+### php — 0
+
+~~~text
+['php', '-v']
+PHP 8.5.13 (cli) (built: Nov 17 2026 14:30:51) (NTS)
+Copyright (c) The PHP Group
+Built by Homebrew
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+~~~
+
+### php — 0
+
+~~~text
+['php', '-r', 'echo PHP_BINARY, PHP_EOL, implode(", ", get_loaded_extensions()), PHP_EOL; echo "PDO: ", implode(", ", PDO::getAvailableDrivers()), PHP_EOL;']
+/opt/homebrew/Cellar/php@8.5/8.5.13/bin/php
+Core, date, lexbor, openssl, pcre, sqlite3, zlib, bcmath, bz2, calendar, ctype, curl, dba, uri, json, mbstring, SPL, FFI, fileinfo, filter, ftp, gd, gettext, gmp, hash, iconv, intl, session, ldap, standard, libxml, mysqlnd, mysqli, odbc, Zend OPcache, pcntl, PDO, pdo_dblib, pdo_mysql, PDO_ODBC, pdo_pgsql, pdo_sqlite, pgsql, Phar, posix, random, readline, Reflection, exif, shmop, SimpleXML, snmp, soap, sockets, sodium, sysvmsg, sysvsem, sysvshm, tidy, tokenizer, dom, xml, xmlreader, xmlwriter, xsl, zip, redis
+PDO: dblib, mysql, odbc, pgsql, sqlite
+~~~
+
+### composer — 0
+
+~~~text
+['composer', '--version']
+Composer version 2.11.1 2026-10-30 14:52:10
+
+PHP version 8.5.13 (/opt/homebrew/Cellar/php@8.5/8.5.13/bin/php)
+Run the "diagnose" command to get more detailed diagnostics output.
+~~~
+
+### bun — 0
+
+~~~text
+['bun', '--version']
+1.4.5
+~~~
+
+### node — 0
+
+~~~text
+['node', '--version']
+v24.22.1
+~~~
+
+### psql — 0
+
+~~~text
+['psql', '--version']
+psql (PostgreSQL) 17.12 (Homebrew)
+~~~
+
+### pg_isready — 0
+
+~~~text
+['pg_isready', '-h', '127.0.0.1', '-p', '5432', '-t', '2']
+127.0.0.1:5432 - принимает подключения
+~~~
+
+Loopback: временное выделение свободного порта ОС прошло успешно; сокет закрыт, порт не резервируется. PostgreSQL и JS не требуются M0; сервисы не запускались и не перенастраивались. Production PHP/SAPI и минимальный patch 8.5.0 пока не испытаны.
+
+## Reproduction
+
+Все команды выполняются в соответствующем каталоге fixture, без Composer plugins/scripts. Первичный lock создаётся update, повторное окружение — install по lock. Platform PHP 8.5.0 для SAT-проверки; фактический CLI 8.5.13. Не публикуемые project manifests проверяются с --no-check-publish.
+
+### di/php-di
+
+- `composer validate --no-check-lock --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer update --no-install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 1
+
+Runtime/dev versions: php-di/php-di 7.1.1, phpstan/phpstan 2.3.7, phpunit/phpunit 12.5.45.
+
+### di/symfony-di
+
+- `composer validate --no-check-lock --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer update --no-install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 1
+
+Runtime/dev versions: symfony/dependency-injection v7.4.25, phpstan/phpstan 2.3.7, phpunit/phpunit 12.5.45.
+
+### http/thin
+
+- `composer validate --no-check-lock --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer update --no-install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 1
+
+Runtime/dev versions: symfony/http-foundation v7.4.25, symfony/routing v7.4.24, phpstan/phpstan 2.3.7, phpunit/phpunit 12.5.45.
+
+### http/kernel
+
+- `composer validate --no-check-lock --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer update --no-install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 1
+
+Runtime/dev versions: symfony/http-foundation v7.4.25, symfony/http-kernel v7.4.25, symfony/routing v7.4.24, phpstan/phpstan 2.3.7, phpunit/phpunit 12.5.45.
+
+
+## Повторная проверка manifests
+
+Первый строгий validate вернул 1 из-за отсутствия license. Для закрытых непубликуемых spike fixtures указано proprietary; это не выбор лицензии фреймворка. Lockfiles сохранены, версии общих пакетов совпадают внутри сравниваемых пар.
+
+### di/php-di
+
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer check-platform-reqs --no-interaction --no-plugins --no-scripts` → 0
+- `composer audit --locked --no-interaction --no-plugins --no-scripts` → 0
+
+Runtime/dev packages: 4/26.
+
+### di/symfony-di
+
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer check-platform-reqs --no-interaction --no-plugins --no-scripts` → 0
+- `composer audit --locked --no-interaction --no-plugins --no-scripts` → 0
+
+Runtime/dev packages: 6/26.
+
+### http/thin
+
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer check-platform-reqs --no-interaction --no-plugins --no-scripts` → 0
+- `composer audit --locked --no-interaction --no-plugins --no-scripts` → 0
+
+Runtime/dev packages: 4/26.
+
+### http/kernel
+
+- `composer validate --strict --no-check-publish --no-interaction --no-plugins --no-scripts` → 0
+- `composer install --no-progress --prefer-dist --no-interaction --no-plugins --no-scripts` → 0
+- `composer check-platform-reqs --no-interaction --no-plugins --no-scripts` → 0
+- `composer audit --locked --no-interaction --no-plugins --no-scripts` → 0
+
+Runtime/dev packages: 13/26.
+
+## Checkpoint 1 — общие fixtures
+
+2026-11-28. PHP 8.5.13, PHPUnit 12.5.45, PHPStan 2.3.7 level 8. В каждом каталоге fixture выполнены:
+
+~~~sh
+php vendor/bin/phpunit --configuration phpunit.xml
+php vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --memory-limit=256M
+~~~
+
+| Fixture | PHPUnit | PHPStan |
+| --- | --- | --- |
+| di/php-di | 3 tests, 8 assertions; exit 0 | exit 0 |
+| di/symfony-di | 3 tests, 8 assertions; exit 0 | exit 0 |
+| http/thin | 3 tests, 8 assertions; exit 0 | exit 0 |
+| http/kernel | 3 tests, 8 assertions; exit 0 | exit 0 |
+
+Всего 12 исполнений тестов и 32 assertions: это повторение одного набора из трёх smoke-тестов в четырёх независимых установках, не 12 разных сценариев DI/HTTP. Общие классы и обнаружимость намеренного захвата identity проверены; реальные DI bindings, lifecycle и HTTP dispatcher ещё не реализованы. Матрица DI: [CONTRACT.md](shared/Di/CONTRACT.md). Структура HTTP-контракта: [CONTRACT.md](shared/Http/CONTRACT.md), полный набор создаётся в Task 9. Нет root Composer manifest, production Core и встроенного логирования. Ветка master, remote отсутствует.
+
+Tasks 1–4 выполнены; checkpoint 1 готов к review. M0 остаётся открытым.

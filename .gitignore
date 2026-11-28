@@ -1,0 +1,15 @@
+vendor/
+node_modules/
+.env
+.env.*
+!.env.example
+/auth.json
+**/auth.json
+.phpunit.cache/
+.phpunit.result.cache
+.phpstan.cache/
+.cache/
+.DS_Store
+*.tmp
+*.draft
+research/spikes/**/var/

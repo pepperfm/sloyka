@@ -1,0 +1,392 @@
+# Architecture — PHP-first Fullstack Framework
+
+**Статус:** проект архитектуры, до технических проб и реализации.
+
+**Версия:** 0.2 (после критического ревью R1–R9).
+
+**Основание:** [концепция](framework-concept.md), [DX](developer-experience.md), [исследование компонентов](components-research.md).
+
+## 1. Архитектурное решение
+
+Самостоятельный прогрессивный PHP-first фреймворк. Не оболочка над Laravel, не набор обязательных сервисов, не панель управления существующей экосистемой.
+
+Ядро владеет композицией приложения и жизненным циклом. Модули владеют прикладными возможностями. Сторонние библиотеки реализуют механизмы, для которых уже существуют качественные решения.
+
+Прикладной код может непосредственно использовать публичные типы и API выбранных библиотек. Собственный контракт вводится только на границе ответственности фреймворка. Не создаём универсальные адаптеры для всех контейнеров, ORM и HTTP-стандартов.
+
+### 1.1. Статус решений
+
+| Решение | Статус |
+| --- | --- |
+| Собственное композиционное ядро, PHP-first маршрутизация | Принцип, зафиксирован в концепции |
+| Vue 3 + Nuxt UI, опциональный frontend | Целевая интеграция |
+| HttpFoundation, Symfony Routing, PHP 8.5 | Рабочая исходная конфигурация |
+| PHP-DI, Symfony Validator, DBAL, Symfony Console | Первые кандидаты |
+| Inertia 3, Vite, Spatie TypeScript Transformer | Первые кандидаты frontend-интеграции |
+| Thin HTTP dispatcher или HttpKernel; точный DI lifecycle | Проверить техническими пробами |
+| Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
+| Название, лицензия, публичная стабильность API | Открыто |
+
+Совместимость Composer подтверждена в предыдущем исследовании только на уровне разрешения зависимостей. Ни один API ниже не является реализованным или протестированным.
+
+## 2. Логическая архитектура
+
+~~~mermaid
+flowchart TD
+    App[Прикладной код] --> Core[Core: сборка и конфигурация]
+    App --> Http[HTTP: запрос и ответ]
+    App --> Routing[Routing: маршруты и URL]
+    App --> Vue[Frontend: страницы и формы]
+    App --> Data[Database: опционально]
+    Http --> Core
+    Routing --> Http
+    Vue --> Routing
+    Vue --> Http
+    Data --> Core
+    Console[Console] --> Core
+    Queue[Queue] --> Core
+    Gen[Build tools: TS contracts] --> Routing
+    Gen --> Vue
+    Core --> DI[Готовый DI]
+    Http --> HF[HttpFoundation]
+    Routing --> SR[Symfony Routing]
+    Vue --> Inertia[Inertia server adapter]
+    Data --> DBAL[DBAL / выбранная библиотека]
+    Inertia --> Client[Vue + Nuxt UI + Vite]
+~~~
+
+Стрелки показывают логическую зависимость потребителя от возможности, а не утверждённые Composer-пакеты. В частности, интеграция HTTP + Routing собирается в композиционном корне: HTTP-контракт не обязан знать конкретный matcher. Routing реализует необходимую HTTP-диспетчеризацию либо подключает её через явно зарегистрированные сервисы.
+
+Направление зависимостей: Core не импортирует HTTP, маршруты, CLI, Vue, БД или их типы. HTTP не зависит от Vue, базы или auth. Frontend зависит от HTTP и маршрутизации, но не наоборот. Queue/Console не должны требовать HTTP. Build tools могут читать реестры, но runtime не зависит от генератора TypeScript.
+
+Логические границы не требуют сразу нескольких репозиториев и отдельных релизов. На первом этапе проверяем их в одном репозитории. Запрещены циклические зависимости модулей и обратные импорты из Core в расширения.
+
+## 3. Состав и ответственность Core
+
+Минимальные обязанности:
+- ApplicationBuilder / composition root: принимает путь проекта, конфигурацию и список модулей.
+- Module registry: идентичность, зависимости и порядок регистрации.
+- Сборка DI definitions, создание одного application container.
+- Application: неизменяемая после сборки конфигурация и доступ к зарегистрированным точкам входа.
+- Базовые правила lifecycle и освобождения ресурсов, общая диагностика сборки.
+
+Core не содержит ORM, Router, Request, Session, Validator, Event Bus, CLI или генератора файлов. Не вводим собственный event dispatcher ради lifecycle: достаточно явных этапов, пока нет реальной потребности в событиях.
+
+Публичный API должен оставаться компактным. Предлагаемые имена — placeholders; определяем их после проверки контейнера и HTTP pipeline.
+
+~~~php
+return Application::configure(__DIR__)
+    ->with(
+        new HttpModule(),
+        new RoutingModule(routes: __DIR__.'/routes.php'),
+    )
+    ->build();
+~~~
+
+Это синхронизированный DX-эскиз: RoutingModule принимает путь деклараций; public/index.php вызывает $app->get(HttpEntrypoint::class)->run(). Core не импортирует HTTP-типы и не содержит routes()/runHttp(). Fluent shortcut допустим только в отдельном web composition builder при доказанной пользе. Не добавлять динамический __call.
+
+## 4. Модули: явная композиция, не plugin marketplace
+
+Модуль — единица регистрации сервисов и конфигурации, не изолированный микросервис и не обязательный Composer-пакет.
+
+Предварительный минимальный контракт:
+
+~~~php
+interface Module
+{
+    public function id(): string;
+
+    /** @return list<string> */
+    public function dependencies(): array;
+
+    public function register(Registration $registration): void;
+}
+~~~
+
+Registration — ограниченный интерфейс этапа сборки, не общий контейнер и не объект HTTP-запроса. Он предоставляет нужные операции объявления definitions выбранного DI и типизированной конфигурации. Не создавать независимый универсальный язык DI поверх DI: конкретный способ регистрации зависит от результата технической пробы.
+
+Последовательность сборки:
+1. Собрать явно переданные модули и конфигурацию.
+2. Проверить идентификаторы, обязательные зависимости, циклы, несовместимые registrations.
+3. Определить детерминированный порядок: зависимости раньше потребителей; среди независимых сохранять порядок декларации.
+4. Выполнить единую декларативную фазу: definitions и метаданные маршрутов, страниц, экспортируемых контрактов и команд. Не создавать controllers/services, не выполнять бизнес-логику и I/O, кроме чтения деклараций и необходимой несекретной конфигурации.
+5. Проверить и зафиксировать декларации. Build tools используют этот же результат без запуска runtime; не требуется БД или production-секреты.
+6. Только для runtime построить контейнер, проверить необходимые runtime-настройки и доступность entrypoints; разрешать сервисы согласно выбранному DI.
+7. Зафиксировать состав модулей, декларации и правила binding. Lazy resolution, внутренний кеш DI и создание operation-specific объектов не являются изменением конфигурации.
+
+Отсутствующая обязательная зависимость модуля — ошибка сборки, а не скрытая автоустановка. Повторный id — ошибка, если не определена явная операция замены. Коллизии явных bindings на этапе регистрации диагностируются; переопределение допускается явной пользовательской конфигурацией. На этапе 0 определить, как выбранный DI позволяет обнаружить источник binding и контролировать override без второго контейнера. Freeze относится к декларациям, а не ко всем внутренним мутациям стороннего DI. Один модуль может объявить несколько сервисов. Не добавлять lifecycle hook boot() до необходимости; если потребуется, отдельная фаза после завершения всех регистраций, не изменяющая definitions.
+
+Для прототипа достаточно статического реестра. Не нужны discovery, динамическая загрузка плагинов, marketplace, версионирование внутренних событий или hot reload графа модулей.
+
+Конфигурация: обычные PHP-файлы и типизированные config-объекты; env читается на границе composition root. Секреты не попадают в экспорт типов, логи и page props. Не требуется отдельный формат DSL/TOML. Необходимые параметры проверяются до запуска, а необязательные возможности не требуют фиктивных значений.
+
+## 5. Жизненный цикл и DI
+
+~~~mermaid
+flowchart TD
+    Start[Entry point] --> Build[Build application]
+    Build --> Ready[Application ready]
+    Ready --> Scope[Open operation scope]
+    Scope --> Handle[Execute HTTP / CLI / job]
+    Handle --> Close[Close scope in finally]
+    Close --> Ready
+    Ready --> Stop[Shutdown application]
+~~~
+
+Application scope содержит неизменяемые настройки и безопасно переиспользуемые сервисы. Operation scope принадлежит одному HTTP-запросу, запуску команды или заданию. Transient — новый экземпляр при соответствующем разрешении. Shared-сервисы не захватывают operation-scoped зависимости напрямую или через цепочку других сервисов.
+
+Для первого прототипа обычный PHP SAPI: один application на запрос, без обещания повторного использования контейнера в worker. Однако request context не становится глобальным singleton, а входной Request передаётся явно. Это упрощает переход к долгоживущим процессам без проектирования полноценного scope engine заранее.
+
+PHP-DI и Symfony DI проверяем на следующих свойствах: явные bindings, autowiring, исключения при неоднозначности, фабрики, отсутствие request leak, возможность очистить scope, диагностика зависимостей. Не предполагать, что PSR-11 стандартизирует lifecycle или изменение registrations. Если выбранный контейнер не имеет требуемой области жизни, проверяем безопасную сборку дочернего графа или отдельного контейнера операции; не называем это нативным scope.
+
+Обработка HTTP:
+- Request создаётся из SAPI на границе HTTP entrypoint.
+- Конфигурация trusted proxies/hosts применяется до использования URL и IP.
+- Контекст операции открывается до разрешения request-specific сервисов.
+- Обработка возвращает Response; нормализация и обработка ошибок завершаются до отправки.
+- Ресурсы освобождаются в finally. Для streaming response, если добавим поддержку, scope закрывается после завершения передачи, не до неё.
+- Ошибка при cleanup диагностируется без раскрытия чувствительных данных.
+
+Тестовый клиент использует тот же lifecycle и HTTP handler. CLI и worker имеют свои entrypoints, не подделывают HTTP-запрос. Долгоживущий runtime включается только после тестов двух последовательных операций, исключений, транзакций и отсутствия утечек между пользователями. Изоляция параллельных операций отдельная задача.
+
+## 6. HTTP и Routing
+
+Базовые публичные типы — Symfony HttpFoundation Request и Response. Не вводим свои дублирующие HTTP-классы без доказанной пользы. Для JSON/redirect используем стандартные ответы или тонкие фабрики.
+
+Два кандидата реализации dispatch:
+
+| Вариант | Что остаётся нашим |
+| --- | --- |
+| Thin dispatcher | Pipeline, вызов handler, разрешение аргументов, нормализация, mapping исключений |
+| HttpKernel | Сборка listeners/resolvers, регистрация middleware и mapping исключений |
+
+Предпочтительная стартовая гипотеза — thin dispatcher: его легко прочитать, если он остаётся тонким. Если probe покажет дублирование значимой части HttpKernel, используем готовый kernel. Не реализуем оба варианта как взаимозаменяемые публичные стратегии.
+
+~~~mermaid
+flowchart TD
+    Request[Request] --> Outer[Общие middleware]
+    Outer --> Match[Symfony matcher]
+    Match --> RouteMiddleware[Middleware маршрута]
+    RouteMiddleware --> Invoke[Handler / аргументы]
+    Invoke --> Result[Response или зарегистрированный result]
+    Result --> Normalize[Нормализация результата]
+    Normalize --> Response[Response]
+    Match -. ошибка .-> Error[Exception mapping]
+    Invoke -. ошибка .-> Error
+    Error --> Response
+~~~
+
+Порядок middleware явный: общие охватывают matching и route middleware; route middleware запускаются до handler. Session start должен предшествовать CSRF и auth, а сохранение session происходит до отправки ответа. Exception boundary охватывает весь pipeline. Для исключений из route middleware определяем порядок завершения session и преобразования ответа; проверяем интеграционными тестами, а не только диаграммой.
+
+Routing имеет один реестр RouteDefinition: method, path, name, handler, constraints, middleware. Регистрация производится в общей декларативной фазе до создания runtime-контейнера; handler хранится как closure или class/method metadata, но не исполняется и не разрешается при генерации. Symfony RouteCollection/matcher/generator используют этот реестр. Собственный fluent API сокращает повторения, не добавляет второго matcher. Имена маршрутов уникальны; одинаковые method/path без явной причины диагностируются. Пересечения с динамическими маршрутами допускаются с документированным порядком.
+
+Handler: closure либо класс/метод. Constructor autowiring через выбранный DI. Аргументы handler разрешаются по фиксированным правилам: Request из контекста, параметры маршрута со строгим преобразованием, явно зарегистрированные resolvers, затем допустимые сервисы DI. Конфликты имён/типов должны диагностироваться; не пытаться угадывать произвольный scalar. Route model binding отложен.
+
+Поддержка 404/405/Allow, HEAD, безопасного URL encoding, именованных URL, base path и доверия к Host проверяется отдельно. Редиректы строятся через общий URL generator; пользовательский next/return URL проверяется на допустимое назначение. Не использовать непроверенный Host для абсолютных ссылок.
+
+### 6.1. Уточнение контракта результата страницы
+
+DX синхронизирован с рабочим кандидатом: Page::render() возвращает самостоятельный PageResult, а не подтип HttpFoundation Response. Обычные ответы используют стандартные типы HttpFoundation; смешанный сценарий объявляет Response|PageResult.
+
+~~~php
+final readonly class PageResult
+{
+    /** @param array<string, mixed>|object $props */
+    public function __construct(
+        public string $component,
+        public array|object $props,
+    ) {}
+}
+~~~
+
+~~~php
+public function index(CurrentUser $user): PageResult
+{
+    return Page::render(
+        'Tasks/Index',
+        new TaskIndexProps($this->tasks->forUser($user->id)),
+    );
+}
+~~~
+
+Page::render только строит PageResult, не использует глобальный Request. HTTP-интеграция Frontend регистрирует преобразователь PageResult в Response, получающий Request явно. Обычный Response проходит без конвертации. JSON endpoint возвращает JsonResponse явно. Не добавлять универсальную систему сериализации любых return values. Неизвестный результат — понятная ошибка разработчика.
+
+Handler может возвращать Response|PageResult, если у него несколько сценариев. Этот кандидат согласован с текущим DX; окончательный синтаксис подтверждается техническими пробами.
+
+## 7. Vue, Inertia и Vite
+
+Frontend — отдельный модуль, а не обязательный слой HTTP. Архитектурно состоит из:
+- PageResult / page registry: имя Vue-страницы и контракт props.
+- Серверный Inertia adapter: выбирает начальный HTML либо Inertia response, нормализует ошибки и redirects.
+- Asset resolver: Vite dev entrypoints или production manifest.
+- Frontend template/entrypoint: Vue + Nuxt UI + официальный Inertia client.
+- Опциональный SSR renderer и dev tools.
+
+~~~mermaid
+sequenceDiagram
+    participant B as Browser
+    participant H as PHP HTTP
+    participant P as Page handler
+    participant I as Inertia adapter
+    B->>H: GET /tasks
+    H->>P: Resolve route and invoke
+    P-->>H: PageResult
+    H->>I: Request + PageResult
+    I-->>B: HTML + page object + assets
+    B->>H: Inertia navigation
+    H->>P: Same route pipeline
+    P-->>H: PageResult
+    H->>I: Request + PageResult
+    I-->>B: Inertia JSON response
+~~~
+
+Не дублируем PHP-маршруты в Vue Router. Клиент навигации и useForm — upstream @inertiajs/vue3; Nuxt UI использует документированный режим Inertia, совместимость которого должна быть проверена реальной сборкой. Отдельный JSON API существует, когда нужен внешнему клиенту, не для каждого page load.
+
+Первоначальный HTML содержит только экспортируемые page props и необходимые assets. Формат начального page object и заголовки берём из зафиксированной версии Inertia 3 protocol, включая JSON script и безопасное escaping. Не внедряем данные путём конкатенации пользовательского HTML. X-Inertia, Vary, redirects, asset version mismatch и 409 control responses проверяются contract tests. Мутации не повторяются автоматически при несовпадении версии. Partial/deferred/once/merge props не объявляем поддержанными до отдельной реализации и тестов.
+
+Этап 2 использует session-backed demo store только в example. POST сохраняет состояние до 303; следующий GET читает его из той же сессии. Validation errors сохраняются как flash/error bag, целевой GET забирает и удаляет их; ввод сохраняет upstream useForm. Back/forward может восстановить snapshot, но свежий GET не должен повторно получить очищенный bag. Session/CSRF обязательны для cookie-session даже без auth; клиент получает токен через выбранный проверенный механизм и отправляет его на каждую мутацию. Тестируем отдельные HTTP-запросы, смену/истечение сессии и изоляцию двух клиентов. На этапе 4 persistence меняется на PostgreSQL без универсального storage API. Demo остаётся локальным; production gate обязателен.
+
+SSR: отдельный transport до JS-renderer, вход — page object и минимальные публичные данные, выход — HTML/head. Предварительный default при отказе renderer — обычный client render с диагностикой, если запрос ещё не отправлен. Таймаут и ограничение размера ответа; не передавать секреты и cookies без необходимости. Не считать SSR обязательным для первого прототипа.
+
+Источники и оговорки по версиям — в components-research.md, разделы 8–10. Новых frontend-проб в этом документе не проводилось.
+
+## 8. Контракты, сериализация и валидация
+
+Отдельные контракты с одним источником истины для каждого:
+- RouteDefinition → PHP URL generator + generated TS routes.
+- PageDefinition → имя страницы + тип props, проверка результата контроллера.
+- Exportable PHP DTO → TS interface и контролируемая сериализация.
+- Wire input declaration → тип сетевого payload и mapping в validated DTO. Form state принадлежит клиенту и может отличаться от wire input; если форма и wire совпадают по типу, переиспользуем экспортируемый тип (CreateTaskWire для title). Не выводить ограничения невалидного ввода из типов уже валидированного DTO.
+
+Предварительный baseline — явный page registry, например:
+~~~php
+$pages->register('Tasks/Index', TaskIndexProps::class);
+~~~
+
+Из него build tool получает типизированную карту страниц. Не сканировать произвольные вызовы Page::render на runtime. Для простых литеральных props разрешить неподключённый к генерации режим; он честно не является полностью типизированным. Позднее можно добавить статический вывод при наличии проверяемой семантики.
+
+Генерация происходит в dev/CI, не на каждом HTTP-запросе. Spatie преобразует экспортируемые DTO, собственный код генерирует маршруты и карту страниц. Build tool загружает ту же декларативную фазу из раздела 4, что и runtime, без создания runtime-контейнера и без разрешения controllers/services. Не строим отдельную копию реестров. Проверка: генерация при недоступной БД и без production-секретов, одинаковые метаданные с runtime, детерминированный output. Если registration требует runtime I/O, это нарушение архитектуры.
+
+Реальные page props не строятся рефлексией произвольных объектов или ORM. Начальный профиль: явно разрешённые DTO, скаляры, массивы, списки и enum. Проверяем соответствие runtime-формата generated type, nullable/optional, большие int и decimal, даты, вложенные DTO. Неподдерживаемые типы дают ошибку генерации, а не any.
+
+ValidationModule принимает raw input, проверяет форму и правила, затем выполняет строгий mapping. Первый кандидат — Symfony Validator, без собственного языка правил до проверки DX. Ошибки представлены нейтральным набором field path + messages/code. HTTP JSON преобразует их в 422, Inertia form adapter — в protocol-compatible errors и redirect. Не смешиваем validation с authorization. Не полагаемся на client-side validation.
+
+## 9. Дополнительные серверные возможности
+
+| Модуль | Граница |
+| --- | --- |
+| Database | Конфигурация соединений, lifecycle, выбранная библиотека, миграции |
+| Session | Session storage, cookie policy, lifecycle |
+| Auth | Authentication и request-specific identity; не выдаёт разрешения на все ресурсы |
+| Validation | Правила, mapping и структурированные ошибки |
+| Console | Регистрация команд и запуск через Symfony Console |
+| Queue | Отправка сериализуемых сообщений, handlers и operation scope |
+| Cache / Storage | Конфигурация готовых адаптеров |
+
+Database не является абстракцией ORM. DBAL — первый кандидат; приложение использует Connection напрямую и само определяет границы транзакций. Не создаём обязательные Model, Repository, Service или UnitOfWork фреймворка. ORM может быть отдельным дополнением.
+
+Session/Auth: конкретная архитектура будет определена по Symfony Security/HttpFoundation probes. Безопасность не является факультативной настройкой production-форм: session fixation protection, CSRF, secure cookies, rate limiting, ownership и корректные 401/403/404. Отсутствие AuthModule допустимо для публичного сайта, но не означает автоматическое отключение защиты от CSRF там, где есть ambient credentials.
+
+Queue/Console используют общий lifecycle. Message handler разрешается на одну операцию; payload не содержит Request, DB connection или container. Idempotency, retries, failed transport и transactional outbox требуют отдельных решений. Не обещаем доставку exactly once. Scheduler и остальные возможности подключаются по реальному сценарию, не по списку функций Laravel.
+
+## 10. Репозиторий, зависимости и стартовые шаблоны
+
+Предварительная схема исходников, без создания файлов на этой стадии:
+
+~~~text
+framework/
+  framework-concept.md
+  developer-experience.md
+  components-research.md
+  architecture.md
+  implementation-plan.md
+  src/
+    Core/
+    Http/
+    Routing/
+    Frontend/
+    Validation/
+    Database/
+    Console/
+  tests/
+    Unit/
+    Integration/
+    Contract/
+  examples/
+    minimal-http/
+    tasks/
+  tooling/
+    frontend/
+    contracts/
+~~~
+
+Один репозиторий и один минимальный набор исходников для spike. Не создавать сразу пустые папки, пакеты, interfaces и отдельные релизы для ещё не существующих модулей. src показывает логические области, а не перечень файлов, которые надо создать заранее.
+
+Прикладной проект отделён от репозитория фреймворка. Минимальный HTTP-пример содержит bootstrap, public/index.php, routes и composer.json. Frontend добавляет resources/pages, entrypoint, Vite config и package.json. Сложное приложение вправе добавлять domain modules и собственные namespaces, не меняя core API.
+
+Принципиальное различие:
+- логическая модульность: возможность не регистрировать сервисы;
+- модульность установки: возможность не устанавливать пакеты, которые не нужны приложению.
+
+Один composer.json с обязательными зависимостями всех будущих модулей не обеспечивает второй принцип. Для технической пробы допускается root manifest с тестовыми зависимостями. В конце этапа 1 проверить чистые Core-only и HTTP installs, в конце этапа 2 — приложение с Frontend и без него, в конце этапа 3 — production install --no-dev. Допустимы временные fixture manifests и path repositories, но проверки используют реально реализованные модули, их фактические зависимости и запуск, а не фиктивные пустые пакеты. Устранять нарушения до следующей фазы. Финальная упаковка остаётся этапом 7. Dev-tools (Spatie, PHPStan, тесты) не должны быть обязательными в production graph.
+
+Имя vendor, namespace, формат публикации и лицензия пока открыты. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
+
+## 11. Инструментарий и диагностика
+
+Единая CLI-точка входа опциональна для Core. На этапе 1 диагностика доступна через тестируемый API; на этапе 3 php bin/types-generate вызывает сервис генерации без Console; на этапе 6 Symfony Console регистрирует routes:list, modules:list и types:generate через существующие сервисы, без второй реализации. Позже dev/build/test при доказанной пользе. Не создавать второй package manager или собственный process supervisor.
+
+Диагностика должна объяснять:
+- какой модуль зарегистрировал сервис, откуда взялась зависимость и почему отсутствует конфигурация;
+- какой handler сопоставлен маршруту, какой порядок middleware;
+- какой PHP-контракт соответствует странице и почему TS-тип не может быть сгенерирован;
+- какие возможности и версии протоколов реально поддерживает приложение.
+
+Фреймворк не создаёт logger, LogModule, автоматическое логирование запросов/исключений или LOG_LEVEL. Диагностика — типизированные исключения, явные результаты и read-only инспекция реестров; тесты и CLI-команды могут выводить собственный результат и exit code. Dev-mode раскрывает безопасные детали локально; production возвращает нейтральные ошибки без stack trace и секретов. Приложение или окружение самостоятельно решают, как наблюдать ошибки и вести логи. Не заменять встроенный logger самописной системой событий исключительно для логирования.
+
+## 12. Тестовые границы и условия допуска
+
+| Граница | Обязательная проверка |
+| --- | --- |
+| Core | Дубли модулей, missing dependency, cycle, порядок, ошибки binding |
+| HTTP | 404/405/Allow, strict args, middleware order, exception mapping |
+| Lifecycle | Два запроса разных пользователей, exception cleanup, отсутствие stale state |
+| Routing | Единый registry, именованные URL, encoding, параметры, приоритеты |
+| Inertia | HTML/JSON, Vary, redirects, asset mismatch, XSS-safe props, navigation |
+| Contracts | Deterministic output, TS typecheck, фактическое соответствие JSON |
+| Forms | Ошибки полей, redirect, повторный submit, CSRF при session auth |
+| Data | PostgreSQL types, transaction/rollback, ownership, ошибки драйвера |
+| Distribution | Core/HTTP install (этап 1), frontend on/off (этап 2), production --no-dev (этап 3); повтор на этапе 7 |
+
+Unit-тесты для своих pure-компонентов, integration — на реальных библиотеках, contract — на границах протоколов, browser — на одном полноценном Vue-сценарии. Тестовый клиент не обходит middleware по умолчанию. Не подменять доказательства совместимости моками всех сторонних API.
+
+Перед публичным deployment обязательны security gate, документация поддерживаемых возможностей, тесты эксплуатации и стратегия обновлений. Локальный spike не является production-ready.
+
+## 13. Архитектурные развилки: критерии решения
+
+| Развилка | Рабочая гипотеза | Когда изменить |
+| --- | --- | --- |
+| HTTP dispatcher | Тонкая композиция HttpFoundation + Symfony Routing | Если начинает дублировать существенную часть HttpKernel |
+| DI | PHP-DI | Если Symfony DI или Illuminate дают более ясный lifecycle и диагностику |
+| Module API | Явный register, зависимости, freeze | Если достаточно обычных definitions без дополнительного реестра, упростить |
+| Page response | PageResult + нормализатор | Если стандартный Response даёт столь же чистый DX без скрытого контекста |
+| Frontend | Inertia 3 server adapter | Если корректная реализация протокола неприемлема по стоимости или не закрывает сценарий |
+| Types | Явный реестр + Spatie | Если фактическая сериализация или генерация плохо контролируется, сузить контракт |
+| DB | DBAL опционально | Если PDO достаточно, не подключать DBAL; ORM по задаче |
+| Runtime | Обычный PHP SAPI | Long-running после lifecycle tests, не из желания оптимизировать заранее |
+
+Решение считается принятым после короткой технической пробы, зафиксированного результата и сравнения с альтернативой. ADR нужны только для значимых необратимых решений; не создавать отдельный ADR для каждого имени метода.
+
+## 14. Контрольная точка перед implementation-plan.md
+
+Следующий документ должен разделить работу на ограниченные проверяемые этапы:
+1. Изолированные пробы DI и HTTP lifecycle на одинаковых сценариях.
+2. Минимальное ядро и тестируемая композиция HTTP-приложения.
+3. Inertia 3 + Vue/Nuxt UI/Vite: полный цикл страницы и формы.
+4. Generated route/props contract, тест соответствия runtime.
+5. Небольшое приложение с БД и объективное сравнение DX.
+6. Только после подтверждения — расширения, packaging и эксплуатационная готовность.
+
+Первый milestone — не полноценная замена Laravel, а доказательство ценности архитектуры на сквозном сценарии. Если тесты покажут, что новый слой усложняет работу по сравнению с Laravel + Inertia, остановиться или сузить проект — нормальное инженерное решение.
+
+Не создаём код ядра, composer.json или npm-проект до согласования плана. Документ фиксирует архитектурные гипотезы, а не выдаёт их за проверенную реализацию.
