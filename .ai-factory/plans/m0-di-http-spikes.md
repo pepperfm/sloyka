@@ -92,23 +92,23 @@ Checkpoint означает остановку для проверки и сог
 
 ### Фаза 2. DI и границы операции
 
-- [ ] Task 5: Реализовать пробу PHP-DI. (depends on 4)
+- [x] Task 5: Реализовать пробу PHP-DI. (depends on 4)
   - Files: research/spikes/di/php-di/src/, tests/, phpunit.xml, phpstan.neon.
   - Проверить constructor injection, alias interface → implementation, явную factory, immutable config, shared service и обработку отсутствующей/неоднозначной зависимости. Применять нативные definitions и autowiring; не добавлять универсальный DI DSL.
   - Приёмка: реальные тесты PHP-DI проходят для поддерживаемого поведения; неподдерживаемые возможности отмечены явно, исключения не подменены mock-ами.
 
-- [ ] Task 6: Реализовать эквивалентную пробу Symfony DI. (depends on 4)
+- [x] Task 6: Реализовать эквивалентную пробу Symfony DI. (depends on 4)
   - Files: research/spikes/di/symfony-di/src/, tests/, phpunit.xml, phpstan.neon.
   - Использовать ContainerBuilder/definitions/aliases и доступный compile-time механизм. Проверить тот же контракт Task 5; отдельно учитывать необходимость compilation, visibility и registration.
   - Приёмка: тесты на том же контракте; зафиксированы отличия в native API и объёме необходимого glue, не искусственно уравнены абстракциями.
 
-- [ ] Task 7: Проверить shared/operation lifecycle обоих контейнеров. (depends on 5, 6)
+- [x] Task 7: Проверить shared/operation lifecycle обоих контейнеров. (depends on 5, 6)
   - Files: research/spikes/shared/Di/, research/spikes/di/*/tests/OperationLifecycleTest.php и минимальные fixtures.
   - В одном тестовом процессе выполнить операции A и B с разными identity и request-specific данными, затем ошибочную операцию и C. Проверить отсутствие stale identity и ссылок из shared service, освобождение ресурсов в finally, повторное выполнение после exception.
   - Сравнить native lifecycle и простую пересборку графа на операцию; отдельно указать, какие объекты действительно переиспользуются. Для fresh container shared означает один экземпляр внутри графа, а не между запросами. Не называть пересборку нативным scope и не заявлять persistent worker. Добавить отрицательный контроль с намеренно захваченной operation identity: проверка должна обнаруживать stale state; не скрывать утечку очисткой тестовой переменной. Cleanup подтверждать наблюдаемым состоянием тестового ресурса после success и exception, а не лишь наличием finally в коде.
   - Приёмка: поддерживаемый безопасный способ показан для обоих вариантов либо documented fail; режим SAPI отделён от будущего long-running runtime.
 
-- [ ] Task 8: Сравнить явность bindings и выбрать DI. (depends on 7)
+- [x] Task 8: Сравнить явность bindings и выбрать DI. (depends on 7)
   - Files: research/spikes/di/*/tests/RegistrationTest.php, research/spikes.md, docs/adr/0001-di-container.md.
   - Проверить duplicate binding, explicit override, происхождение регистрации, missing alias, scalar/union ambiguity, circular dependency и lazy resolution после freeze деклараций. Не строить второй DI-контейнер ради одинаковых гарантий; фиксируем доступность диагностики нативным механизмом и минимальным composition glue.
   - Сравнить PHP-DI/Symfony DI по test results, ясности регистрации, lifecycle, статическому анализу, количеству собственного кода и обновляемости. Illuminate Container только если оба основных кандидата не удовлетворяют обязательному контракту; проверять по тому же сценарию, не расширять тесты бесконечно.

@@ -1,6 +1,6 @@
 # Описание проекта
 
-**Состояние:** M0, Tasks 1–4 выполнены; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. Production Core и JS-проект отсутствуют.
+**Состояние:** M0, Tasks 1–8 выполнены; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. Production Core и JS-проект отсутствуют.
 
 ## Назначение
 
@@ -10,14 +10,14 @@
 
 - PHP — серверная логика, маршрутизация, доступ к данным, авторизация.
 - Vue 3 + Nuxt UI — опциональный frontend; TypeScript для клиентского кода.
-- Кандидаты, не утверждённые зависимости: PHP 8.5, Symfony HttpFoundation/Routing/Validator/Console, PHP-DI или Symfony DI, Doctrine DBAL, Inertia 3, Vite, Spatie TypeScript Transformer.
+- Кандидаты, не утверждённые зависимости: PHP 8.5, Symfony HttpFoundation/Routing/Validator/Console, Doctrine DBAL, Inertia 3, Vite, Spatie TypeScript Transformer.
 - Не навязываем ORM, отдельный REST API для каждой страницы, SSR, Docker или архитектурные слои прикладному коду.
 
-Composer validate/install/platform/audit и общие smoke-тесты/PHPStan level 8 прошли во всех четырёх fixtures. Поведение реальных DI/HTTP реализаций и frontend build ещё не проверены.
+Composer validate/install/platform/audit и общие smoke-тесты прошли во всех четырёх fixtures. DI: два реальных контейнера проверены, 34 исполнения тестов и 196 assertions, PHPStan level 8 без ошибок. PHP-DI выбран для HTTP-проб по ADR 0001. HTTP lifecycle и frontend build ещё не проверены.
 
 ## Архитектура
 
-Композиционное ядро и явные модули, готовые библиотеки на границах. Канонический документ — [architecture.md](../architecture.md). Выбор DI и HTTP lifecycle ожидает сравнительных проб.
+Композиционное ядро и явные модули, готовые библиотеки на границах. Канонический документ — [architecture.md](../architecture.md). DI выбран по [ADR 0001](../docs/adr/0001-di-container.md): PHP-DI, новый граф на операцию. HTTP lifecycle ожидает сравнительных проб.
 
 ## Документация и план
 
@@ -27,4 +27,4 @@ Composer validate/install/platform/audit и общие smoke-тесты/PHPStan 
 - [План](../implementation-plan.md) — этапы и приёмка.
 - [Roadmap](ROADMAP.md) — обзор контрольных точек.
 
-Первый практический этап — изолированные технические пробы, затем минимальный Core/HTTP. Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; подготовка технических проб завершена; сравнение DI и HTTP ещё впереди. Не публиковать прототип и не переносить работающие приложения без отдельного решения.
+Первый практический этап — изолированные технические пробы, затем минимальный Core/HTTP. Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; сравнение DI завершено, HTTP-пробы впереди. Не публиковать прототип и не переносить работающие приложения без отдельного решения.

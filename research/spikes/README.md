@@ -166,3 +166,7 @@ php vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress --memo
 Всего 12 исполнений тестов и 32 assertions: это повторение одного набора из трёх smoke-тестов в четырёх независимых установках, не 12 разных сценариев DI/HTTP. Общие классы и обнаружимость намеренного захвата identity проверены; реальные DI bindings, lifecycle и HTTP dispatcher ещё не реализованы. Матрица DI: [CONTRACT.md](shared/Di/CONTRACT.md). Структура HTTP-контракта: [CONTRACT.md](shared/Http/CONTRACT.md), полный набор создаётся в Task 9. Нет root Composer manifest, production Core и встроенного логирования. Ветка master, remote отсутствует.
 
 Tasks 1–4 выполнены; checkpoint 1 готов к review. M0 остаётся открытым.
+
+## Checkpoint 2 — сравнение DI
+
+Обе DI-сборки выполняют общий native contract и собственные registration tests. PHP-DI: 17 tests / 97 assertions; Symfony DI: 17 / 99. PHPStan level 8 в обеих сборках exit 0. Сводка и ограничения: [результаты](../spikes.md), [ADR 0001](../../docs/adr/0001-di-container.md). Tasks 5–8 выполнены; M0 открыт.

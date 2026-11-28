@@ -4,5 +4,8 @@
         <testsuite name="shared-fixture-smoke">
             <file>../../shared/Tests/FixtureSmokeTest.php</file>
         </testsuite>
+        <testsuite name="native-di">
+            <directory>tests</directory>
+        </testsuite>
     </testsuites>
 </phpunit>
