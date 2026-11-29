@@ -152,7 +152,7 @@ PHP-DI выбран после сравнения с Symfony DI 8.2.0: оба п
 
 Базовые публичные типы — Symfony HttpFoundation Request и Response. Не вводим свои дублирующие HTTP-классы без доказанной пользы. Для JSON/redirect используем стандартные ответы или тонкие фабрики.
 
-По ADR 0002 выбран Symfony HttpKernel: оба варианта прошли единый контракт (38/157 каждый), thin меньше по LOC, но уже самостоятельно воспроизводит базовые обязанности kernel. Используем native RouterListener, RequestStack, ControllerResolver с PHP-DI, ArgumentResolver/ValueResolver и события результата/исключения. Наши обязанности: композиция, строгая политика аргументов, нормализация зарегистрированных результатов, error mapping, middleware contract и lifecycle приложения. Не создаём альтернативный dispatcher, FrameworkBundle или прикладной EventBus ради kernel events.
+По ADR 0002 выбран Symfony HttpKernel: оба варианта прошли единый контракт (38/157 каждый), thin меньше по LOC, но уже самостоятельно воспроизводит базовые обязанности kernel. M0 использовал native RouterListener; M1 выносит один native UrlMatcher перед единственным HttpKernel (см. уточнение ADR 0002), чтобы route middleware мог остановить обработку до controller construction. Используем RequestStack, ControllerResolver с PHP-DI, ArgumentResolver/ValueResolver и события результата/исключения; не подключаем второй RouterListener. Наши обязанности: композиция, строгая политика аргументов, нормализация зарегистрированных результатов, error mapping, middleware contract и lifecycle приложения. Не создаём альтернативный dispatcher, FrameworkBundle или прикладной EventBus ради kernel events.
 
 ~~~mermaid
 flowchart TD

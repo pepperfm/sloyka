@@ -101,35 +101,56 @@ DX: Application::configure(projectPath)->with(new HttpModule(), new RoutingModul
 - Review выявил silent override четырёх служебных PHP-DI bindings и потерю предыдущей definition для `DI\decorate()`. Регрессионный фильтр `composer test -- --filter 'testForbiddenBindingIds|testNativeDecorationKeepsPriorDefinitionSources'`: до исправления exit 2 (5 failures, 1 error); после exit 0 (6 tests, 11 assertions).
 - Definitions передаются в нативный ContainerBuilder отдельным источником на модуль и на каждый user override, в исходном порядке. Сохраняются `DI\decorate()` и `DI\add()`, контроль owner не меняется. Служебные id DI\Container, Psr\Container\ContainerInterface, DI\FactoryInterface, Invoker\InvokerInterface и wildcard id запрещены в декларациях M1. Нативный доступ PHP-DI не отключён; runtime mutation и передача mutable container бизнес-коду не поддерживаются.
 - Дополнительное покрытие: forbidden user overrides, late override, duplicate metadata, закрытие retained writer после исключения. Полный `composer test`: 35 tests / 89 assertions, exit 0; `composer analyse`: level 8, exit 0; `composer style:check`: exit 0. Logging: none.
-- Оба блокера исправлены, требуется повторный review перед коммитом. HTTP/Routing не начаты.
+- Оба блокера исправлены. Повторный review PASS; checkpoint закоммичен: ded4d33 feat: introduce declarative application core.
 
 <!-- Commit checkpoint: tasks 1-4 -->
 
 ### Фаза 2 — HTTP и единая маршрутизация
 
-- [ ] Task 5: Http package и SAPI entrypoint. (depends on 4)
+- [x] Task 5: Http package и SAPI entrypoint. (depends on 4)
   - Files: packages/http/composer.json, packages/http/src/{HttpModule,HttpEntrypoint}.php, tests/Integration/Http/, root manifest/lock.
   - Native HttpKernelInterface/Request/Response, HttpModule depends on Core, kernel binding предоставляется явно. handle(Request): Response; единая SAPI точка входа serve(callable bootstrap) после Composer autoload создаёт Request, вызывает bootstrap, разрешает entrypoint; safe boundary охватывает bootstrap/get/handle/prepare до единственного send. Fallback учитывает ошибку до создания Request. Не импортировать Routing. Missing binding → developer error; проверить отсутствие output до send. Explicit allowed hosts, malformed/untrusted Host → 400, forwarded headers по умолчанию не доверять; без reverse proxy в M1. Не streaming.
   - Logging: none.
   - Приёмка: native types, safe bootstrap failure без stack trace/секретов; Core-only graph не меняется.
 
-- [ ] Task 6: RoutingModule и Router/RouteDefinition. (depends on 4, 5)
+- [x] Task 6: RoutingModule и Router/RouteDefinition. (depends on 4, 5)
   - Files: packages/routing/composer.json, packages/routing/src/{RoutingModule,Router,RouteDefinition,RouteRegistry}.php, tests/Unit/Routing/, root manifest/lock.
   - Routing depends on Http, routes.php возвращает closure(Router): void, get/post/name/where/middleware; closure или class/method metadata. Frozen registry, fluent builder не меняет готовый snapshot. Validate name/method/path/placeholders/constraints, duplicate name и exact method/path, явная политика GET/HEAD conflict: HEAD fallback к GET, explicit HEAD либо отвергать, либо обеспечить проверенный приоритет; dynamic overlap declaration order. Имя обязательное уникальное для M1, class/method metadata проверять без autoload controller, existence/callability на runtime. Проверить retained fluent handle и frozen snapshot. Без discovery/model binding/groups пока нет сценария.
   - Logging: none.
   - Приёмка: invalid declaration/missing file/invalid return, conflicts, deterministic order; metadata без DI/handler construction.
 
-- [ ] Task 7: Symfony matcher и named URL generation. (depends on 6)
+- [x] Task 7: Symfony matcher и named URL generation. (depends on 6)
   - Files: packages/routing/src/RouteCollectionFactory.php и matching/URL integration, tests/Integration/Routing/.
   - Native RouteCollection из единого frozen registry, UrlMatcher/UrlGenerator, RequestContext per request. Один match до route pipeline; передать native controller metadata kernel, не подключать RouterListener повторно. Граница до kernel маппит 404/405/Allow от matcher. Clear reserved metadata before matching; matched parameters не arbitrary attributes/query; прочие attributes сохраняются. Резервированные _controller/_route/_route_params/служебные defaults не могут быть пользовательскими placeholders. Matched route snapshot вне произвольных attributes там, где это нужно для resolution; если route middleware меняет reserved metadata, восстановить trusted snapshot перед kernel или отклонить как config error, тест. Named URL/encoding/base path/Host, не доверять непроверенному Host для absolute URLs. No double matching.
   - Logging: none.
   - Приёмка: 404/405/Allow/HEAD/constraint, static/dynamic, encoding, base path, Host и spoofed metadata; реальный Symfony matcher, тот же registry для генерации и диагностики.
 
-- [ ] Task 8: Native HttpKernel, controller и argument resolver. (depends on 5, 7)
+- [x] Task 8: Native HttpKernel, controller и argument resolver. (depends on 5, 7)
   - Files: packages/routing/src/{HttpKernelFactory,ControllerResolver,ArgumentValueResolver}.php, tests/Integration/Routing/, tests/Contract/Http/.
   - Один HttpKernel (handleAllThrowables: true), native ControllerResolver с DI, ArgumentResolver/ValueResolver. Controller-not-found после successful match — developer error 500, не route miss. Прямые composer deps для всех импортируемых upstream namespaces (EventDispatcher, PSR interfaces и т.д.), не полагаться на транзитивную доступность. Request → matched route parameter → explicit resolver → допустимый DI service; explicit resolvers с фиксированным порядком и диагностикой ambiguity. Strict string/int (invalid/overflow 400, constraint miss 404), missing config/arg/application TypeError → 500. Остальные типы/default/variadic либо явно поддержать с тестом, либо отклонить. Response без конвертации, unknown result → 500.
   - Logging: none.
   - Приёмка: closure/class method с constructor DI, Request и typed arg; error/resolver priority/attribute regression tests на production API, не spike fixture. Middleware ещё не считать готовым.
+
+### Evidence checkpoint 2 (Tasks 5–8, 2026-11-29)
+
+- Добавлены реальные packages/http и packages/routing, локальные path repositories 0.1.0, прямые зависимости на используемые upstream компоненты. PHP 8.5.13, PHP-DI 7.1.1, Symfony HttpFoundation/HttpKernel/Routing/EventDispatcher 8.2.0. Первый online composer update завершился сетевым timeout; cache-only update/install успешно, затем повторный online composer update --no-interaction --prefer-dist exit 0, lock без изменений; composer audit --locked exit 0 (no advisories). Предупреждение о дате публикации path packages не блокирует install. Существующие версии не изменились; platform checks и strict validate для всех 4 manifests exit 0.
+- Lock graph: Core 5 packages включая сам Core (без HTTP/Symfony/dev tools), Http 19 включая сам Http (без Routing), Routing 21 включая сам Routing; физические clean consumer installs остаются Task 13.
+- HttpEntrypoint::serve(callable bootstrap): Request::createFromGlobals, bootstrap/get/handle/prepare до единственного send; неожиданный output до send отклоняется. Native Request/Response/HttpKernelInterface, локальные default allowed hosts (localhost/127.0.0.1/[::1]), явный production allowlist; отсутствующий, повторный, некорректный и неизвестный Host отклоняются. Trusted proxies не поддерживаются; deferred responses отклоняются.
+- RoutingModule читает routes.php один раз в declaration; Router get/post, обязательные имена с начальной буквой, placeholders целыми сегментами и с начальной буквой, GET включает HEAD fallback (нет explicit HEAD API), unique name/method+path; динамические пересечения по порядку декларации. Closure или class/method metadata без autoload при declaration; frozen RouteRegistry, закрытый Router/RouteBuilder, ограничения native compile/PCRE; metadata не содержит callable object.
+- Один Symfony UrlMatcher до одного native HttpKernel, без RouterListener. RouteCollectionFactory читает тот же registry для matcher и named URL; RequestContext per request; абсолютные URLs требуют явно переданного request и validated Host, относительный path доступен без request. Spoofed reserved attributes очищаются, параметры текущего match в отдельном WeakMap<Request,...>, очистка в finally. Route middleware хранится в декларации, но до Task 9 маршрут с middleware fail closed (500), не исполняет handler. Around pipeline и полный lifecycle пока не заявлены.
+- Native ControllerResolver/ArgumentResolver/ValueResolver; constructor DI, native handler invocation; проверка существования/public method на runtime. Request → matched parameter → explicit resolvers (ambiguity rejected) → DI service → default. Route params string/int (canonical decimal, overflow/invalid 400). Explicit/default scalar string/int/bool/float/array и class/interface, проверка типов без coercion, nullable default; unsupported variadic/union/intersection/mixed, Request subclasses и container handler injection отклоняются. Matched route miss 404/405/Allow (HEAD при GET); application/config/type/missing controller/method/argument/unsupported result → safe 500. No logging.
+- PHPUnit 95 tests / 198 assertions exit 0, PHPStan level 8 exit 0, style:check 0/30 files exit 0. Contract cases находятся в tests/Integration/Http/ и tests/Integration/Routing/; отдельный tests/Contract/Http/ пока не создавался, чтобы не дублировать тесты. Unit Router tests и fixtures. Временная loopback PHP cli-server SAPI проба (8 запросов) PASS: GET/HEAD 200, 404, DELETE 405 Allow GET/HEAD, untrusted Host 400, GET/HEAD bootstrap failure 500, лишний output handler 500; без утечки body/details, временные файлы и процесс удалены. Эта проба не заменяет clean install/SAPI verification Task 13.
+- Checkpoint готов к review/fix/commit. Tasks 9–16 не начаты.
+
+### Review/fix checkpoint 2 (2026-11-29)
+
+- Review воспроизвёл три блокера: SAPI пропускал данные при ob_flush и отправлял преждевременно установленные header/cookie; native generator принимал lowercase для case-sensitive constraint и выдавал URL, который matcher отклонял; override RouteRegistry разводил declaration metadata и runtime.
+- Regression-first: фильтр testNamedUrlCannotViolate|testRouteRegistryCannot|testModuleCannotReplace|testServeDoesNotLeak до исправления exit 1 (4 failures), после exit 0 (4 tests / 6 assertions). SAPI header/cookie исходно воспроизведены отдельной loopback пробой.
+- SAPI: защитный output handler подавляет flushed chunks, фиксирует неожиданный вывод, проверяет direct header/status mutation и очищает pending headers на failure. Response отправляется единожды без flush чужих buffers; safe HEAD fallback. Прямые send/header/flush, снятие защитного буфера, non-removable buffers и уже отправленные заголовки не входят в контракт: произвольный доверенный PHP не sandbox, уже отправленные данные отозвать нельзя.
+- Named URL: native generator + проверка результирующего path через native UrlMatcher только для выбранного маршрута, в его method context; учитываются base path/query/absolute URL. Case-sensitive constraints совпадают с matcher. Динамические пересечения по declaration order остаются намеренно разрешены, генерация не гарантирует выбор имени при пересечении разных маршрутов.
+- Registration::define(..., overridable: false) для структурных definitions; RouteRegistry защищён от module/user override, обычные DI overrides сохраняются. Core не знает Routing. Runtime mutation native container по-прежнему вне контракта.
+- Постоянный SAPI regression suite на loopback PHP cli-server: 9 запросов (bootstrap/handler failure, прямые headers/cookies/flush/status даже без исключения, обычный Response с native header/cookie, HEAD failure), процесс закрывается в finally. Все проверки прошли: composer test 101 tests / 249 assertions, analyse level 8, style:check 0/32, git diff --check; exit 0. Logging: none.
+- Некритичные: HostPolicy condition отформатировано; повторную сборку коллекций не оптимизируем без измерений. Политика X-HTTP-METHOD-OVERRIDE и unified error mapping остаются Task 10. Review/fix checkpoint готов к повторному review, без коммита, Tasks 9–16 не начаты.
 
 <!-- Commit checkpoint: tasks 5-8 -->
 

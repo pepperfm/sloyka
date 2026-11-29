@@ -12,7 +12,7 @@ final class Registration
 {
     /**
      * @internal
-     * @param Closure(string, mixed, ?string): void $write
+     * @param Closure(string, mixed, ?string, bool): void $write
      * @param Closure(string, array<array-key, mixed>): void $writeMetadata
      */
     public function __construct(
@@ -21,14 +21,15 @@ final class Registration
     ) {
     }
 
-    public function define(string $id, mixed $definition): void
+    /** Структурные декларации могут запретить последующий override. */
+    public function define(string $id, mixed $definition, bool $overridable = true): void
     {
-        ($this->write ?? throw new LogicException('Registration is closed.'))($id, $definition, null);
+        ($this->write ?? throw new LogicException('Registration is closed.'))($id, $definition, null, $overridable);
     }
 
     public function override(string $id, string $expectedOwner, mixed $definition): void
     {
-        ($this->write ?? throw new LogicException('Registration is closed.'))($id, $definition, $expectedOwner);
+        ($this->write ?? throw new LogicException('Registration is closed.'))($id, $definition, $expectedOwner, true);
     }
 
     /** @param array<array-key, mixed> $value */

@@ -1,6 +1,6 @@
 # Описание проекта
 
-**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 в работе: production Core и root dev harness реализованы (Tasks 1–4, checkpoint ожидает review/fix/commit); HTTP/Routing и JS-проект отсутствуют.
+**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 в работе: Core и root dev harness закоммичены (Tasks 1–4, ded4d33); HTTP/Routing реализованы (Tasks 5–8, второй checkpoint ожидает review/fix/commit). Around middleware и JS-проект отсутствуют.
 
 ## Назначение
 

@@ -11,7 +11,7 @@
 
 Использовать Symfony HttpKernel с HttpFoundation и Routing для HTTP-модуля M1, если итоговый SAPI smoke/verification не выявят блокер. Не создавать альтернативный dispatcher и универсальный переключатель между ядрами. Core остаётся независимым от HTTP.
 
-Оба варианта прошли 38 tests / 157 assertions и PHPStan level 8. Thin объективно короче в этой пробе (74 непустые строки против 109, 9 против 18 runtime packages). Однако уже воспроизводит базовые обязанности kernel: рефлексию и вызов обработчика, порядок обработки, разделение routing errors, нормализацию результатов, завершение операции и exception boundary. При расширении приложение потребует безопасного lifecycle, а не ещё одного HTTP-фреймворка внутри нашего фреймворка. HttpKernel переиспользует готовые RouterListener, RequestStack, ControllerResolver, ArgumentResolver и события результата/ошибки; адаптация остаётся в HTTP-модуле.
+Оба варианта прошли 38 tests / 157 assertions и PHPStan level 8. Thin объективно короче в этой пробе (74 непустые строки против 109, 9 против 18 runtime packages). Однако уже воспроизводит базовые обязанности kernel: рефлексию и вызов обработчика, порядок обработки, разделение routing errors, нормализацию результатов, завершение операции и exception boundary. При расширении приложение потребует безопасного lifecycle, а не ещё одного HTTP-фреймворка внутри нашего фреймворка. В M0 HttpKernel переиспользует готовые RouterListener, RequestStack, ControllerResolver, ArgumentResolver и события результата/ошибки; M1 сохраняет нативный kernel, но выносит matching перед ним для обязательного around middleware (см. уточнение ниже).
 
 Это выбор по стоимости сопровождения и границам ответственности, не доказательство большей производительности или меньшего числа строк. Thin сохраняется только как исследовательская альтернатива.
 
@@ -24,6 +24,12 @@
 - Не подключать FrameworkBundle, встроенное логирование или Monolog. Транзитивные PSR-интерфейсы допустимы.
 - Свежий DI graph на HTTP-запрос. Production SAPI, streamed responses, subrequests, persistent worker и performance пока не проверены.
 
+## Уточнение M1 (Tasks 5–8, 2026-11-29)
+
+Symfony 8.2 ControllerEvent вызывается уже после получения controller; native RouterListener выполняет matching внутри kernel. Это не обеспечивает требуемую границу route middleware перед созданием controller. В M1 выбран один seam: HttpEntrypoint → global middleware (Task 9) → RoutingKernel (native UrlMatcher) → route middleware (Task 9) → один native HttpKernel. RoutingKernel реализует HttpKernelInterface как точку композиции, не воспроизводит reflection invocation, argument resolution или events. RouterListener не подключается; повторного matching нет. Symfony matcher и generator используют один frozen registry. Matched parameters сохранены отдельно от attributes, cleanup в finally; установка доверенных metadata производится перед вызовом kernel. До реализации middleware защищённый маршрут не исполняется (safe 500).
+
+Проверено 95 tests / 198 assertions, PHPStan level 8, style check, 8 реальных loopback SAPI-запросов; HTTP-only binding независим от Routing, Core-only lock graph не изменился. Полноценный around contract, cleanup и единая error policy остаются Tasks 9–10; clean consumer installs и окончательная SAPI verification остаются Task 13. Подробности: .ai-factory/plans/m1-core-http.md. Никакого встроенного логирования.
+
 ## Проверка
 
-[Матрица и evidence](../../research/spikes.md). Следующее действие: Task 13 (чистые installs, PHP/SAPI и metadata без runtime), затем Tasks 14–15. M1 требует отдельного плана.
+[Матрица и evidence](../../research/spikes.md). M0 закрыт; для M1 см. активный план .ai-factory/plans/m1-core-http.md. Следующее действие: review checkpoint Tasks 5–8, затем Task 9.

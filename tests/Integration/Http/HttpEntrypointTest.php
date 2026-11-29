@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Framework\Tests\Integration\Http;
+
+use Framework\Core\Application;
+use Framework\Core\Registration;
+use Framework\Http\HttpEntrypoint;
+use Framework\Http\HttpModule;
+use Framework\Tests\Fixtures\Core\TestModule;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+
+use function DI\value;
+
+final class HttpEntrypointTest extends TestCase
+{
+    private function entrypoint(): HttpEntrypoint
+    {
+        return Application::configure(__DIR__)->with(new HttpModule(['example.test']), new TestModule('kernel', ['http'], static function (Registration $r): void {
+            $r->define(HttpKernelInterface::class, value(new class () implements HttpKernelInterface {
+                public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
+                {
+                    return new Response('native:' . $request->getHost());
+                }
+            }));
+        }))->build()->get(HttpEntrypoint::class);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function invalidHosts(): iterable
+    {
+        foreach (['evil.test', 'example.test:0', 'example.test:65536', 'example.test:abc', 'example.test/path', 'example.test,evil.test', ' example.test'] as $host) {
+            yield $host => [$host];
+        }
+    }
+
+    #[DataProvider('invalidHosts')]
+    public function testInvalidHost(string $host): void
+    {
+        $request = Request::create('http://example.test');
+        $request->headers->set('Host', $host);
+        $response = $this->entrypoint()->handle($request);
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('Bad Request', $response->getContent());
+    }
+
+    public function testMissingAndRepeatedHostAreRejected(): void
+    {
+        $request = Request::create('http://example.test');
+        $request->headers->remove('Host');
+        self::assertSame(400, $this->entrypoint()->handle($request)->getStatusCode());
+        $repeated = Request::create('http://example.test');
+        $repeated->headers->set('Host', ['example.test', 'evil.test']);
+        self::assertSame(400, $this->entrypoint()->handle($repeated)->getStatusCode());
+    }
+
+    public function testNativeKernelWithoutRoutingAndForwardedHeadersIgnored(): void
+    {
+        $request = Request::create('http://example.test', server: ['HTTP_X_FORWARDED_HOST' => 'evil.test']);
+        $response = $this->entrypoint()->handle($request);
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('native:example.test', $response->getContent());
+    }
+
+    public function testServeCatchesBootstrapFailureWithoutLeakingOutput(): void
+    {
+        $this->expectOutputString('Internal Server Error');
+        HttpEntrypoint::serve(static function (): Application {
+            echo 'private output';
+            throw new \RuntimeException('private exception');
+        });
+    }
+
+    public function testServeDoesNotLeakFlushedOutput(): void
+    {
+        $this->expectOutputString('Internal Server Error');
+        HttpEntrypoint::serve(static function (): Application {
+            echo 'private output';
+            ob_flush();
+            throw new \RuntimeException('private exception');
+        });
+    }
+
+    public function testServeCatchesMissingKernelBinding(): void
+    {
+        $this->expectOutputString('Internal Server Error');
+        HttpEntrypoint::serve(static fn (): Application => Application::configure(__DIR__)->with(new HttpModule())->build());
+    }
+}

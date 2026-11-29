@@ -71,6 +71,7 @@ final class ApplicationBuilder
         $modules = [];
         $sources = [];
         $bindings = [];
+        $sealed = [];
         $metadata = [];
 
         foreach ($ordered as $entry) {
@@ -79,13 +80,14 @@ final class ApplicationBuilder
             $modules[] = ['id' => $owner, 'dependencies' => $dependencies];
             $definitions = [];
             $registration = new Registration(
-                static function (string $id, mixed $definition, ?string $expectedOwner) use (
+                static function (string $id, mixed $definition, ?string $expectedOwner, bool $overridable) use (
                     &$definitions,
                     &$bindings,
+                    &$sealed,
                     $owner,
                     $dependencies,
                 ): void {
-                    self::recordBinding($definitions, $bindings, $owner, $dependencies, $id, $definition, $expectedOwner);
+                    self::recordBinding($definitions, $bindings, $sealed, $owner, $dependencies, $id, $definition, $expectedOwner, $overridable);
                 },
                 static function (string $key, array $value) use (&$metadata, $owner): void {
                     self::recordMetadata($metadata, $owner, $key, $value);
@@ -103,7 +105,7 @@ final class ApplicationBuilder
 
         foreach ($this->overrides as $override) {
             $definitions = [];
-            self::recordBinding($definitions, $bindings, self::USER_OWNER, [], $override['id'], $override['definition'], $override['owner']);
+            self::recordBinding($definitions, $bindings, $sealed, self::USER_OWNER, [], $override['id'], $override['definition'], $override['owner'], true);
             $sources[] = $definitions;
         }
 
@@ -136,16 +138,19 @@ final class ApplicationBuilder
     /**
      * @param array<string, mixed> $definitions
      * @param array<string, array{id: string, owner: string, overrides: ?string}> $bindings
+     * @param array<string, true> $sealed
      * @param list<string> $dependencies
      */
     private static function recordBinding(
         array &$definitions,
         array &$bindings,
+        array &$sealed,
         string $owner,
         array $dependencies,
         string $id,
         mixed $definition,
         ?string $expectedOwner,
+        bool $overridable,
     ): void {
         if (
             trim($id) === ''
@@ -165,6 +170,13 @@ final class ApplicationBuilder
             || ($owner !== self::USER_OWNER && !in_array($expectedOwner, $dependencies, true))
         )) {
             throw new LogicException('Invalid override: ' . $id . ' by ' . $owner . ' expected ' . $expectedOwner);
+        }
+
+        if (isset($sealed[$id])) {
+            throw new LogicException('Binding is not overridable: ' . $id);
+        }
+        if (!$overridable) {
+            $sealed[$id] = true;
         }
 
         $definitions[$id] = $definition;
