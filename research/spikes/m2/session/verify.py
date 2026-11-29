@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as directory:
             request("POST", jar=a, data={"title":"x"}, expected=403)
             request("POST", jar=a, csrf=second["token"], data={"title":"x"}, expected=403)
             request("POST", jar=a, csrf="bad.invalid.value", data={"title":"x"}, expected=403)
-            for raw in [None, [], 42, "", "   ", "a"*81]:
+            for raw in [None, [], 42, False, "", "   ", "a"*81]:
                 request("POST", jar=a, csrf=first["token"], data={"title":raw}, expected=303)
                 request("HEAD", jar=a)
                 request(jar=a, extra_headers={"Purpose": "prefetch"})
@@ -87,19 +87,33 @@ with tempfile.TemporaryDirectory() as directory:
             error = request("POST", jar=a, csrf=first["token"], data={}, expected=422, accept="application/json")
             assert error["errors"]["title"]
             assert request(jar=a)["errors"] == {}
+            for accept in ["application/json, text/plain, */*", "application/json;q=1, text/html;q=0.1"]:
+                error = request("POST", jar=a, csrf=first["token"], data={}, expected=422, accept=accept)
+                assert error["errors"]["title"]
+                assert request(jar=a)["errors"] == {}
             request("POST", jar=a, csrf=first["token"], raw="title=%FF", expected=303,
                     extra_headers={"Content-Type": "application/x-www-form-urlencoded"})
             assert request(jar=a)["errors"]["title"]
             request("POST", jar=a, csrf=first["token"], raw=b'{"title":"\xff"}', expected=400,
                     extra_headers={"Content-Type": "application/json"})
             assert request(jar=a)["tasks"] == []
+            request("POST", jar=a, csrf=first["token"], data={"title":""}, expected=303)
             request("POST", jar=a, csrf=first["token"], data={"title":"  Привет  "}, expected=303)
-            assert request(jar=a)["tasks"] == [{"title":"Привет"}]
+            page = request(jar=a)
+            assert page["tasks"] == [{"title":"Привет"}] and page["errors"] == {}
             assert request(jar=b)["tasks"] == []
             assert request(path="/tasks?" + a["cookie"])["tasks"] == []
             malformed = {"cookie": "M2SID[]=x"}
             assert request(jar=malformed)["tasks"] == [] and malformed["cookie"] != "M2SID[]=x"
             request("POST", "/fail", jar=a, csrf=first["token"], data={}, expected=500)
+            assert request(jar=a)["tasks"] == [{"title":"Привет"}]
+            # Remove the storage directory briefly to exercise real SAPI storage failure.
+            unavailable = directory + ".unavailable"
+            os.rename(directory, unavailable)
+            try:
+                request(jar=a, expected=500)
+            finally:
+                os.rename(unavailable, directory)
             assert request(jar=a)["tasks"] == [{"title":"Привет"}]
             request("POST", "/expire", jar=a, csrf=first["token"], data={}, expected=204)
             old_cookie = a["cookie"]

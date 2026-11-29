@@ -6,12 +6,11 @@ use Framework\Routing\Router;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Validation;
 
 return static function (Router $router): void {
     $manager = static fn (Request $request): CsrfTokenManager => new CsrfTokenManager(storage: new RequestTokenStorage($request->getSession()));
@@ -22,7 +21,8 @@ return static function (Router $router): void {
         }
         return $next($request);
     };
-    $router->get('/tasks', static function (Request $request) use ($manager): JsonResponse {
+    $router->get('/tasks', static function (Request $request, RequestStack $stack) use ($manager): JsonResponse {
+        StackProbe::assertInside($request, $stack);
         $session = $request->getSession();
         if (!$session instanceof Session) {
             throw new LogicException('Expected native Symfony session');
@@ -34,21 +34,14 @@ return static function (Router $router): void {
         ]);
         $request->attributes->set(SessionProbe::FLASH_RESPONSE, $response);
         return $response;
-    })->name('tasks');
-    $router->post('/tasks', static function (Request $request): Response {
+    })->name('tasks')->middleware(StackProbe::class);
+    $router->post('/tasks', static function (Request $request, RequestStack $stack): Response {
+        StackProbe::assertInside($request, $stack);
         $raw = $request->getPayload()->all()['title'] ?? null;
-        $validator = Validation::createValidator();
-        $violations = $validator->validate($raw, new Assert\Sequentially([
-            new Assert\NotNull(),
-            new Assert\Type('string'),
-            new Assert\Charset('UTF-8'),
-            new Assert\NotBlank(normalizer: 'trim'),
-            new Assert\Length(max: 80),
-        ]));
-        if (count($violations) > 0) {
-            $violation = $violations[0] ?? throw new LogicException('Missing validation violation');
-            $errors = ['title' => (string) $violation->getMessage()];
-            if ($request->headers->get('Accept') === 'application/json') {
+        $input = TaskInput::validate($raw);
+        if (is_array($input)) {
+            $errors = $input;
+            if (ValidationRequest::wantsJson($request)) {
                 return new JsonResponse(['errors' => $errors], 422);
             }
             $session = $request->getSession();
@@ -58,16 +51,16 @@ return static function (Router $router): void {
             $session->getFlashBag()->set('errors', $errors);
             return new RedirectResponse('/tasks', 303);
         }
-        if (!is_string($raw)) {
-            throw new LogicException('Invalid DTO input');
-        }
-        $title = trim($raw);
         $session = $request->getSession();
+        if (!$session instanceof Session) {
+            throw new LogicException('Expected native Symfony session');
+        }
+        $session->getFlashBag()->get('errors');
         $tasks = $session->get('tasks', []);
-        $tasks[] = ['title' => $title];
+        $tasks[] = $input->toArray();
         $session->set('tasks', $tasks);
         return new RedirectResponse('/tasks', 303);
-    })->name('create')->middleware($csrf);
+    })->name('create')->middleware(StackProbe::class, $csrf);
     // Negative test endpoints, only present inside this isolated spike.
     $router->get('/prepare-fail', static function (Request $request): Response {
         $response = new class () extends Response {

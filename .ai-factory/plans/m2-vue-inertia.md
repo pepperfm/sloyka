@@ -91,7 +91,7 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
   - Logging: none.
   - Приёмка: реальные rendered Nuxt UI components, CSS, Link/Form работают с Inertia client, build+manifest, typecheck; рабочая конфигурация без второго router/backend.
 
-- [ ] Task 3: Session/CSRF и validation spike через M1 SAPI boundary. (depends on 1)
+- [x] Task 3: Session/CSRF и validation spike через M1 SAPI boundary. (depends on 1)
   - Files: research/spikes/m2/session/ isolated Composer fixture + contract tests + real cli-server probe.
   - Проверить HttpFoundation Session storage и Symfony Security CSRF без FrameworkBundle. Если NativeSessionStorage: доказать управление session id из Request cookie, строгую проверку/генерацию/rotation upstream, отсутствие прямых SAPI headers (cookie emission/cache limiter), сохранение/закрытие session и восстановление request-specific native state. Не обходить защитный SAPI buffer/headers M1. Если native вариант не удовлетворяет контракту, исследовать готовый storage; mock-only storage не выдавать за production choice.
   - Проверить реальную границу RequestStack: M1 global/route middleware выполняются вне native kernel, stack там пуст. SessionTokenStorage/CSRF manager не должны полагаться на RequestStack::getSession() до kernel; использовать upstream storage, явно связанный с Session текущего Request, без push/pop поддельного stack и без singleton session. Если штатный storage требует другого API, доказать решение в spike; не обходить проверку token. Для native PHP session проверить strict-mode с выбранным handler, session.use_cookies/cache_limiter, отсутствие SID в URL, не доверять произвольным session IDs и не полагаться на недетерминированный GC как expiry contract. Сохранить только безопасные cookie attributes в Response.
@@ -99,7 +99,7 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
   - Logging: none.
   - Приёмка: реальные POST/GET, CSRF/сессии/headers и cleanup доказаны; принят конкретный минимальный storage/cookie/input contract, no M1 regression.
 
-- [ ] Task 4: Сквозной protocol spike и ADR checkpoint. (depends on 2, 3)
+- [x] Task 4: Сквозной protocol spike и ADR checkpoint. (depends on 2, 3)
   - Files: research/spikes/m2/ contract/browser fixtures, docs/adr/0004-frontend-protocol.md (предварительное имя), evidence; architecture.md если решение уточняет boundary.
   - Использовать реальный pinned Inertia client, минимальный PHP page response, safe JSON script, navigation между двумя pages, redirect/303, validation POST→GET (session flash, entered values), mismatch/409/control по upstream, invalid non-Inertia response, back/forward. Проверить XSS payload, response caching, assets and session policy в связке; сравнить standalone adapter с готовым кандидатом на том же контракте. Записать объём собственного кода и причины выбора; не включать spike в production packages автоматически.
   - Определить exact supported/unsupported protocol matrix и минимальный production API, конкретный session storage, validator approach и Vite integration. Если обязательный сценарий не проходит или требуется собственный SPA client/большой адаптер — BLOCK, не переходить к Task 5.
@@ -116,6 +116,12 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
 **Review fix 2026-11-29 (request transport):** SessionProbe snapshots исходные method, prefetch и Secure policy до next, не читает изменяемые downstream transport metadata при финализации. Real HttpEntrypoint regression HEAD→GET, Purpose/Sec-Purpose removal и HTTPS→HTTP: fail before / PASS after; следующий GET consumes flash once. Same-process/SAPI/PHPStan PASS. Без дополнительных изменений HTTP package.
 
 **Повторное review 2026-11-29: PASS.** Strict M1 verify, M2 session/state, PHPStan, frontend production/dev/HMR, clean session/adapter installs и lock stability подтверждены. По согласованию фиксируем промежуточный набор Tasks 1–2 и частичной Task 3 с HTTP lifecycle seam; это не завершение checkpoint Tasks 1–4. DTO mapping, протокольная интеграция и ADR остаются открытыми.
+
+**Checkpoint 1 implementation 2026-11-29:** Tasks 1–4 выполнены, review pending. TaskInput readonly DTO только после Validator; StackProbe подтверждает actual RequestStack global/route empty, native handler current request/session. Integrated clean M1 SAPI/Chromium protocol probe: thin и php-forge/inertia 0.5.1 оба 5/5; same-version validation preserves input, history, CSRF, XSS, stale POST exactly one mutation → GET 409 → reload, invalid POST flash survives mismatch, HEAD/prefetch, non-Inertia httpException. Thin выбран: 35 LOC vs 38 bridge + shared 42 LOC, без candidate dependency. ADR 0004: docs/adr/0004-frontend-protocol.md. Task 5 только после review/fix/commit этого checkpoint. Production packages ещё не создавались.
+
+**Review fixes (negotiation/retry):** общая ValidationRequest использует Symfony AcceptHeader с q>0 и предпочтением явно указанных JSON/HTML media types; true/1 Inertia имеет приоритет. Successful mutation очищает только старый bucket errors. SAPI regression fail before / PASS after, same-process notice preservation PASS, оба protocol suites 6/6; усилены JSON cache, 409 headers и XSS dialog assertions. ADR/evidence уточнены без изменения решения. Review pending.
+
+**Checkpoint 1 final review: PASS.** Tasks 1–4 завершены, оба протокольных suite 6/6, session SAPI/state, PHPStan M1/M2, PHPUnit и style PASS. Повторный M1 strict verify отменён на установке Composer, production packages не изменялись; clean M2 installs из кеша PASS. Согласованный checkpoint commit. Следующий этап: Task 5.
 
 <!-- Commit checkpoint: tasks 1-4 -->
 

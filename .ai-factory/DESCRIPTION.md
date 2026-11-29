@@ -1,6 +1,6 @@
 # Описание проекта
 
-**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 закрыт 29.11.2026: Core и root dev harness закоммичены (Tasks 1–4, ded4d33); HTTP/Routing закоммичены (Tasks 5–8, c0650a1); around middleware, lifecycle, diagnostics и examples/minimal-http закоммичены (Tasks 9–12, 6c62f89); Tasks 13–16 реализованы, финальные review и strict verify PASS (151 PHPUnit tests / 470 assertions, 9 runner tests, 21 SAPI requests). M2 начат: Tasks 1–2 выполнены, Task 3 partial (session smoke и review fixes PASS), Task 4 open; первый checkpoint не закрыт. Изолированный JS spike существует; прикладной frontend example ещё не создан.
+**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 закрыт 29.11.2026: Core и root dev harness закоммичены (Tasks 1–4, ded4d33); HTTP/Routing закоммичены (Tasks 5–8, c0650a1); around middleware, lifecycle, diagnostics и examples/minimal-http закоммичены (Tasks 9–12, 6c62f89); Tasks 13–16 реализованы, финальные review и strict verify PASS (151 PHPUnit tests / 470 assertions, 9 runner tests, 21 SAPI requests). M2: Tasks 1–4 research checkpoint завершён, review PASS; thin Inertia renderer выбран по ADR 0004, production packages ещё не начаты. Изолированный JS spike существует; прикладной frontend example ещё не создан.
 
 ## Назначение
 

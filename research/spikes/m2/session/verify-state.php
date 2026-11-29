@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Session\Session;
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/SessionProbe.php';
 require __DIR__ . '/RequestTokenStorage.php';
+require __DIR__ . '/TaskInput.php';
+require __DIR__ . '/ValidationRequest.php';
+require __DIR__ . '/StackProbe.php';
 
 function check(bool $condition, string $message): void
 {
@@ -166,6 +169,32 @@ try {
         check(($data['errors'] ?? null) === [], 'Normal GET must consume flash');
         $checkState();
     }
+
+    // A successful retry clears only the previous form errors, not other flash buckets.
+    $csrf = '';
+    SessionProbe::handle($withCookie(), static function (Request $current) use (&$csrf): Response {
+        $session = $current->getSession();
+        if (!$session instanceof Session) {
+            throw new LogicException('Expected native session');
+        }
+        $session->getFlashBag()->set('errors', ['title' => 'required']);
+        $session->getFlashBag()->set('notice', ['keep me']);
+        $manager = new \Symfony\Component\Security\Csrf\CsrfTokenManager(storage: new RequestTokenStorage($session));
+        $csrf = $manager->getToken('tasks')->getValue();
+        return new Response('ok');
+    });
+    $response = $entrypoint->handle(Request::create('http://localhost/tasks', 'POST', ['title' => 'Retry'], cookies: ['M2SID' => $cookie], server: ['HTTP_X_CSRF_TOKEN' => $csrf]), SessionProbe::handle(...));
+    check($response->getStatusCode() === 303, 'Successful retry expected');
+    SessionProbe::handle($withCookie(), static function (Request $current): Response {
+        $session = $current->getSession();
+        if (!$session instanceof Session) {
+            throw new LogicException('Expected native session');
+        }
+        check($session->getFlashBag()->peek('errors') === [], 'Successful retry retained stale errors');
+        check($session->getFlashBag()->peek('notice') === ['keep me'], 'Successful retry cleared unrelated flash');
+        return new Response('ok');
+    });
+    $checkState();
 
     putenv('M2_SESSION_PATH=' . $directory . '/missing');
     try {

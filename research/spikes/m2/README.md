@@ -69,7 +69,7 @@ bash verify.sh
 
 verify.sh создаёт отдельную временную копию без node_modules и generated declarations, делает frozen install, build, typecheck, audit, production smoke и dev/HMR. PHP cli-server loopback 45174, Vite 45173, strict port и CORS только на PHP origin. Реальный Chromium 159.0.8154.6 (Playwright v1255), локальный cache. Exit 0 после review fixes: production 2 tests, dev 3 tests (HMR с неизменным performance.timeOrigin). Link SPA navigation и POST 303 подтверждены response headers/status, exact JSON payload, Location и DOM; negative POST без title возвращает 422; CSS computed font-weight. No browser page errors. Bun audit exit 0, 305 packages checked, no vulnerabilities. Spike router намеренно минимальный; не переносить raw SAPI header()/echo в M1 production path.
 
-## Task 3. Session — частичная приёмка, SAPI smoke PASS
+## Task 3. Session/CSRF/validation — PASS
 
 В `session/` самостоятельный Composer consumer, M1 packages mirrored через relative path repos, native Session/CSRF/Validator 8.2.0. `python3 verify.py` запускает отдельный PHP cli-server на свободном loopback порту, temporary session directory, реальный HttpEntrypoint и route middleware.
 
@@ -81,9 +81,9 @@ Review fix: чтение flash через peek, consumption только при 
 
 Session transport policy snapshot: исходные GET, Purpose/Sec-Purpose prefetch и HTTPS сохраняются до next(). Реальный HttpEntrypoint с global middleware, изменяющим method, prefetch headers и HTTPS, подтверждает сохранение flash для исходного HEAD/prefetch и Secure-cookie. Следующий обычный GET получает ошибки ровно один раз. До исправления verify-state.php падал на HEAD; после fix same-process, SAPI и PHPStan level 8 PASS. HTTP package не менялся в этом fix.
 
-Открыто до полной Task 3: typed DTO mapping. Не считать текущую пробу production SessionModule.
+TaskInput — final readonly DTO с private constructor, создаётся только после raw Symfony Validator и экспортирует явный title array; invalid input возвращает field messages без mutation. StackProbe через реальные global/route middleware и injected RequestStack подтверждает пустой stack до/после kernel и текущий Request/Session внутри handler. SAPI storage outage (временное переименование каталога) даёт safe 500 без cookie, после восстановления сохранённые tasks доступны. Same-process, real SAPI и PHPStan level 8 PASS. Не считать пробу production SessionModule.
 
-## Следующий gate
+## История предыдущего gate
 
 Task 4: объединить real browser и M1 SAPI, проверить flash peek/consume и version mismatch после POST, HEAD/prefetch, XSS, history, сравнить php-forge/inertia с thin renderer. ADR 0004 только после успешных runtime tests. M1 root test/analyse/style: exit 0, 151 tests / 470 assertions, PHPStan без ошибок, 0/51 files to fix. Исторический M1 baseline: 151/470. После повторного review минимально расширен HTTP entrypoint без новых зависимостей; consumer fixtures и все M1 locks остаются прежними. Strict verify M2 ещё не запускался.
 
@@ -106,3 +106,23 @@ php ../../../vendor/phpstan/phpstan/phpstan.phar analyse --configuration=phpstan
 Отдельный PHPStan level 8 для всех шести PHP-файлов M2: первоначально 7 ошибок, после исправлений exit 0, без suppressions. Root PHPStan M1 не расширен зависимостями M2. После правок HTTP package зеркальную копию в session/vendor необходимо обновить через composer reinstall pepperfm/framework-http либо сделать чистый install.
 
 Повторный strict verify M1 после изменения HTTP boundary: exit 0, 155 PHPUnit tests / 489 assertions, PHPStan и PHP-CS-Fixer PASS, чистые consumer installs, raw SAPI и lock hashes unchanged. M2 session SAPI и same-process lifecycle, отдельный PHPStan level 8: exit 0.
+
+## Task 4. Сквозная протокольная проба — PASS
+
+В `protocol/` M1 SAPI entrypoint, общие routes/SessionProbe/TaskInput/HTML document и два renderer. Thin не загружает adapter autoload; candidate использует PHPForge/Inertia Protocol/PageInput/RequestContext, только full-page profile. Redirect/303 и session flash общие, candidate также требует собственный HTTP/HTML bridge. JS client тот же pinned Vue/Nuxt UI из Task 2. `protocol/verify.sh` создаёт временный consumer tree, делает clean Composer install обоих fixtures, сверяет lock bytes, platform checks, frozen Bun install, build/typecheck и запускает оба Chromium suites. Источник версии — отдельный revision file только для simulation; production version будет из manifest/build identity. Собственный production runtime пока не добавлен.
+
+| Проверка | Thin | php-forge/inertia 0.5.1 |
+|---|---|---|
+| Initial HTML/JSON, CSS/JS, Vary/private no-store, links/history, same-version errors/input, CSRF, XSS | PASS | PASS |
+| Старый POST → 303 → GET 409 → full reload, одна mutation | PASS | PASS |
+| Flash сохраняется HEAD/prefetch/another page/mismatch; missing version 409; full response для partial header | PASS | PASS |
+| Старый invalid POST → reload с errors, без mutation | PASS | PASS |
+| Invalid non-Inertia response → upstream httpException | PASS | PASS |
+| Negotiation Accept, X-Inertia flag, retry без промежуточного GET | PASS | PASS |
+| Собственный PHP renderer + shared document (physical LOC) | 35 + 42 = 77 | 38 + 42 = 80 |
+
+Оба варианта 6/6 после review fixes, финальный повторный clean run exit 0. Кандидат не экономит интеграционный код и добавляет dependency graph; принят thin renderer, без собственного SPA client, см. [ADR 0004](../../../docs/adr/0004-frontend-protocol.md). Task 2 отдельно повторён: production 2/2, dev/HMR 3/3, typecheck/audit PASS. M1 root tests/analyse/style PASS (155 tests/489 assertions); M2 PHPStan level 8 PASS. Production result resolver, PageRegistry, строгий props/assets export, SessionModule/GC policy и example — последующие checkpoints. Tasks 1–4 implementation/review PASS; следующий этап — Task 5 после checkpoint commit.
+
+Review fix: общая fixture-only ValidationRequest (39 LOC) использует Symfony AcceptHeader: первый явно предпочитаемый поддерживаемый JSON/HTML media type с q>0; wildcard/no explicit preference → form. X-Inertia true/1 (case-insensitive, trimmed) имеет приоритет; false/0 не считается Inertia. Successful POST удаляет только bucket errors, notice сохраняется. Regression SAPI до fix: 303 вместо 422; после fix SAPI/same-process/PHPStan PASS. Browser/API contract: JSON 422 для составного Accept, quality, false/0; 303 для preferred HTML, q=0 JSON и true/1/TRUE, invalid→valid без GET возвращает пустые errors. Усилены no-store/private JSON, отсутствие X-Inertia в 409 и dialog listener до XSS submission. ValidationRequest — общие обязанности, не включается в сравнительные LOC адаптеров.
+
+Final checkpoint review PASS: оба protocol suites 6/6 с чистой установкой из Composer cache, session SAPI/same-process и root PHPUnit/analyse/style, M2 PHPStan PASS. Повторный M1 strict verify отменён на зависшей установке Composer; production packages не изменялись с предыдущего PASS.

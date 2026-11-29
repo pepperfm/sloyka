@@ -2,11 +2,16 @@ parameters:
     level: 8
     paths:
         - frontend/router.php
+        - session/TaskInput.php
+        - session/ValidationRequest.php
+        - session/StackProbe.php
         - session/SessionProbe.php
         - session/RequestTokenStorage.php
         - session/routes.php
         - session/public/index.php
         - session/verify-state.php
+        - protocol
     bootstrapFiles:
         - session/vendor/autoload.php
+        - adapter/vendor/autoload.php
     tmpDir: .cache/phpstan
