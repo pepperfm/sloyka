@@ -126,10 +126,10 @@ final class ApplicationBuilder
         if ($this->application !== null) {
             return $this->application;
         }
-        $this->declare();
+        $snapshot = $this->declare();
         $builder = new ContainerBuilder();
         $builder->addDefinitions(...$this->definitionSources);
-        $application = new Application($builder->build());
+        $application = new Application($builder->build(), $snapshot);
         $this->definitionSources = [];
 
         return $this->application = $application;

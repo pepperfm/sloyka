@@ -9,7 +9,7 @@ use DI\Container;
 final readonly class Application
 {
     /** @internal */
-    public function __construct(private Container $container)
+    public function __construct(private Container $container, private Declarations $snapshot)
     {
     }
 
@@ -30,6 +30,11 @@ final readonly class Application
     public function get(string $id): mixed
     {
         return $this->container->get($id);
+    }
+
+    public function declarations(): Declarations
+    {
+        return $this->snapshot;
     }
 
     /** @return array<never, never> */

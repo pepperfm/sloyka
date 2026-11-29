@@ -77,6 +77,7 @@ final readonly class RouteRegistry
             'path' => $route->path,
             'handler' => $route->handler instanceof Closure ? 'closure' : $route->handler,
             'constraints' => $route->constraints,
+            'parameters' => RouteCollectionFactory::route($route)->compile()->getPathVariables(),
             'middleware' => array_map(static fn (Closure|string $item): string => $item instanceof Closure ? 'closure' : $item, $route->middleware),
         ], $this->routes);
     }

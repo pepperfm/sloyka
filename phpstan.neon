@@ -3,4 +3,8 @@ parameters:
     paths:
         - packages
         - tests
+        - examples/minimal-http/src
+        - examples/minimal-http/bootstrap.php
+        - examples/minimal-http/routes.php
+        - examples/minimal-http/public/index.php
     tmpDir: .phpstan.cache

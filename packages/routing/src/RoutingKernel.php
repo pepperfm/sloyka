@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Framework\Routing;
 
+use Framework\Http\ErrorMapper;
+use Framework\Http\MiddlewarePipeline;
 use LogicException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +28,7 @@ final readonly class RoutingKernel implements HttpKernelInterface
         private RouteRegistry $registry,
         private HttpKernel $kernel,
         private ArgumentValueResolver $arguments,
+        private MiddlewarePipeline $pipeline,
     ) {
     }
 
@@ -43,14 +46,9 @@ final readonly class RoutingKernel implements HttpKernelInterface
         try {
             $match = $matcher->match($request->getPathInfo());
         } catch (ResourceNotFoundException) {
-            return new Response('Not Found', 404);
+            return ErrorMapper::response(404);
         } catch (MethodNotAllowedException $error) {
-            $allowed = $error->getAllowedMethods();
-            if (in_array('GET', $allowed, true) && !in_array('HEAD', $allowed, true)) {
-                $allowed[] = 'HEAD';
-            }
-
-            return new Response('Method Not Allowed', 405, ['Allow' => implode(', ', $allowed)]);
+            return ErrorMapper::response(405, $error->getAllowedMethods());
         }
 
         $name = $match['_route'] ?? null;
@@ -58,9 +56,6 @@ final readonly class RoutingKernel implements HttpKernelInterface
             throw new LogicException('Missing native route name.');
         }
         $route = $this->registry->get($name);
-        if ($route->middleware !== []) {
-            throw new LogicException('Route middleware is not implemented yet.');
-        }
         unset($match['_route'], $match['_controller']);
         $parameters = [];
         foreach ($match as $key => $value) {
@@ -73,14 +68,28 @@ final readonly class RoutingKernel implements HttpKernelInterface
         // Доверенный snapshot, не произвольные Request attributes.
         $this->arguments->enter($request, $parameters);
         try {
-            $request->attributes->add($parameters);
-            $request->attributes->set('_route', $name);
-            $request->attributes->set('_route_params', $parameters);
-            $request->attributes->set('_controller', $route->handler);
+            self::applyMatch($request, $route, $parameters);
 
-            return $this->kernel->handle($request, $type, $catch);
+            return $this->pipeline->run($request, $route->middleware, function (Request $current) use ($route, $parameters, $type, $catch): Response {
+                // Metadata из match остаются источником истины после route middleware.
+                self::applyMatch($current, $route, $parameters);
+
+                return $this->kernel->handle($current, $type, $catch);
+            });
         } finally {
             $this->arguments->leave($request);
         }
+    }
+
+    /** @param array<string, string> $parameters */
+    private static function applyMatch(Request $request, RouteDefinition $route, array $parameters): void
+    {
+        foreach (self::RESERVED_ATTRIBUTES as $attribute) {
+            $request->attributes->remove($attribute);
+        }
+        $request->attributes->add($parameters);
+        $request->attributes->set('_route', $route->name);
+        $request->attributes->set('_route_params', $parameters);
+        $request->attributes->set('_controller', $route->handler);
     }
 }

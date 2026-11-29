@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Framework\Http;
 
+use Closure;
 use Framework\Core\Application;
 use LogicException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,26 +17,40 @@ use Throwable;
 /** Владеет HTTP boundary; send выполняется только в SAPI entrypoint. */
 final readonly class HttpEntrypoint
 {
-    public function __construct(private HttpKernelInterface $kernel, private HostPolicy $hosts)
-    {
+    /** @param list<Closure|string> $middleware */
+    public function __construct(
+        private HttpKernelInterface $kernel,
+        private HostPolicy $hosts,
+        private MiddlewarePipeline $pipeline,
+        private array $middleware = [],
+    ) {
     }
 
     public function handle(Request $request): Response
     {
+        $method = 'GET';
         try {
+            $method = $request->getRealMethod();
             $this->hosts->validate($request);
-        } catch (SuspiciousOperationException) {
-            return self::error(400)->prepare($request);
-        }
-        try {
-            $response = $this->kernel->handle($request);
+            // M1 не поддерживает HTTP method override и не меняет глобальные настройки Symfony.
+            if ($request->headers->has('X-HTTP-METHOD-OVERRIDE') || $request->getMethod() !== $method) {
+                throw new InputError('HTTP method override is not supported.');
+            }
+
+            // Подготовка ответа использует исходный HTTP method/protocol/transport, не изменяемый pipeline Request.
+            $preparationRequest = clone $request;
+            $response = $this->pipeline->run($request, $this->middleware, fn (Request $current): Response => $this->kernel->handle($current));
             if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
                 throw new LogicException('Deferred responses are not supported.');
             }
 
-            return $response->prepare($request);
-        } catch (Throwable) {
-            return self::error(500)->prepare($request);
+            $preparationRequest->setRequestFormat($request->getRequestFormat(null));
+
+            return $response->prepare($preparationRequest);
+        } catch (Throwable $error) {
+            $response = ErrorMapper::fromThrowable($error);
+            // Error preparation не должна повторно разбирать некорректный method override.
+            return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         }
     }
 
@@ -47,7 +61,7 @@ final readonly class HttpEntrypoint
             throw new LogicException('HTTP entrypoint requires unsent headers.');
         }
 
-        $request = null;
+        $method = is_string($_SERVER['REQUEST_METHOD'] ?? null) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
         $level = ob_get_level();
         $headers = headers_list();
         $status = http_response_code();
@@ -61,6 +75,7 @@ final readonly class HttpEntrypoint
 
         try {
             $request = Request::createFromGlobals();
+            $method = $request->getRealMethod();
             $response = $bootstrap()->get(self::class)->handle($request);
             if (
                 $unexpectedOutput
@@ -76,17 +91,7 @@ final readonly class HttpEntrypoint
             if (!self::headersAlreadySent()) {
                 header_remove();
             }
-            $response = self::error(500);
-            if ($request !== null) {
-                try {
-                    $response->prepare($request);
-                } catch (Throwable) {
-                    $response = self::error(500);
-                }
-            }
-            if (($_SERVER['REQUEST_METHOD'] ?? null) === 'HEAD') {
-                $response->setContent('');
-            }
+            $response = ErrorMapper::response(500)->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
             while (ob_get_level() > $level) {
                 if (!ob_end_clean()) {
@@ -111,10 +116,5 @@ final readonly class HttpEntrypoint
     private static function headersAlreadySent(): bool
     {
         return headers_sent();
-    }
-
-    private static function error(int $status): Response
-    {
-        return new Response(Response::$statusTexts[$status] ?? 'Error', $status);
     }
 }

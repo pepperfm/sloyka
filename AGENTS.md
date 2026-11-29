@@ -1,6 +1,6 @@
 # Контекст для AI-агентов
 
-Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. M1 в работе: Tasks 1–4 review PASS и commit ded4d33; Tasks 5–8 реализованы, второй checkpoint ожидает review/fix/commit. Локальный Git, изолированные Composer fixtures в research/spikes/, реальные packages/core, packages/http, packages/routing и root dev harness; middleware и JS-проект ещё не реализованы.
+Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. M1 в работе: Tasks 1–4 review PASS и commit ded4d33; Tasks 5–8 review PASS и commit c0650a1; Tasks 9–12 реализованы, третий checkpoint ожидает review/fix/commit. Локальный Git, изолированные Composer fixtures в research/spikes/, реальные packages/core, packages/http, packages/routing, root dev harness и examples/minimal-http; around middleware реализован, JS-проект отсутствует.
 
 ## Начало работы
 

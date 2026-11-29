@@ -13,4 +13,4 @@
 - [ ] M6 — Console/Queue/SSR и другие расширения по потребности; профиль B после auth/ownership и очереди.
 - [ ] M7 — модульная дистрибуция, CI, лицензирование и production gate.
 
-**Текущая фаза:** M0 закрыт 28.11.2026: Tasks 1–15, review/fix и strict verify PASS. Чистые установки, SAPI, metadata, ADR 0001–0003 и Evaluation protocol подтверждены. M1 Core/HTTP в работе: Tasks 1–4 закоммичены (ded4d33, review PASS); Tasks 5–8 реализованы, второй checkpoint ожидает review/fix/commit. Tasks 9–16 ещё не начаты. Статусы сверяются с evidence и основным планом, а не с количеством написанных файлов.
+**Текущая фаза:** M0 закрыт 28.11.2026: Tasks 1–15, review/fix и strict verify PASS. Чистые установки, SAPI, metadata, ADR 0001–0003 и Evaluation protocol подтверждены. M1 Core/HTTP в работе: Tasks 1–4 закоммичены (ded4d33, review PASS); Tasks 5–8 закоммичены (c0650a1, review PASS); Tasks 9–12 реализованы, третий checkpoint ожидает review/fix/commit. Tasks 13–16 ещё не начаты. Статусы сверяются с evidence и основным планом, а не с количеством написанных файлов.

@@ -30,6 +30,14 @@ Symfony 8.2 ControllerEvent вызывается уже после получе�
 
 Проверено 95 tests / 198 assertions, PHPStan level 8, style check, 8 реальных loopback SAPI-запросов; HTTP-only binding независим от Routing, Core-only lock graph не изменился. Полноценный around contract, cleanup и единая error policy остаются Tasks 9–10; clean consumer installs и окончательная SAPI verification остаются Task 13. Подробности: .ai-factory/plans/m1-core-http.md. Никакого встроенного логирования.
 
+## Уточнение M1 (Tasks 9–12, 2026-11-29)
+
+Around contract реализован на ранее выбранном seam без изменения native kernel. Global/route middleware: class implements Middleware или Closure(Request, Closure): Response, последовательное ленивое DI-разрешение. next принимает исходный Request, однократен и действителен только во время текущего вызова. Short circuit не конструирует downstream; post-processing получает реальный Response; finally освобождает принадлежащие middleware ресурсы. RequestStack активен в native kernel; middleware получает Request явно. Перед kernel восстанавливаются trusted matched attributes. Сессии/auth, subrequests, persistent/parallel workers пока не реализованы.
+
+ErrorMapper в HTTP package: typed input errors 400, matcher 404/405+Allow возвращаются global middleware, kernel error Response возвращается route middleware; исключения из middleware/post-processing/cleanup unwind к outer boundary. Исключения не диктуют произвольные status/headers. HEAD подготовлен после pipeline; StreamedResponse/BinaryFileResponse не поддерживаются. HTTP method override отклоняется без изменения глобальных настроек Symfony. SAPI использует fresh graph и безопасную boundary; произвольный доверенный PHP не sandbox.
+
+Проверено 123 tests / 424 assertions, PHPStan level 8, style check, lifecycle A/B/failure/cleanup/C с различными constructor-captured identities и закрытыми tmpfile resources. Реальное приложение examples/minimal-http имеет свой Composer runtime (21 packages, dev 0); 9 SAPI integration requests и 5 прямых smoke requests прошли. Независимые installs из временных копий и финальный gate остаются Tasks 13–15. Никакого встроенного логирования.
+
 ## Проверка
 
-[Матрица и evidence](../../research/spikes.md). M0 закрыт; для M1 см. активный план .ai-factory/plans/m1-core-http.md. Следующее действие: review checkpoint Tasks 5–8, затем Task 9.
+[Матрица и evidence](../../research/spikes.md). M0 закрыт; для M1 см. активный план .ai-factory/plans/m1-core-http.md. Следующее действие: review checkpoint Tasks 9–12, затем Task 13.

@@ -790,12 +790,13 @@
             "dist": {
                 "type": "path",
                 "url": "packages/http",
-                "reference": "f7f6486f8f82f5d081b3d16e24265708df69cc0d"
+                "reference": "7253b9aa362524f136d01ab798522c23140dd437"
             },
             "require": {
                 "pepperfm/framework-core": "^0.1",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
+                "psr/container": "^2.0",
                 "symfony/http-foundation": "^8.2",
                 "symfony/http-kernel": "^8.2"
             },

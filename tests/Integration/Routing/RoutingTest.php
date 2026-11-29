@@ -112,8 +112,8 @@ final class RoutingTest extends TestCase
     {
         $builder = $this->builder();
         $snapshot = $builder->declare();
-        self::assertCount(21, $snapshot->metadata[0]['value']);
-        self::assertSame('items.show', $snapshot->metadata[0]['value'][0]['name']);
+        self::assertCount(21, $snapshot->metadataFor('routing', 'routes'));
+        self::assertSame('items.show', $snapshot->metadataFor('routing', 'routes')[0]['name']);
         $app = $builder->build();
         self::assertSame($snapshot, $builder->declare());
         $response = $app->get(HttpEntrypoint::class)->handle($this->request('/items/42'));
@@ -147,7 +147,7 @@ final class RoutingTest extends TestCase
         yield 'application type error' => ['/type-error', 'GET', 500, 'Internal Server Error'];
         yield 'variadic' => ['/variadic', 'GET', 500, 'Internal Server Error'];
         yield 'overlap' => ['/overlap/static', 'GET', 200, 'dynamic:static'];
-        yield 'middleware not yet active' => ['/protected', 'GET', 500, 'Internal Server Error'];
+        yield 'middleware short circuit' => ['/protected', 'GET', 403, 'Forbidden'];
     }
 
     #[DataProvider('responses')]

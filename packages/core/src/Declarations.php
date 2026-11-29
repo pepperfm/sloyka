@@ -21,6 +21,18 @@ final readonly class Declarations
     ) {
     }
 
+    /** @return array<array-key, mixed> */
+    public function metadataFor(string $owner, string $key): array
+    {
+        foreach ($this->metadata as $item) {
+            if ($item['owner'] === $owner && $item['key'] === $key) {
+                return $item['value'];
+            }
+        }
+
+        return [];
+    }
+
     /** @return array<string, mixed> */
     public function __debugInfo(): array
     {

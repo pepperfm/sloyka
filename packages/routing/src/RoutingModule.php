@@ -56,14 +56,17 @@ final readonly class RoutingModule implements Module
 
         $registration->metadata('routes', $registry->metadata());
         $registration->define(RouteRegistry::class, value($registry), overridable: false);
-        $resolvers = $this->resolvers;
+        $resolvers = [];
+        foreach ($this->resolvers as $resolver) {
+            $resolvers[] = $resolver;
+        }
         $registration->define(ArgumentValueResolver::class, factory(static function (ContainerInterface $container) use ($resolvers): ArgumentValueResolver {
             return new ArgumentValueResolver($container, $resolvers);
-        }));
-        $registration->define(ControllerResolver::class, autowire());
-        $registration->define(HttpKernel::class, factory([HttpKernelFactory::class, 'create']));
-        $registration->define(RoutingKernel::class, autowire());
-        $registration->define(HttpKernelInterface::class, get(RoutingKernel::class));
-        $registration->define(UrlGenerator::class, autowire());
+        }), overridable: false);
+        $registration->define(ControllerResolver::class, autowire(), overridable: false);
+        $registration->define(HttpKernel::class, factory([HttpKernelFactory::class, 'create']), overridable: false);
+        $registration->define(RoutingKernel::class, autowire(), overridable: false);
+        $registration->define(HttpKernelInterface::class, get(RoutingKernel::class), overridable: false);
+        $registration->define(UrlGenerator::class, autowire(), overridable: false);
     }
 }
