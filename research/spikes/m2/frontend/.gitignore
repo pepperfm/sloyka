@@ -1,0 +1,6 @@
+/public/build/
+/auto-imports.d.ts
+/components.d.ts
+/.nuxt-ui/
+/playwright-report/
+/test-results/

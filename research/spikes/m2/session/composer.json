@@ -1,0 +1,56 @@
+{
+    "name": "pepperfm/m2-session-spike",
+    "type": "project",
+    "require": {
+        "php": "^8.5",
+        "pepperfm/framework-core": "0.1.0",
+        "pepperfm/framework-http": "0.1.0",
+        "pepperfm/framework-routing": "0.1.0",
+        "symfony/http-foundation": "8.2.0",
+        "symfony/security-csrf": "8.2.0",
+        "symfony/validator": "8.2.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../../../packages/core",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-core": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../../../packages/http",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-http": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../../../packages/routing",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-routing": "0.1.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

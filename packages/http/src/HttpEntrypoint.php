@@ -26,7 +26,14 @@ final readonly class HttpEntrypoint
     ) {
     }
 
-    public function handle(Request $request): Response
+    /**
+     * Внешняя граница охватывает middleware, kernel и единственный prepare().
+     * Может завершить request-scoped ресурсы и добавить заголовки к готовому ответу.
+     * Должна вызвать next один раз и вернуть тот же подготовленный Response без изменения статуса или тела.
+     *
+     * @param (Closure(Request, Closure(Request): Response): Response)|null $aroundPreparedResponse
+     */
+    public function handle(Request $request, ?Closure $aroundPreparedResponse = null): Response
     {
         $method = 'GET';
         try {
@@ -39,14 +46,32 @@ final readonly class HttpEntrypoint
 
             // Подготовка ответа использует исходный HTTP method/protocol/transport, не изменяемый pipeline Request.
             $preparationRequest = clone $request;
-            $response = $this->pipeline->run($request, $this->middleware, fn (Request $current): Response => $this->kernel->handle($current));
-            if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
-                throw new LogicException('Deferred responses are not supported.');
+            $prepare = function (Request $current) use ($preparationRequest): Response {
+                $response = $this->pipeline->run($current, $this->middleware, fn (Request $request): Response => $this->kernel->handle($request));
+                if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
+                    throw new LogicException('Deferred responses are not supported.');
+                }
+
+                $preparationRequest->setRequestFormat($current->getRequestFormat(null));
+
+                return $response->prepare($preparationRequest);
+            };
+            if ($aroundPreparedResponse === null) {
+                return $prepare($request);
             }
 
-            $preparationRequest->setRequestFormat($request->getRequestFormat(null));
+            $prepared = null;
+            $response = $this->pipeline->run($request, [$aroundPreparedResponse], static function (Request $current) use ($prepare, &$prepared): Response {
+                $response = $prepare($current);
+                $prepared = [$response, $response->getStatusCode(), $response->getContent()];
 
-            return $response->prepare($preparationRequest);
+                return $response;
+            });
+            if ([$response, $response->getStatusCode(), $response->getContent()] !== $prepared) {
+                throw new LogicException('Prepared response boundary must preserve the prepared response, status and body.');
+            }
+
+            return $response;
         } catch (Throwable $error) {
             $response = ErrorMapper::fromThrowable($error);
             // Error preparation не должна повторно разбирать некорректный method override.
@@ -54,8 +79,11 @@ final readonly class HttpEntrypoint
         }
     }
 
-    /** @param callable(): Application $bootstrap */
-    public static function serve(callable $bootstrap): void
+    /**
+     * @param callable(): Application $bootstrap
+     * @param (Closure(Request, Closure(Request): Response): Response)|null $aroundPreparedResponse
+     */
+    public static function serve(callable $bootstrap, ?Closure $aroundPreparedResponse = null): void
     {
         if (self::headersAlreadySent()) {
             throw new LogicException('HTTP entrypoint requires unsent headers.');
@@ -73,10 +101,7 @@ final readonly class HttpEntrypoint
             return '';
         });
 
-        try {
-            $request = Request::createFromGlobals();
-            $method = $request->getRealMethod();
-            $response = $bootstrap()->get(self::class)->handle($request);
+        $assertClean = static function () use (&$unexpectedOutput, $level, $headers, $status): void {
             if (
                 $unexpectedOutput
                 || ob_get_level() !== $level + 1
@@ -87,6 +112,22 @@ final readonly class HttpEntrypoint
             ) {
                 throw new LogicException('Unexpected SAPI output or headers before response.');
             }
+        };
+
+        try {
+            $request = Request::createFromGlobals();
+            $method = $request->getRealMethod();
+            // До завершения внешней границы проверяем и SAPI, не только prepare().
+            $boundary = $aroundPreparedResponse === null ? null : static function (Request $current, Closure $next) use ($aroundPreparedResponse, $assertClean): Response {
+                return $aroundPreparedResponse($current, static function (Request $candidate) use ($next, $assertClean): Response {
+                    $response = $next($candidate);
+                    $assertClean();
+
+                    return $response;
+                });
+            };
+            $response = $bootstrap()->get(self::class)->handle($request, $boundary);
+            $assertClean();
         } catch (Throwable) {
             if (!self::headersAlreadySent()) {
                 header_remove();

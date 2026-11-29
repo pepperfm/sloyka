@@ -1,0 +1,12 @@
+parameters:
+    level: 8
+    paths:
+        - frontend/router.php
+        - session/SessionProbe.php
+        - session/RequestTokenStorage.php
+        - session/routes.php
+        - session/public/index.php
+        - session/verify-state.php
+    bootstrapFiles:
+        - session/vendor/autoload.php
+    tmpDir: .cache/phpstan
