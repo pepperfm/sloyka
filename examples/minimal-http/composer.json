@@ -14,7 +14,7 @@
             "type": "path",
             "url": "../../packages/core",
             "options": {
-                "symlink": true,
+                "symlink": false,
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-core": "0.1.0"
@@ -25,7 +25,7 @@
             "type": "path",
             "url": "../../packages/http",
             "options": {
-                "symlink": true,
+                "symlink": false,
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-http": "0.1.0"
@@ -36,7 +36,7 @@
             "type": "path",
             "url": "../../packages/routing",
             "options": {
-                "symlink": true,
+                "symlink": false,
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-routing": "0.1.0"

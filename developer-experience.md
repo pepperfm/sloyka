@@ -1,14 +1,14 @@
 # Developer Experience — PHP-first Fullstack Framework
 
-> Проектирование прикладного API; базовые DI/HTTP механизмы выбраны в M0, публичный API ещё не реализован.
+> M1: Core/HTTP API реализован. Vue, формы, БД и остальные возможности ниже — проектирование будущего API.
 
-**Статус:** проект DX для обсуждения.
+**Статус:** рабочий HTTP DX M1 и эскизы последующих этапов.
 
-**Версия:** 0.3 (после проб M0, strict verify PASS).
+**Версия:** 0.4 (после реализации M1).
 
 **Основание:** [framework-concept.md](framework-concept.md).
 
-Все имена классов, функций, команды, импорты и форматы конфигурации ниже — кандидаты, а не существующий API. Примеры не проверены компилятором и не являются обещанием совместимости с конкретной библиотекой. Цель — проверить, какой код хочется писать ежедневно и какие гарантии должен предоставлять фреймворк.
+Раздел 2.1 описывает существующий API, проверенный в examples/minimal-http. Остальные примеры — кандидаты, если явно не указано иное; не обещают совместимости. Полный фактический контракт: [M1 runtime](docs/m1-runtime.md).
 
 ## 1. Как оценивать DX
 
@@ -24,50 +24,52 @@
 
 ## 2. Первое приложение
 
-### 2.1. Минимальный HTTP-сервис
+### 2.1. Минимальный HTTP-сервис (реализовано)
 
-Предлагаемая структура проекта (не обязательная):
-
-~~~text
-bootstrap.php
-routes.php
-public/
-  index.php
-composer.json
-~~~
+[Рабочий пример](examples/minimal-http/README.md) содержит bootstrap, routes, public/index.php, src и собственный Composer manifest/lock.
 
 ~~~php
 // bootstrap.php
+use Framework\Core\Application;
+use Framework\Http\HttpModule;
+use Framework\Routing\RoutingModule;
+
 return Application::configure(__DIR__)
     ->with(
-        new HttpModule(),
-        new RoutingModule(routes: __DIR__.'/routes.php'),
+        new HttpModule(allowedHosts: ['localhost', '127.0.0.1', '[::1]']),
+        new RoutingModule(routes: __DIR__ . '/routes.php'),
     )
     ->build();
 ~~~
 
 ~~~php
 // routes.php
+use Example\GreetingController;
+use Example\ResponseHeader;
+use Framework\Routing\Router;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
 return static function (Router $router): void {
-    $router->get('/health', static fn () => new JsonResponse([
-        'status' => 'ok',
-    ]))->name('health');
+    $router->get('/health', static fn (): JsonResponse => new JsonResponse(['status' => 'ok']))
+        ->name('health');
+
+    $router->get('/hello/{name}', [GreetingController::class, 'show'])
+        ->name('hello')
+        ->middleware(ResponseHeader::class);
 };
 ~~~
 
 ~~~php
 // public/index.php
-require dirname(__DIR__).'/vendor/autoload.php';
+use Framework\Core\Application;
+use Framework\Http\HttpEntrypoint;
 
-$app = require dirname(__DIR__).'/bootstrap.php';
-$app->get(HttpEntrypoint::class)->run();
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+HttpEntrypoint::serve(static fn (): Application => require dirname(__DIR__) . '/bootstrap.php');
 ~~~
 
-В прикладном коде нет необходимости вручную создавать HTTP-запрос, выбирать matcher, вызывать middleware и отправлять заголовки. Это работа интеграции HTTP. Скрывать эти механические операции допустимо: состав и порядок обработки доступны в диагностике.
-
-Выбранные публичные HTTP-типы — Symfony HttpFoundation Request, Response, JsonResponse и RedirectResponse; импорты опущены. Lifecycle — Symfony HttpKernel, DI — PHP-DI, baseline ^8.5 (испытан 8.5.13). [Результаты M0](research/spikes.md) подтверждают механизмы, но не имена прикладного API. Application::get() разрешает entrypoint на границе приложения, не в бизнес-коде. Имена HttpEntrypoint и RoutingModule предварительные.
-
-Если нужен только CLI, HTTP и routing не являются обязательными модулями. Если нужен только JSON, JS-инструментарий не устанавливается.
+Request/Response — нативные Symfony HttpFoundation; lifecycle — HttpKernel, DI — PHP-DI. SAPI создаёт Request и отправляет Response один раз; bootstrap строит fresh graph. Декларации доступны через builder::declare() или Application::declarations(), без выполнения handler. Application::get() разрешает entrypoint на composition boundary, не в бизнес-коде. Core-only устанавливается без HTTP/Routing; JSON-пример не требует JS. Проверка: python3 tooling/verify-m1.py. PHP ^8.5; испытан 8.5.13 CLI/cli-server.
 
 ### 2.2. Первая Vue-страница
 
@@ -101,7 +103,7 @@ Page::render возвращает самостоятельный PageResult — 
 
 ## 3. Маршруты, контроллеры и middleware
 
-Предварительный default — явное объявление в PHP. Атрибуты допустимы как альтернативный способ регистрации, но не второй независимый источник маршрутов.
+В M1 — явное объявление get/post, name, where, middleware. Следующий пример с group(), CurrentUser и PageResult — будущий DX, этих API пока нет. Предварительный default — явное объявление в PHP. Атрибуты допустимы как альтернативный способ регистрации, но не второй независимый источник маршрутов.
 
 ~~~php
 return static function (Router $router): void {
@@ -141,11 +143,11 @@ final readonly class TaskController
 }
 ~~~
 
-Автоматическое внедрение зависимостей по типу допустимо. Значения маршрута преобразуются строго по объявленному типу; невалидный или выходящий за диапазон id не превращается молча в 0. Контракт ошибок преобразования и 404/400 уточняется до реализации.
+Автоматическое внедрение зависимостей по типу допустимо. Значения маршрута преобразуются строго по объявленному типу; невалидный или выходящий за диапазон id не превращается молча в 0. В M1 несоответствие constraint → 404, ошибка преобразования совпавшего параметра → 400.
 
 Зависимости конструктора разрешаются контейнером, а CurrentUser — явно настроенным resolver из контекста запроса. Для начала не нужен неявный route model binding: загрузку ресурса видно в контроллере. Опциональный binding возможен, если его диагностика, авторизация и обработка ошибок достаточно прозрачны.
 
-Таблица маршрутов должна быть доступна через CLI: имя, HTTP-метод, URI, handler, middleware, параметры. Дубли имён и неоднозначные конфликты должны выявляться до обработки запроса; законные пересечения требуют определённого правила приоритета. Генерация URL использует ту же таблицу.
+В M1 таблица доступна через Application::declarations()->metadataFor('routing', 'routes'); CLI — будущая интеграция: имя, HTTP-метод, URI, handler, middleware, параметры. Дубли имён и неоднозначные конфликты должны выявляться до обработки запроса; законные пересечения требуют определённого правила приоритета. Генерация URL использует ту же таблицу.
 
 ## 4. Прогрессивное подключение возможностей
 
@@ -564,8 +566,8 @@ public function test_user_can_create_task(): void
 | Вопрос | Предварительная гипотеза | Что исследовать |
 | --- | --- | --- |
 | HTTP | HttpFoundation + HttpKernel (ADR 0002) | M1: вокруг Response, middleware contract и безопасные ошибки |
-| Routing | Symfony Routing, один PHP-реестр | M1: fluent API, группы, параметры и metadata |
-| DI | PHP-DI (ADR 0001), явные модули | M1: provenance, overrides, freeze, стоимость boot |
+| Routing | Symfony Routing, один PHP-реестр | M1: get/post, параметры, metadata реализованы; группы позже |
+| DI | PHP-DI (ADR 0001), явные модули | M1: provenance, overrides, freeze реализованы; boot performance не измерялась |
 | Page protocol | Inertia первым кандидатом | Серверный адаптер, формы, история, SSR |
 | Контракты | Явные DTO для сложных страниц | Сопоставление страницы и типа, экспорт и сериализация |
 | Validation | Явный validate как baseline | Fluent/attributes, строгий mapping, ошибки |
@@ -580,6 +582,6 @@ public function test_user_can_create_task(): void
 
 Для первого сквозного прототипа достаточно HTTP, routing, DI, Vue-страницы, навигации, формы, серверной валидации и одного генерируемого контракта. Простое сохранение данных можно включить, если оно необходимо для честной проверки формы. Авторизацию, SSR, очередь и long-running runtime оцениваем отдельно; это требования к расширяемости и будущей реализации, а не обязательный объём первого прототипа.
 
-Исследование и архитектурные решения зафиксированы в components-research.md, architecture.md, ADR и implementation-plan.md. M0 gate пройден; отдельный M1-план проверит реальный прикладной API. Не выбирать остальные библиотеки по одному красивому примеру.
+Исследование и архитектурные решения зафиксированы в components-research.md, architecture.md, ADR и implementation-plan.md. M0 gate пройден; M1 закрыт, работающий API подтверждён clean gate, финальные review и strict verify PASS. Не выбирать остальные библиотеки по одному красивому примеру.
 
 Важный критерий: разработчик должен чаще читать код приложения, чем разбираться с тем, как устроен сам фреймворк.

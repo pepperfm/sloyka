@@ -40,4 +40,4 @@ ErrorMapper в HTTP package: typed input errors 400, matcher 404/405+Allow во�
 
 ## Проверка
 
-[Матрица и evidence](../../research/spikes.md). M0 закрыт; для M1 см. активный план .ai-factory/plans/m1-core-http.md. Следующее действие: review checkpoint Tasks 9–12, затем Task 13.
+[Матрица и evidence](../../research/spikes.md). M0 закрыт; для M1 см. активный план .ai-factory/plans/m1-core-http.md. M1 Tasks 13–16 подтвердили clean consumer installs и raw-wire SAPI (21 запрос, включая 6 HEAD); root vendor отсутствует при consumer execution. См. [рабочий API](../m1-runtime.md) и M1 evidence. M1 закрыт 29.11.2026: финальные review и strict verify PASS; следующий этап M2 требует отдельного плана.

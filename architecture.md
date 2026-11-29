@@ -1,8 +1,8 @@
 # Architecture — PHP-first Fullstack Framework
 
-**Статус:** архитектурные решения M0 подтверждены пробами и strict verify. Production Core ещё не реализован.
+**Статус:** M0 закрыт; M1 Core/HTTP/Routing закрыт 29.11.2026, финальные review и strict verify PASS. Остальные модули — целевая архитектура.
 
-**Версия:** 0.3 (решения M0, strict verify PASS).
+**Версия:** 0.4 (реализация M1).
 
 **Основание:** [концепция](framework-concept.md), [DX](developer-experience.md), [исследование компонентов](components-research.md).
 
@@ -18,7 +18,7 @@
 
 | Решение | Статус |
 | --- | --- |
-| Собственное композиционное ядро, PHP-first маршрутизация | Принцип, зафиксирован в концепции |
+| Собственное композиционное ядро, PHP-first маршрутизация | Реализованы в M1 |
 | Vue 3 + Nuxt UI, опциональный frontend | Целевая интеграция |
 | PHP ^8.5, PHP-DI 7.1.1 | Выбрано по ADR 0001/0003; испытан PHP 8.5.13 |
 | HttpFoundation, Symfony Routing, HttpKernel 8.2.0 | Выбрано по ADR 0002; HTTP/SAPI-пробы прошли |
@@ -28,7 +28,7 @@
 | Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
 | Название, лицензия, публичная стабильность API | Открыто |
 
-[ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Публичный API ниже остаётся эскизом; optional modules, PHP-FPM/Linux и worker не испытаны.
+[ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Реальные пакеты и публичный HTTP API описаны в [docs/m1-runtime.md](docs/m1-runtime.md); остальной API — эскизы. Optional modules, PHP-FPM/Linux и worker не испытаны.
 
 ## 2. Логическая архитектура
 
@@ -73,24 +73,24 @@ flowchart TD
 
 Core не содержит ORM, Router, Request, Session, Validator, Event Bus, CLI или генератора файлов. Не вводим собственный event dispatcher ради lifecycle: достаточно явных этапов, пока нет реальной потребности в событиях.
 
-Публичный API должен оставаться компактным. Предлагаемые имена — placeholders; определяем их после проверки контейнера и HTTP pipeline.
+Публичный API M1 остаётся компактным. Bootstrap ниже соответствует работающему примеру.
 
 ~~~php
 return Application::configure(__DIR__)
     ->with(
         new HttpModule(),
-        new RoutingModule(routes: __DIR__.'/routes.php'),
+        new RoutingModule(routes: __DIR__ . '/routes.php'),
     )
     ->build();
 ~~~
 
-Это синхронизированный DX-эскиз: RoutingModule принимает путь деклараций; public/index.php вызывает $app->get(HttpEntrypoint::class)->run(). Core не импортирует HTTP-типы и не содержит routes()/runHttp(). Fluent shortcut допустим только в отдельном web composition builder при доказанной пользе. Не добавлять динамический __call.
+RoutingModule принимает путь деклараций; public/index.php вызывает HttpEntrypoint::serve(callable bootstrap) после consumer autoload. Core не импортирует HTTP-типы и не содержит routes()/runHttp(). Fluent shortcut допустим только в отдельном web composition builder при доказанной пользе. Не добавлять динамический __call.
 
 ## 4. Модули: явная композиция, не plugin marketplace
 
 Модуль — единица регистрации сервисов и конфигурации, не изолированный микросервис и не обязательный Composer-пакет.
 
-Предварительный минимальный контракт:
+Реализованный минимальный контракт:
 
 ~~~php
 interface Module
@@ -203,7 +203,7 @@ public function index(CurrentUser $user): PageResult
 
 Page::render только строит PageResult, не использует глобальный Request. HTTP-интеграция Frontend регистрирует преобразователь PageResult в Response, получающий Request явно. Обычный Response проходит без конвертации. JSON endpoint возвращает JsonResponse явно. Не добавлять универсальную систему сериализации любых return values. Неизвестный результат — понятная ошибка разработчика.
 
-Handler может возвращать Response|PageResult, если у него несколько сценариев. M0 подтвердил сам механизм на тестовом PageValue: Response проходит как есть, известный value нормализуется, неизвестный результат → safe 500. Имена API и frontend adapter ещё не реализованы.
+Целевой handler M2 может возвращать Response|PageResult. M1 поддерживает Response и поддерживаемые подтипы; неизвестный результат → safe 500. M0 подтвердил сам механизм на тестовом PageValue: Response проходит как есть, известный value нормализуется, неизвестный результат → safe 500. Имена API и frontend adapter ещё не реализованы.
 
 ## 7. Vue, Inertia и Vite
 
@@ -320,7 +320,7 @@ framework/
 - логическая модульность: возможность не регистрировать сервисы;
 - модульность установки: возможность не устанавливать пакеты, которые не нужны приложению.
 
-Один composer.json с обязательными зависимостями всех будущих модулей не обеспечивает второй принцип. Для технической пробы допускается root manifest с тестовыми зависимостями. В конце этапа 1 проверить чистые Core-only и HTTP installs, в конце этапа 2 — приложение с Frontend и без него, в конце этапа 3 — production install --no-dev. Допустимы временные fixture manifests и path repositories, но проверки используют реально реализованные модули, их фактические зависимости и запуск, а не фиктивные пустые пакеты. Устранять нарушения до следующей фазы. Финальная упаковка остаётся этапом 7. Dev-tools (Spatie, PHPStan, тесты) не должны быть обязательными в production graph.
+Один composer.json с обязательными зависимостями всех будущих модулей не обеспечивает второй принцип. Для технической пробы допускается root manifest с тестовыми зависимостями. На этапе 1 проверены чистые Core-only и HTTP installs (5 и 21 runtime-пакетов, dev=0, root vendor отсутствует при consumer execution); в конце этапа 2 — приложение с Frontend и без него, в конце этапа 3 — production install --no-dev. Допустимы временные fixture manifests и path repositories, но проверки используют реально реализованные модули, их фактические зависимости и запуск, а не фиктивные пустые пакеты. Устранять нарушения до следующей фазы. Финальная упаковка остаётся этапом 7. Dev-tools (Spatie, PHPStan, тесты) не должны быть обязательными в production graph.
 
 Имя vendor, namespace, формат публикации и лицензия пока открыты. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
 
@@ -381,4 +381,4 @@ Unit-тесты для своих pure-компонентов, integration — �
 
 Первый milestone — не полноценная замена Laravel, а доказательство ценности архитектуры на сквозном сценарии. Если тесты покажут, что новый слой усложняет работу по сравнению с Laravel + Inertia, остановиться или сузить проект — нормальное инженерное решение.
 
-M0 содержит только изолированные Composer fixtures. Не создаём production Core, root composer.json или npm-проект до отдельного согласованного M1-плана и успешного gate M0. Не выдаём эскизы прикладного API за реализацию.
+M0 содержит только изолированные Composer fixtures; после его gate по отдельному M1-плану созданы реальные Composer packages и root dev harness. Npm-проект не создан, M2 не начат. Не выдаём эскизы прикладного API за реализацию.

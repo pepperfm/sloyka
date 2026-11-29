@@ -1,6 +1,6 @@
 # Контекст для AI-агентов
 
-Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. M1 в работе: Tasks 1–4 review PASS и commit ded4d33; Tasks 5–8 review PASS и commit c0650a1; Tasks 9–12 реализованы, третий checkpoint ожидает review/fix/commit. Локальный Git, изолированные Composer fixtures в research/spikes/, реальные packages/core, packages/http, packages/routing, root dev harness и examples/minimal-http; around middleware реализован, JS-проект отсутствует.
+Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. M1 закрыт 29.11.2026: Tasks 1–4 review PASS и commit ded4d33; Tasks 5–8 review PASS и commit c0650a1; Tasks 9–12 review PASS и commit 6c62f89; Tasks 13–16 реализованы, финальные review и strict verify PASS (151 PHPUnit tests / 470 assertions, 9 runner tests, 21 SAPI requests). M2 не начат. Локальный Git, изолированные Composer fixtures в research/spikes/, реальные packages/core, packages/http, packages/routing, root dev harness, examples/minimal-http, tests/Fixtures/Distribution/core-only и tooling/verify-m1.py; around middleware реализован, JS-проект отсутствует.
 
 ## Начало работы
 
@@ -10,6 +10,7 @@
 
 | Файл | Назначение |
 | --- | --- |
+| README.md, docs/m1-runtime.md | Рабочий API и запуск M1 |
 | framework-concept.md | Философия, границы продукта |
 | developer-experience.md | Сценарии и гипотезы прикладного API |
 | components-research.md | Кандидаты и история исследования |
@@ -31,5 +32,6 @@
 - Выполнять отдельные команды явно, с ограниченным scope и понятными exit codes; не склеивать независимые операции в непрозрачный shell chain.
 - Во всех AIF-фазах Logging: none. Не добавлять логирование в код фреймворка или проб, даже если общий skill рекомендует verbose. Применять проектные overrides в .ai-factory/skill-context/. Ошибки, результаты и evidence сохраняются.
 - Воспроизведение M0: `python3 research/spikes/verify-clean.py` (изолированные installs, PHPUnit/PHPStan, metadata, loopback SAPI). Latest compatible stable, lockfiles, без prerelease и обхода platform/security checks.
+- Воспроизведение M1: python3 tooling/verify-m1.py (clean Core/HTTP consumer installs, raw SAPI, архитектурные и dev checks). M1 закрыт после финального review/fix/strict verify; M2 начинать по отдельному согласованному плану.
 - Не создавать лишние обёртки, абстракции, пустые каталоги и дублирующие документы. Если документы расходятся, фиксировать решение, не угадывать.
 - Обновлять этот файл при значимых изменениях фактической структуры.

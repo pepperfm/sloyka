@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Framework\Tests\Integration\Core;
 
 use DI\Definition\Exception\InvalidDefinition;
+use DI\DependencyException;
+use DI\NotFoundException;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Tests\Fixtures\Core\TestModule;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 use function DI\add;
@@ -49,6 +52,20 @@ final readonly class MissingService
 final readonly class AmbiguousService
 {
     public function __construct(public RealClock|Config $dependency)
+    {
+    }
+}
+
+final readonly class CycleA
+{
+    public function __construct(public CycleB $dependency)
+    {
+    }
+}
+
+final readonly class CycleB
+{
+    public function __construct(public CycleA $dependency)
     {
     }
 }
@@ -123,6 +140,38 @@ final class ApplicationTest extends TestCase
         $builder = Application::configure(__DIR__)->with($base)
             ->override('items', 'base', add(['second']));
         self::assertSame(['first', 'second'], $builder->build()->get('items'));
+    }
+
+    public function testMissingAliasIsLazyDeveloperError(): void
+    {
+        $app = Application::configure(__DIR__)->with(new TestModule('alias', [], static function (Registration $r): void {
+            $r->define(Clock::class, get('missing.clock'));
+        }))->build();
+
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('missing.clock');
+        $app->get(Clock::class);
+    }
+
+    public function testExplicitConstructorScalarAndUnionDefinitions(): void
+    {
+        $app = Application::configure(__DIR__)->with(new TestModule('definitions', [], static function (Registration $r): void {
+            $r->define(MissingService::class, autowire()->constructor('explicit'));
+            $r->define(Config::class, autowire()->constructor('configured'));
+            $r->define(AmbiguousService::class, autowire()->constructor(get(Config::class)));
+        }))->build();
+
+        self::assertSame('explicit', $app->get(MissingService::class)->missing);
+        self::assertSame($app->get(Config::class), $app->get(AmbiguousService::class)->dependency);
+    }
+
+    #[RunInSeparateProcess]
+    public function testCircularNativeDependencyFails(): void
+    {
+        $app = Application::configure(__DIR__)->build();
+        $this->expectException(DependencyException::class);
+        $this->expectExceptionMessageMatches('/Circular dependency.*CycleA.*CycleB/s');
+        $app->get(CycleA::class);
     }
 
     private function assertNotConstructed(int $constructed): void

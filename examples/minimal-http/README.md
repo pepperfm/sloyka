@@ -11,7 +11,7 @@ composer install --no-dev
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Требуется PHP 8.5+ (Composer constraint ^8.5). Локальные path repositories указывают на реальные пакеты в монорепозитории, предварительная установка root vendor не нужна.
+Требуется PHP 8.5+ (Composer constraint ^8.5). Локальные path repositories указывают на реальные пакеты в монорепозитории, предварительная установка root vendor не нужна. Пакеты устанавливаются как физические копии (symlink: false). После изменений исходников packages/ обновите локальные копии командой composer reinstall 'pepperfm/framework-*' из каталога примера; lockfile не нужно обновлять только из-за изменения PHP-кода.
 
 ```sh
 curl -i http://127.0.0.1:8080/health
@@ -34,6 +34,8 @@ curl -i -X POST http://127.0.0.1:8080/health
 Проверен PHP cli-server; Linux/PHP-FPM production deployment ещё не верифицирован.
 
 ## Проверки в монорепозитории
+
+Полный независимый gate из корня: python3 tooling/verify-m1.py. Он выполняет clean installs и raw-wire SAPI, не зависит от уже установленных vendor.
 
 Из корня проекта после установки зависимостей примера:
 

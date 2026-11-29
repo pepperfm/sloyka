@@ -1,6 +1,6 @@
 # Implementation Plan — PHP-first Fullstack Framework
 
-**Статус:** M0 завершён; реализация M1–M7 не начата.
+**Статус:** M0 завершён; M1 завершён 29.11.2026, финальные review и strict verify PASS. M2–M7 не начаты.
 
 **Версия:** 0.2 (после критического ревью R1–R9).
 
@@ -16,7 +16,7 @@
 
 Не реализуем собственные ORM, DI, HTTP parser, matcher, UI-компоненты, SPA-клиент, криптографию и компилятор TypeScript. Не реализуем и не подключаем встроенное логирование фреймворка: никаких logger/LogModule/LOG_LEVEL и автоматических логов. Диагностика остаётся в исключениях, результатах и инспекции; приложение само выбирает логирование. Собственная реализация допустима при зафиксированном ограничении готовых решений. Не мигрируем существующие приложения.
 
-Все задачи ниже имеют статус [ ]; завершение отмечается только после фактической проверки. Названия классов, путей и команд предварительные.
+Завершение задач отмечается после фактической проверки; этап закрывается только после полного review/fix/strict verify. Названия классов, путей и команд предварительные.
 
 ## 2. Организация работы
 
@@ -62,19 +62,21 @@
 
 **Результат:** PHP-приложение с двумя именованными маршрутами, DI и явным составом модулей, без frontend и БД.
 
-- [ ] Создать минимальный Composer-проект, PSR-4 autoload, тестовый runner и статический анализ. Конкретные PHPUnit/Pest и PHPStan constraints проверить перед установкой.
-- [ ] Реализовать ApplicationBuilder, неизменяемую конфигурацию собранного приложения и минимальный контракт Module.
-- [ ] Проверять уникальность id, missing dependencies, циклы, детерминированный порядок, коллизии bindings и явное переопределение.
-- [ ] Зарегистрировать definitions выбранного контейнера; не добавлять второй контейнер или универсальный DI DSL. Core не импортирует HTTP, Routing, Database, Console или Frontend. Freeze защищает собственные декларации и состав модулей, не запрещает lazy resolution и внутренние кеши DI.
-- [ ] Выделить единую декларативную фазу до runtime-контейнера: class/method metadata, определения маршрутов и точки регистрации будущих страниц/контрактов без создания контроллеров и I/O. Build tools и runtime читают один результат; не создавать отдельную копию реестров.
-- [ ] Реализовать HTTP entrypoint на выбранной основе и RoutingModule с единым реестром, готовым matcher и URL generator.
-- [ ] Поддержать closure и class/method handlers, constructor injection, Request и строгие route parameters. Не вводить route model binding и discovery в первом варианте.
-- [ ] Реализовать общие и route middleware с явным порядком, exception boundary и стандартными Response/JsonResponse.
-- [ ] Добавить диагностику маршрутов и модулей (пока через тестовый API или CLI, если Console нужен уже здесь).
-- [ ] Создать example minimal-http: GET /health, GET /hello/{name}, named URL и один middleware; README с командами запуска.
-- [ ] Проверить Core-only scenario без HTTP bootstrap и чистые Core-only/HTTP installs на реально реализованных модулях. Допустимы fixture manifests/path repositories; проверять vendor graph и запуск, а не только отсутствие импортов. Не переходить дальше, если минимальный install требует лишние runtime-модули.
+- [x] Создать минимальный Composer-проект, PSR-4 autoload, тестовый runner и статический анализ. Конкретные PHPUnit/Pest и PHPStan constraints проверить перед установкой.
+- [x] Реализовать ApplicationBuilder, неизменяемую конфигурацию собранного приложения и минимальный контракт Module.
+- [x] Проверять уникальность id, missing dependencies, циклы, детерминированный порядок, коллизии bindings и явное переопределение.
+- [x] Зарегистрировать definitions выбранного контейнера; не добавлять второй контейнер или универсальный DI DSL. Core не импортирует HTTP, Routing, Database, Console или Frontend. Freeze защищает собственные декларации и состав модулей, не запрещает lazy resolution и внутренние кеши DI.
+- [x] Выделить единую декларативную фазу до runtime-контейнера: class/method metadata, определения маршрутов и точки регистрации будущих страниц/контрактов без создания контроллеров и I/O. Build tools и runtime читают один результат; не создавать отдельную копию реестров.
+- [x] Реализовать HTTP entrypoint на выбранной основе и RoutingModule с единым реестром, готовым matcher и URL generator.
+- [x] Поддержать closure и class/method handlers, constructor injection, Request и строгие route parameters. Не вводить route model binding и discovery в первом варианте.
+- [x] Реализовать общие и route middleware с явным порядком, exception boundary и стандартными Response/JsonResponse.
+- [x] Добавить диагностику маршрутов и модулей (пока через тестовый API или CLI, если Console нужен уже здесь).
+- [x] Создать example minimal-http: GET /health, GET /hello/{name}, named URL и один middleware; README с командами запуска.
+- [x] Проверить Core-only scenario без HTTP bootstrap и чистые Core-only/HTTP installs на реально реализованных модулях. Допустимы fixture manifests/path repositories; проверять vendor graph и запуск, а не только отсутствие импортов. Не переходить дальше, если минимальный install требует лишние runtime-модули.
 
 **Приёмка:** unit и integration tests проходят, PHPStan не содержит новых подавлений ради обхода типов; запрос проходит реальный pipeline. Проверены 404, 405, Allow, HEAD, неверные параметры, middleware order, exception mapping, именованные URL, encoding и конфликты. Необработанная ошибка не раскрывает stack trace в production mode. Прикладной handler не нуждается в базе, Vue или глобальном Request. Чистые Core-only/HTTP installs воспроизводимы; лишние runtime-модули не установлены.
+
+**Evidence:** [активный план M1](.ai-factory/plans/m1-core-http.md), [рабочий API](docs/m1-runtime.md), python3 tooling/verify-m1.py. Все 16 implementation tasks выполнены, финальные review и strict verify PASS. Этап закрыт 29.11.2026.
 
 **Не входит:** auth, SSR, ORM, фоновые worker, универсальная система result handlers. Добавляется лишь минимальная точка нормализации, если она нужна следующему этапу.
 
@@ -243,8 +245,8 @@ flowchart TD
 
 | Этап | Контрольная точка | Статус |
 | --- | --- | --- |
-| 0 | Выбран DI и HTTP lifecycle на основании проб | Не начат |
-| 1 | Минимальное HTTP-приложение и тестируемая композиция | Не начат |
+| 0 | Выбран DI и HTTP lifecycle на основании проб | Завершён |
+| 1 | Минимальное HTTP-приложение и тестируемая композиция | Завершён (strict verify PASS) |
 | 2 | Полная навигация и форма через Vue + Nuxt UI | Не начат |
 | 3 | PHP → TS, проверка типов и сериализации | Не начат |
 | 4 | Реальная БД и сравнение DX | Не начат |

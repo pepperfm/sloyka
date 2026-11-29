@@ -1,6 +1,6 @@
 # Описание проекта
 
-**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 в работе: Core и root dev harness закоммичены (Tasks 1–4, ded4d33); HTTP/Routing закоммичены (Tasks 5–8, c0650a1); around middleware, lifecycle, diagnostics и examples/minimal-http реализованы (Tasks 9–12, третий checkpoint ожидает review/fix/commit). JS-проект отсутствует.
+**Состояние:** M0 закрыт: Tasks 1–15 выполнены, strict verify PASS; локальный Git на master, четыре изолированных Composer fixtures и общие тестовые классы. M1 закрыт 29.11.2026: Core и root dev harness закоммичены (Tasks 1–4, ded4d33); HTTP/Routing закоммичены (Tasks 5–8, c0650a1); around middleware, lifecycle, diagnostics и examples/minimal-http закоммичены (Tasks 9–12, 6c62f89); Tasks 13–16 реализованы, финальные review и strict verify PASS (151 PHPUnit tests / 470 assertions, 9 runner tests, 21 SAPI requests). M2 не начат. JS-проект отсутствует.
 
 ## Назначение
 
@@ -27,4 +27,4 @@ Composer validate/install/platform/audit и общие smoke-тесты прош
 - [План](../implementation-plan.md) — этапы и приёмка.
 - [Roadmap](ROADMAP.md) — обзор контрольных точек.
 
-Первый практический этап — изолированные технические пробы, затем минимальный Core/HTTP. Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; DI/HTTP/SAPI и воспроизводимость проверены, протокол DX закреплён. Review/fix/strict verify M0 завершены; M1 не начинать без отдельного плана. Не публиковать прототип и не переносить работающие приложения без отдельного решения.
+M0 и M1 имеют раздельное evidence. M1: clean Core-only/HTTP installs (5/21 runtime-пакет, dev=0), native SAPI и dev gates через python3 tooling/verify-m1.py. [Рабочий API](../docs/m1-runtime.md). Первый milestone — профиль A: локальное однопользовательское приложение с Vue, формой, PHP→TS и PostgreSQL (без полноценного auth и очередей). Профиль B добавляет ownership, auth и фоновую операцию после соответствующих этапов. Расширение зависит от сравнения эквивалентных сценариев с Laravel + Inertia и Nuxt. Ревью R1–R9 устранено на уровне спецификаций; DI/HTTP/SAPI и воспроизводимость проверены, протокол DX закреплён. Review/fix/strict verify M0 завершены; M1 закрыт по отдельному плану; M2 начинать по отдельному согласованному плану. Не публиковать прототип и не переносить работающие приложения без отдельного решения.

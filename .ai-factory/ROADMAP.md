@@ -4,7 +4,7 @@
 
 - [x] Концепция, DX, исследование компонентов, архитектурный эскиз и общий план подготовлены.
 - [x] M0 — технические пробы DI и HTTP; зафиксированы решения и воспроизводимые тесты.
-- [ ] M1 — Core и минимальное HTTP-приложение.
+- [x] M1 — Core и минимальное HTTP-приложение.
 - [ ] M2 — сквозная Vue/Nuxt UI страница и форма.
 - [ ] M3 — PHP→TS контракты и генерация маршрутов.
 - [ ] M4 — PostgreSQL и сравнение DX по локальному однопользовательскому профилю A.
@@ -13,4 +13,4 @@
 - [ ] M6 — Console/Queue/SSR и другие расширения по потребности; профиль B после auth/ownership и очереди.
 - [ ] M7 — модульная дистрибуция, CI, лицензирование и production gate.
 
-**Текущая фаза:** M0 закрыт 28.11.2026: Tasks 1–15, review/fix и strict verify PASS. Чистые установки, SAPI, metadata, ADR 0001–0003 и Evaluation protocol подтверждены. M1 Core/HTTP в работе: Tasks 1–4 закоммичены (ded4d33, review PASS); Tasks 5–8 закоммичены (c0650a1, review PASS); Tasks 9–12 реализованы, третий checkpoint ожидает review/fix/commit. Tasks 13–16 ещё не начаты. Статусы сверяются с evidence и основным планом, а не с количеством написанных файлов.
+**Текущая фаза:** M0 закрыт 28.11.2026: Tasks 1–15, review/fix и strict verify PASS. Чистые установки, SAPI, metadata, ADR 0001–0003 и Evaluation protocol подтверждены. M1 Core/HTTP закрыт 29.11.2026: Tasks 1–4 закоммичены (ded4d33, review PASS); Tasks 5–8 закоммичены (c0650a1, review PASS); Tasks 9–12 закоммичены (6c62f89, review PASS); Tasks 13–16 реализованы, финальный review/fix и strict verify PASS: 151 PHPUnit tests / 470 assertions, 9 runner tests, 21 SAPI requests. M2 не начат. Статусы сверяются с evidence и основным планом, а не с количеством написанных файлов.

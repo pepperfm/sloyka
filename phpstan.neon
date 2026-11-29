@@ -7,4 +7,7 @@ parameters:
         - examples/minimal-http/bootstrap.php
         - examples/minimal-http/routes.php
         - examples/minimal-http/public/index.php
+    excludePaths:
+        analyseAndScan:
+            - tests/Fixtures/Distribution/core-only/vendor (?)
     tmpDir: .phpstan.cache

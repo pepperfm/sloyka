@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "be7a5f9c538f5c2e761d44e7f3fd028a",
+    "content-hash": "5bb22f17a37c677a7c83eb725a9141f8",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -74,7 +74,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/core",
-                "reference": "8dc5c7d5c798cdfce944ab55b9245a52154b881d"
+                "reference": "3ba3253c9a8520fe9d11d8e2d8e3abe682fb2602"
             },
             "require": {
                 "php": "^8.5",
@@ -91,7 +91,7 @@
             ],
             "description": "Declarative application composition",
             "transport-options": {
-                "symlink": true,
+                "symlink": false,
                 "relative": true
             }
         },
@@ -101,7 +101,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/http",
-                "reference": "7253b9aa362524f136d01ab798522c23140dd437"
+                "reference": "13e6e1667d8cee2c78dbd61fe89d9779d83c2dfe"
             },
             "require": {
                 "pepperfm/framework-core": "^0.1",
@@ -122,7 +122,7 @@
             ],
             "description": "HTTP entrypoint for the framework",
             "transport-options": {
-                "symlink": true,
+                "symlink": false,
                 "relative": true
             }
         },
@@ -132,7 +132,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/routing",
-                "reference": "ba887864c1b96cb26fe8c055d7017ef28533a1fc"
+                "reference": "d6afc5a648468f9f198c859043423fb35b2a14ac"
             },
             "require": {
                 "pepperfm/framework-core": "^0.1",
@@ -156,7 +156,7 @@
             ],
             "description": "Explicit routing and native HTTP kernel integration",
             "transport-options": {
-                "symlink": true,
+                "symlink": false,
                 "relative": true
             }
         },
