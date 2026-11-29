@@ -1,6 +1,6 @@
 # Implementation Plan — PHP-first Fullstack Framework
 
-**Статус:** M0 завершён; M1 завершён 29.11.2026, финальные review и strict verify PASS. M2–M7 не начаты.
+**Статус:** M0 завершён; M1 завершён 29.11.2026, финальные review и strict verify PASS. M2 завершён 30.11.2026, final review и strict verify PASS; M3–M7 не начаты.
 
 **Версия:** 0.2 (после критического ревью R1–R9).
 
@@ -88,25 +88,28 @@
 
 ### 5.1. Frontend spike
 
-- [ ] Сверить текущий Inertia 3 protocol, upstream tests и независимые PHP-адаптеры. Зафиксировать совместимую версию @inertiajs/vue3, Vue, Nuxt UI, Vite и JS runtime.
-- [ ] Проверить чистую Vue + Vite + Nuxt UI конфигурацию с router: inertia, CSS, Vue plugin, page resolver и HMR. Не добавлять Nuxt/Nitro ради обычной страницы.
-- [ ] Проверить production manifest, entrypoints, импорт CSS и локальную dev-интеграцию. Использовать официальный Vite backend integration guide.
-- [ ] Если готовый независимый серверный адаптер удовлетворяет HTTP-контракту и не требует полного Laravel/Symfony, предпочесть его. Иначе реализовать минимальный собственный адаптер по зафиксированному протоколу.
+- [x] Сверить текущий Inertia 3 protocol, upstream tests и независимые PHP-адаптеры. Зафиксировать совместимую версию @inertiajs/vue3, Vue, Nuxt UI, Vite и JS runtime.
+- [x] Проверить чистую Vue + Vite + Nuxt UI конфигурацию с router: inertia, CSS, Vue plugin, page resolver и HMR. Не добавлять Nuxt/Nitro ради обычной страницы.
+- [x] Проверить production manifest, entrypoints, импорт CSS и локальную dev-интеграцию. Использовать официальный Vite backend integration guide.
+- [x] Если готовый независимый серверный адаптер удовлетворяет HTTP-контракту и не требует полного Laravel/Symfony, предпочесть его. Иначе реализовать минимальный собственный адаптер по зафиксированному протоколу.
 
 ### 5.2. Сквозная интеграция
 
-- [ ] Определить PageResult и явный PageRegistry в общей декларативной фазе; зарегистрировать преобразователь в HTTP-слое. Page::render возвращает PageResult, смешанный handler — Response|PageResult. Core и Routing не зависят от Vue.
-- [ ] Реализовать начальный HTML по контракту Inertia 3, безопасную сериализацию props, Inertia JSON и Vary.
-- [ ] Реализовать совместимые redirect/303, asset version mismatch и 409 control responses; не повторять mutation автоматически.
-- [ ] Добавить Tasks/Index и Tasks/Show, ссылки и back/forward через upstream client, не создавать второй Vue Router.
-- [ ] Добавить форму создания задачи с session-backed demo store только в example. POST сохраняет задачу до 303, следующий GET читает её из той же сессии. Серверная валидация сохраняет одноразовый error bag в сессии, целевой GET забирает и удаляет его; upstream useForm сохраняет введённые значения. Новый GET не выдаёт очищенные ошибки, back/forward может восстановить исторический snapshot. Для JSON API отдельный 422.
-- [ ] Подключить минимальный session/CSRF на готовых компонентах: cookie policy, сохранение session до ответа, проверка CSRF для мутаций даже без логина, изоляция двух клиентов, смена/истечение сессии. Demo store не часть Core и не универсальный repository API. Не публиковать прототип.
-- [ ] Проверить безопасные redirects, ограничение экспортируемых props, XSS-строки и отказ при неизвестной странице.
-- [ ] Проверить реальные чистые установки с Frontend и без него, включая отсутствие frontend-зависимостей и JS tooling в HTTP-only сценарии.
+- [x] Определить PageResult и явный PageRegistry в общей декларативной фазе; зарегистрировать преобразователь в HTTP-слое. Page::render возвращает PageResult, смешанный handler — Response|PageResult. Core и Routing не зависят от Vue.
+- [x] Реализовать начальный HTML по контракту Inertia 3, безопасную сериализацию props, Inertia JSON и Vary.
+- [x] Реализовать совместимые redirect/303, asset version mismatch и 409 control responses; не повторять mutation автоматически.
+- [x] Добавить Tasks/Index и Tasks/Show, ссылки и back/forward через upstream client, не создавать второй Vue Router.
+- [x] Добавить форму создания задачи с session-backed demo store только в example. POST сохраняет задачу до 303, следующий GET читает её из той же сессии. Серверная валидация сохраняет одноразовый error bag в сессии, целевой GET забирает и удаляет его; upstream useForm сохраняет введённые значения. Новый GET не выдаёт очищенные ошибки, back/forward может восстановить исторический snapshot. Для JSON API отдельный 422.
+- [x] Подключить минимальный session/CSRF на готовых компонентах: cookie policy, сохранение session до ответа, проверка CSRF для мутаций даже без логина, изоляция двух клиентов, смена/истечение сессии. Demo store не часть Core и не универсальный repository API. Не публиковать прототип.
+- [x] Проверить безопасные redirects, ограничение экспортируемых props, XSS-строки и отказ при неизвестной странице.
+- [x] Проверить реальные чистые установки с Frontend и без него, включая отсутствие frontend-зависимостей и JS tooling в HTTP-only сценарии.
 
 **Приёмка:** начальный GET возвращает HTML, переход между двумя страницами не вызывает полную загрузку, validation errors сохраняют введённые данные, корректная форма возвращает redirect и обновлённое состояние. Browser tests покрывают ULink, UForm, back/forward, asset mismatch и ошибку сервера. Production assets собираются и отдаются PHP без Vite dev server. Contract tests проверяют точный протокол; неподдержанные partial/deferred/once/merge props перечислены явно. Успех и ошибка формы проверяются через отдельные POST и GET, смену/истечение сессии, отсутствие CSRF и независимые cookie jars. Чистые установки с frontend и без него подтверждены.
 
 **Условие пересмотра:** если Inertia adapter требует неоправданно большой собственной реализации, сравнить независимый готовый адаптер и более простой режим обычных HTML/JSON ответов. Новый SPA-протокол не является default fallback.
+
+
+**Evidence:** [.ai-factory/plans/m2-vue-inertia.md](.ai-factory/plans/m2-vue-inertia.md), [M2 runtime](docs/m2-runtime.md). 20/20 задач; final review и strict verify PASS, M2 закрыт 30.11.2026.
 
 ## 6. Этап 3 — типизированный PHP/Vue-контракт
 
@@ -247,7 +250,7 @@ flowchart TD
 | --- | --- | --- |
 | 0 | Выбран DI и HTTP lifecycle на основании проб | Завершён |
 | 1 | Минимальное HTTP-приложение и тестируемая композиция | Завершён (strict verify PASS) |
-| 2 | Полная навигация и форма через Vue + Nuxt UI | Не начат |
+| 2 | Полная навигация и форма через Vue + Nuxt UI | Завершён (strict verify PASS) |
 | 3 | PHP → TS, проверка типов и сериализации | Не начат |
 | 4 | Реальная БД и сравнение DX | Не начат |
 | 5 | Защищённое многопользовательское приложение | После Milestone A |
@@ -271,3 +274,5 @@ flowchart TD
 Пример расположения будущих результатов: research/spikes.md, research/evaluation.md, docs/adr/. Эти пути условны; фактическое размещение выбирается при создании файлов. Не создавать пустые документы для галочки.
 
 **Следующий результат:** не очередной концептуальный документ, а воспроизводимые технические пробы с тестами. После них можно начинать реализацию ядра.
+
+Завершённый M2: [.ai-factory/plans/m2-vue-inertia.md](.ai-factory/plans/m2-vue-inertia.md), [рабочий API](docs/m2-runtime.md), полный verification gate: python3 tooling/verify-m2.py. Финальные review и strict verify PASS; закрытие согласовано.

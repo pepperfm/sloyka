@@ -568,11 +568,11 @@ public function test_user_can_create_task(): void
 | HTTP | HttpFoundation + HttpKernel (ADR 0002) | M1: вокруг Response, middleware contract и безопасные ошибки |
 | Routing | Symfony Routing, один PHP-реестр | M1: get/post, параметры, metadata реализованы; группы позже |
 | DI | PHP-DI (ADR 0001), явные модули | M1: provenance, overrides, freeze реализованы; boot performance не измерялась |
-| Page protocol | Inertia первым кандидатом | Серверный адаптер, формы, история, SSR |
+| Page protocol | Inertia 3 (ADR 0004) | M2 renderer, Vue forms/history; SSR позже |
 | Контракты | Явные DTO для сложных страниц | Сопоставление страницы и типа, экспорт и сериализация |
-| Validation | Явный validate как baseline | Fluent/attributes, строгий mapping, ошибки |
+| Validation | Symfony Validator в Tasks example | M2 strict raw input → DTO; общий ValidationModule позже |
 | Database | Без обязательного ORM | DBAL, ORM, миграции, транзакции, драйверы |
-| Auth | Явные проверки и готовые механизмы | Сессии, CSRF, политики, security tests |
+| Auth | Явные проверки и готовые механизмы | M2 Session/CSRF; auth/политики позже |
 | CLI | Общий вход, делегирование | Console и управление dev-процессами |
 | Distribution | Один репозиторий для прототипа | Границы пакетов и модулей после проверки |
 
@@ -585,3 +585,5 @@ public function test_user_can_create_task(): void
 Исследование и архитектурные решения зафиксированы в components-research.md, architecture.md, ADR и implementation-plan.md. M0 gate пройден; M1 закрыт, работающий API подтверждён clean gate, финальные review и strict verify PASS. Не выбирать остальные библиотеки по одному красивому примеру.
 
 Важный критерий: разработчик должен чаще читать код приложения, чем разбираться с тем, как устроен сам фреймворк.
+
+Рабочий M2 DX: PHP page/route registry, явные props и action/href, upstream useForm + Nuxt UI, dev/HMR и prebuilt build. Не требуется второй router или Nuxt server. [API/запуск](docs/m2-runtime.md), [пример](examples/tasks/README.md). Генерация типов и route contracts — следующий отдельный M3, не реализована.

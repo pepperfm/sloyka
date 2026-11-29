@@ -1,4 +1,5 @@
 """M1 verification: fresh consumers and dev harness in a temporary copy (POSIX)."""
+from contextlib import contextmanager
 from pathlib import Path
 import hashlib
 import http.client
@@ -52,18 +53,99 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(cwd, args, env, timeout=180, verbose=False):
-    process = subprocess.Popen(args, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True, start_new_session=True)
+class Cancelled(KeyboardInterrupt):
+    def __init__(self, signum):
+        self.signum = signum
+
+
+def install_cancel_handlers():
+    """Unwind owned processes and temporary directories on interactive/CI cancellation."""
+    def cancel(signum, _frame):
+        # A second signal must not interrupt the bounded cleanup already in progress.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        raise Cancelled(signum)
+
+    signal.signal(signal.SIGINT, cancel)
+    signal.signal(signal.SIGTERM, cancel)
+
+
+def run_cli(action):
+    install_cancel_handlers()
     try:
-        output, _ = process.communicate(timeout=timeout)
-    except BaseException:
+        action()
+    except Cancelled as error:
+        raise SystemExit(128 + error.signum) from None
+
+
+def signal_group(process, signum):
+    # Only groups created by our start_new_session=True calls are addressed.
+    try:
+        os.killpg(process.pid, signum)
+    except ProcessLookupError:
+        pass
+
+
+@contextmanager
+def defer_cancellation():
+    """Defer managed cancellation until child acquisition/cleanup is safe."""
+    deferred = []
+    handlers = {}
+
+    def defer(signum, frame):
+        deferred.append((signum, frame))
+
+    try:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            previous = signal.getsignal(signum)
+            if callable(previous):
+                handlers[signum] = previous
+                signal.signal(signum, defer)
+        yield
+    finally:
+        for signum, previous in handlers.items():
+            signal.signal(signum, previous)
+        if deferred:
+            signum, frame = deferred[0]
+            handlers[signum](signum, frame)
+
+
+def stop_group(process, grace=5):
+    """Give nested managed runners time to unwind, then bound forced termination."""
+    with defer_cancellation():
         try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.communicate()
-        raise
+            signal_group(process, signal.SIGTERM)
+            try:
+                process.wait(timeout=grace)
+            except subprocess.TimeoutExpired:
+                pass
+        finally:
+            signal_group(process, signal.SIGKILL)
+            process.wait(timeout=3)
+
+
+@contextmanager
+def owned_group(args, *, cleanup_grace=5, **kwargs):
+    """Acquire the child handle before delivering a pending cancellation."""
+    process = None
+    try:
+        with defer_cancellation():
+            process = subprocess.Popen(args, start_new_session=True, **kwargs)
+        yield process
+    finally:
+        if process is not None:
+            stop_group(process, grace=cleanup_grace)
+
+
+def run(cwd, args, env, timeout=180, verbose=False, cleanup_grace=5):
+    # A regular temporary file cannot keep communicate() blocked if a descendant
+    # inherits stdout and outlives the direct process.
+    with tempfile.TemporaryFile() as output_file:
+        with owned_group(args, cwd=cwd, env=env, stdout=output_file,
+                         stderr=subprocess.STDOUT, cleanup_grace=cleanup_grace) as process:
+            process.wait(timeout=timeout)
+        output_file.seek(0)
+        output = output_file.read().decode(errors="replace")
     label = "php -r (autoload probe)" if args[:2] == ["php", "-r"] else " ".join(args)
     print(f"{cwd.name} | {label} | exit {process.returncode}", flush=True)
     if verbose or process.returncode:
@@ -79,7 +161,7 @@ def copy_source(destination):
             name for name in names if (Path(directory) / name).is_symlink()
         }
         if Path(directory) == ROOT / TASKS:
-            excluded.add("storage")
+            excluded.update({"storage", "auto-imports.d.ts", "components.d.ts", "test-results", "playwright-report"})
         if Path(directory) == ROOT / TASKS / "public":
             excluded.add("build")
         return excluded
@@ -246,11 +328,10 @@ def verify_sapi(root, env):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    server = subprocess.Popen(
+    with owned_group(
         ["php", "-d", "display_errors=0", "-S", f"127.0.0.1:{port}", "-t", "public", str(router)],
         cwd=example, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
-    try:
+    ) as server:
         for _ in range(60):
             check(server.poll() is None, "PHP server exited")
             try:
@@ -306,14 +387,6 @@ def verify_sapi(root, env):
             check(bool(sep) and head.splitlines()[0].split()[1] == str(status).encode(), (path, head))
             check(body == b"", f"HEAD sent body: {path}")
             print(f"HEAD {path} {status} empty wire body PASS", flush=True)
-    finally:
-        if server.poll() is None:
-            server.terminate()
-            try:
-                server.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait(timeout=3)
     print(f"SAPI: {len(cases) + len(head_cases)} requests; owned PHP process stopped", flush=True)
 
 
@@ -329,6 +402,7 @@ def main():
         cache = run(ROOT, ["composer", "config", "cache-dir", "--absolute"], env).strip()
         env["COMPOSER_HOME"] = str(Path(directory) / "composer-home")
         env["COMPOSER_CACHE_DIR"] = cache
+        env["TMPDIR"] = directory
         print(f"Environment: {platform.system()} {platform.machine()}", flush=True)
         run(root, ["php", "-v"], env, verbose=True)
         run(root, ["composer", "--version"], env, verbose=True)
@@ -357,11 +431,18 @@ def main():
                     run(root, ["php", "-l", str(source.relative_to(root))], env)
         run(root, ["composer", "test"], env, verbose=True)
         run(root, ["composer", "analyse"], env, verbose=True)
-        run(root, ["composer", "style:check"], env, verbose=True)
+        style_env = env.copy()
+        if style_php_dir := os.environ.get("PHP_CS_FIXER_PHP_DIR"):
+            php_dir = Path(style_php_dir)
+            check(php_dir.is_absolute() and (php_dir / "php").is_file()
+                  and os.access(php_dir / "php", os.X_OK), "PHP_CS_FIXER_PHP_DIR must contain an executable php")
+            style_env["PATH"] = str(php_dir) + os.pathsep + env["PATH"]
+            run(root, ["php", "-v"], style_env, verbose=True)
+        run(root, ["composer", "style:check"], style_env, verbose=True)
         for p, original in original_locks.items():
             check(digest(root / p) == original and digest(ROOT / p) == original, f"Lock drift: {p}")
     print("PASS M1: clean consumer installs, architecture, raw SAPI, dev checks, lock hashes unchanged; temporary copy removed", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(main)

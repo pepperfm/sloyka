@@ -114,4 +114,4 @@ class GateTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    GATE["run_cli"](unittest.main)

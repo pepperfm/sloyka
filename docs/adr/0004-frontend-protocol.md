@@ -1,6 +1,6 @@
 # ADR 0004 — Inertia v3 frontend и session boundary
 
-**Статус:** принято для ограниченного M2; research spike PASS, production packages ещё не реализованы.
+**Статус:** принято для ограниченного M2; research spike PASS, реализованы optional Frontend/Session packages и Tasks example; M2 закрыт, final review и strict verify PASS.
 **Дата:** 2026-11-29.
 
 ## Контекст и решение
@@ -48,3 +48,5 @@ Production frontend package реализован, review PASS. PageProps::toArra
 M2 session checkpoint: optional SessionModule depends on HTTP, explicit SessionBoundary через prepared-response seam, использует original RequestTransport; no session singleton и no automatic session startup в HTTP-only app. Native files вне public, explicit cookie config, idle timeout отдельно от cookie expiry, GC 1/100 с gc_maxlifetime=idleSeconds. CSRF Symfony manager + explicit request session storage и original X-CSRF-Token; targeted FlashErrors consume после prepare/SAPI guard. Example TaskPageRenderer явно передаёт errors/CSRF в InertiaRenderer, Frontend не импортирует Session. Native session failure до save → abort; native save не транзакционен, safe 500 без cookie, повреждённая запись при тестовом serialization failure может дать 500 при чтении, затем fresh session; isolation confirmed. PHP tasks example Composer graph 29 packages, named routes, raw Validator/DTO, scalar state. 193 tests/674 assertions, clean cached consumers and SAPI PASS; strict verify PASS (all online audits), review PASS.
 
 Flash delivery additionally snapshots nonempty response content and compares it after prepare, preventing consumption when middleware mutates the same Response in place. Tasks consumer Validator constraint ^8.2, unchanged locked packages. Full strict verification PASS including all four online security audits. Review PASS.
+
+M2 integration: Vue/Nuxt UI example, explicit PHP-owned routing, named 303 and native Session/CSRF, standalone Frontend-only consumer without Session. Actual title limit in Tasks 200 Unicode codepoints (80 was spike-only). Runtime API, tested boundaries and full gate: [M2 runtime](../m2-runtime.md).

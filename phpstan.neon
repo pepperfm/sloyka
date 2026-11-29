@@ -16,4 +16,5 @@ parameters:
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)
+            - tests/Fixtures/Distribution/frontend-only/vendor (?)
     tmpDir: .phpstan.cache
