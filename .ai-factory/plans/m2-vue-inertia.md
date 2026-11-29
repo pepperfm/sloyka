@@ -127,7 +127,7 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
 
 ### Фаза 2 — Опциональный PHP frontend adapter
 
-- [ ] Task 5: Добавить minimal result seam и package boundary. (depends on 4)
+- [x] Task 5: Добавить minimal result seam и package boundary. (depends on 4)
   - Files: packages/http/src/ (нейтральный result resolver contract), packages/routing/src/{RoutingModule,HttpKernelFactory}.php, packages/frontend/composer.json и реальные начальные классы, root Composer manifest/lock, tests/Contract/Http/.
   - Сначала регрессия M1: Response/JsonResponse/RedirectResponse не меняются, unknown result → safe 500, route short circuit не создаёт resolver, native kernel и один match сохранены. Единственный optional kernel.view handler, выбор resolver явно при composition, lazy DI; если resolver не зарегистрирован или возвращает null, действует штатная ошибка HttpKernel. Не давать произвольному модулю менять sealed bindings; no global dispatch registration. Скопировать structural metadata без PHP references. Проверить exception safety и отсутствие повторной нормализации.
   - Конкретный seam: один optional class-string resolver в RoutingModule, sealed HttpKernelFactory binding передаёт его в factory; listener на KernelEvents::VIEW вызывает DI get только при non-Response. Контракт в HTTP, реализация во Frontend; FrontendModule зависит от routing, обратной зависимости Module::dependencies нет. Не позволять замене sealed kernel/registry/renderer нарушить page metadata; explicit config и существующая provenance policy. Unknown/missing/invalid resolver или его исключение → safe 500. Metadata содержит только идентификатор resolver. Regression: RequestStack текущий внутри VIEW, route/global unwind получает Response, cleanup stack на exception, no resolver construction при Response/short circuit; без frontend listener не нужен. Не добавлять список универсальных result handlers/extension bus.
@@ -135,7 +135,7 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
   - Logging: none.
   - Приёмка: resolver opt-in, native lifecycle доказан; M1 suite и architecture guard не ослаблены, PHPStan level 8.
 
-- [ ] Task 6: PageResult, PageRegistry и exportable props. (depends on 5)
+- [x] Task 6: PageResult, PageRegistry и exportable props. (depends on 5)
   - Files: packages/frontend/src/{Page,PageResult,PageRegistry,FrontendModule}.php и минимальный serializer, tests/Contract/Frontend/.
   - Page::render(component, props) создаёт readonly value без Request/DI; pages.php/explicit declarations, frozen registry, уникальное валидное имя/contract class. Metadata page name + props class/explicit literal mode, доступна до runtime; не создавать DTO/controllers ради declare. Registry и renderer согласованы, проверка class/name mismatch, unknown page, late mutation/references, duplicates.
   - Экспорт только разрешённых полей: explicit DTO export или явно разрешённые array props; recursive scalar/null/list/map, только документированное enum преобразование. Никаких generic object dumping/ORM/reflection/private props. Reject invalid UTF-8, recursive values, unsupported object/resource, non-finite floats и int вне безопасного JS диапазона; ограничения depth/size по необходимости зафиксировать. Даты/decimal/bigint и полноценный DTO type generation — M3, не молчаливо преобразовывать. Reserved protocol props errors/CSRF не разрешать перезаписывать.
@@ -143,7 +143,7 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
   - Logging: none.
   - Приёмка: no runtime I/O during declare, same registry for runtime/metadata, unknown page → safe 500; serialization positive/negative/XSS regressions.
 
-- [ ] Task 7: Vite assets resolver и HTML root. (depends on 4, 6)
+- [x] Task 7: Vite assets resolver и HTML root. (depends on 4, 6)
   - Files: packages/frontend/src/ asset resolver/template/config, tests/Fixtures/Frontend/ manifest+HTML contracts.
   - Explicit dev mode + проверенный URL, @vite/client и entrypoint, no implicit hot file/remote host trust. Production manifest path configured, entrypoint и dependency imports/CSS в документированном порядке, no missing assets fallback to dev. Reject malformed/missing manifest, cyclic graph, traversal/absolute URLs в manifest, небезопасные schemes и attribute injection; allow only public build root assets. Stable asset version from build evidence (manifest/build ID), dev policy pinned by spike; не использовать request data/секреты.
   - HTML shell minimal, root id и script according to pinned Inertia protocol; JSON encode с escaping (включая закрывающий script, кавычки/HTML/Unicode), no untrusted raw HTML, CSS/module tags безопасны. Content-Type/charset, HEAD via M1. Не строить HTML template engine или собственный Vite plugin.
@@ -151,13 +151,19 @@ M1 seam: HttpKernelFactory создаёт один native HttpKernel и EventDis
   - Logging: none.
   - Приёмка: fixture contract + actual production manifest; начальный page JSON читается клиентом, missing/bad config → safe error.
 
-- [ ] Task 8: Inertia response, navigation и version/redirect control. (depends on 6, 7)
+- [x] Task 8: Inertia response, navigation и version/redirect control. (depends on 6, 7)
   - Files: packages/frontend/src/ renderer и минимальное protocol middleware при необходимости, tests/Contract/Frontend/, ADR.
   - Реализация pinned subset Task 4: initial HTML/JSON page object, required fields and headers, Vary append (не затирать другие), correct content type/status, private/no-store policy, normal Response untouched except explicitly applicable protocol middleware. Redirect semantics (303 after POST, required X-Inertia-Redirect/409/X-Inertia-Location по версии), same-origin named destinations, no untrusted external open redirect/host. Version mismatch для GET navigation согласно upstream, flash preservation hooks для Task 10, mutation не повторять; unsupported headers — документированный upstream-compatible safe fallback или явный отказ, не объявлять partial/deferred/once/merge support.
   - Tests: plain GET vs X-Inertia, version equal/mismatch/absent, HEAD, redirect with/without Inertia, unsupported options, invalid page/props, 404/405/500 and normal JSON not converted, Vary merge, XSS and cache. Не реализовывать client routing/history.
   - Уточнить по pinned protocol: X-Inertia: true, а не наличие произвольного header; Vary: X-Inertia на HTML и JSON, не терять existing Vary / Vary:*; non-empty server version сравнивать с absent client version как empty string. GET mismatch → 409, X-Inertia-Location и current X-Inertia-Version, без X-Inertia:true и page body; POST не отменять/replay. Проверять версию на page routes/поддерживаемых visits, не переписывать 404/405/500 и обычный JSON. Page URL из validated request (path/base/query, без session token), redirect target только server-generated same-origin; исключить //, backslash/control/unsafe schemes и непроверенный Host. Prefetch/background/partial unsupported: отключить в example и явно проверить поведение, не потреблять flash. X-Inertia-Redirect для fragment redirect не смешивать с обычным 303, вне subset если нет сценария. Поведение v3 сверить с конкретным pinned release в Task 1/4.
   - Logging: none.
   - Приёмка: PHP protocol contract tests с реальными native Request/Response, compatibility matrix, M1 clean gate; review/fix/commit.
+
+**Checkpoint 2 implementation/fix 2026-11-29:** Tasks 5–8 реализованы, повторный review pending. Optional native kernel.view + lazy ResultResolver, sealed frontend bindings, readonly PageResult, explicit PageProps export, depth 32/nodes 10000, JS-safe integer, finite float, UTF-8, nested lists/maps; nested [] — list, props/errors — objects; enum/object export не поддерживается. Explicit local dev origin (/build, version dev), production realpath manifest + SHA-256 manifest bytes, static CSS order/dedup, dynamic assets checked. Thin renderer, GET-only version conflict, full fallback for partial/prefetch, private no-store, named GET-only 303 redirect; session-facing flash/CSRF — Task 10. Review fixes: reject POST-only/fragment destinations and malformed manifest null/object arrays, symlink escape, invalid dev origins; PHPStan fixed, missing/invalid resolver, sealed bindings, Vary append/wildcard and fallback covered. Actual pinned Vite production manifest PASS; strict M1 verify PASS (180 tests / 605 assertions, 9 runner tests, 21 SAPI requests, audits/platform checks PASS, lock hashes unchanged). No new third-party dependencies or runtime logging. Task 9 only after review/commit.
+
+**Review fix (original transport):** HttpEntrypoint owns sealed RequestTransport, captures original Request after host/method validation before middleware; instance-local WeakMap, clone on access, leave in finally. Same original transport is used for prepare and Inertia renderer (method, headers, origin, URI). Renderer has no fallback to mutated request. Regression HEAD→GET / POST→GET remains 200, GET→HEAD stale version 409; mutated X-Inertia/version/host/HTTPS retains original conflict URL; clone isolation and cleanup on success/404/500/exception, same Request reuse. DTO test fixture moved to PSR-4 path for independent test execution. Strict M1 verify PASS, 183 tests / 646 assertions, PHPStan/style PASS. Review pending.
+
+**Checkpoint 2 final review: PASS.** Tasks 5–8 завершены, strict M1 verify PASS (183 tests / 646 assertions), повторные PHPUnit/PHPStan/style/runner checks PASS. Новых блокеров нет. Согласованный checkpoint commit. Следующий этап: Task 9.
 
 <!-- Commit checkpoint: tasks 5-8 -->
 

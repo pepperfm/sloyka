@@ -17,7 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
-PACKAGES = ("core", "http", "routing")
+PACKAGES = ("core", "http", "routing", "frontend")
 CORE_GRAPH = {
     "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
@@ -175,6 +175,7 @@ def verify_architecture(root):
         "core": ("Core",),
         "http": ("Core", "Http"),
         "routing": ("Core", "Http", "Routing"),
+        "frontend": ("Core", "Http", "Routing", "Frontend"),
     }
     # Reject imports of the unqualified Framework root (including alias/group
     # forms), and any qualified Framework namespace outside allowed directions.

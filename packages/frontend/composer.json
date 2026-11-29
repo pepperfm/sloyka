@@ -1,0 +1,19 @@
+{
+    "name": "pepperfm/framework-frontend",
+    "description": "Explicit Inertia page rendering and Vite assets",
+    "type": "library",
+    "require": {
+        "php": "^8.5",
+        "pepperfm/framework-core": "^0.1",
+        "pepperfm/framework-http": "^0.1",
+        "pepperfm/framework-routing": "^0.1",
+        "php-di/php-di": "^7.1",
+        "symfony/http-foundation": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Framework\\Frontend\\": "src/"
+        }
+    },
+    "license": "proprietary"
+}

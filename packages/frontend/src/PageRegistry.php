@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Framework\Frontend;
+
+use InvalidArgumentException;
+use LogicException;
+
+/** Одноразовая декларация и frozen snapshot для runtime и metadata. */
+final class PageRegistry
+{
+    /** @var array<string, class-string<PageProps>|null> */
+    private array $pages = [];
+    private bool $frozen = false;
+
+    /** @param class-string<PageProps>|null $propsClass Null означает явный literal map. */
+    public function add(string $component, ?string $propsClass = null): void
+    {
+        if ($this->frozen) {
+            throw new LogicException('Page registry is frozen.');
+        }
+        if (preg_match('~^[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*$~D', $component) !== 1
+            || array_key_exists($component, $this->pages)
+            || ($propsClass !== null && (!class_exists($propsClass) || !is_subclass_of($propsClass, PageProps::class) || (new \ReflectionClass($propsClass))->isAbstract()))
+        ) {
+            throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+        }
+        $this->pages[$component] = $propsClass;
+    }
+
+    /** @internal */
+    public function freeze(): void
+    {
+        $this->frozen = true;
+    }
+
+    /** @return list<array{component: string, propsClass: class-string<PageProps>|null}> */
+    public function metadata(): array
+    {
+        $result = [];
+        foreach ($this->pages as $component => $propsClass) {
+            $result[] = ['component' => $component, 'propsClass' => $propsClass];
+        }
+        return $result;
+    }
+
+    public function assertPage(PageResult $page): void
+    {
+        if (!$this->frozen || !array_key_exists($page->component, $this->pages)
+            || $this->pages[$page->component] !== $page->propsClass
+        ) {
+            throw new LogicException('Unknown page or mismatched props contract.');
+        }
+    }
+
+    private function __clone()
+    {
+    }
+}

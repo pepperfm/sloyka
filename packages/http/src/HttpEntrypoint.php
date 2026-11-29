@@ -23,6 +23,7 @@ final readonly class HttpEntrypoint
         private HostPolicy $hosts,
         private MiddlewarePipeline $pipeline,
         private array $middleware = [],
+        private RequestTransport $transport = new RequestTransport(),
     ) {
     }
 
@@ -36,6 +37,7 @@ final readonly class HttpEntrypoint
     public function handle(Request $request, ?Closure $aroundPreparedResponse = null): Response
     {
         $method = 'GET';
+        $entered = false;
         try {
             $method = $request->getRealMethod();
             $this->hosts->validate($request);
@@ -45,7 +47,9 @@ final readonly class HttpEntrypoint
             }
 
             // Подготовка ответа использует исходный HTTP method/protocol/transport, не изменяемый pipeline Request.
-            $preparationRequest = clone $request;
+            $this->transport->enter($request);
+            $entered = true;
+            $preparationRequest = $this->transport->original($request);
             $prepare = function (Request $current) use ($preparationRequest): Response {
                 $response = $this->pipeline->run($current, $this->middleware, fn (Request $request): Response => $this->kernel->handle($request));
                 if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
@@ -76,6 +80,10 @@ final readonly class HttpEntrypoint
             $response = ErrorMapper::fromThrowable($error);
             // Error preparation не должна повторно разбирать некорректный method override.
             return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
+        } finally {
+            if ($entered) {
+                $this->transport->leave($request);
+            }
         }
     }
 

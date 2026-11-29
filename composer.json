@@ -5,6 +5,7 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
         "pepperfm/framework-core": "0.1.0",
+        "pepperfm/framework-frontend": "0.1.0",
         "pepperfm/framework-http": "0.1.0",
         "pepperfm/framework-routing": "0.1.0",
         "phpstan/phpstan": "^2.3",
@@ -41,6 +42,17 @@
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-routing": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/frontend",
+            "options": {
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-frontend": "0.1.0"
                 }
             }
         }

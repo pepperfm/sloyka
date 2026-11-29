@@ -7,8 +7,10 @@ namespace Framework\Routing;
 use Closure;
 use Framework\Core\Module;
 use Framework\Core\Registration;
+use Framework\Http\ResultResolver;
 use InvalidArgumentException;
 use Psr\Container\ContainerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -21,9 +23,15 @@ use function DI\value;
 /** Регистрирует маршруты один раз, до создания runtime-контейнера. */
 final readonly class RoutingModule implements Module
 {
-    /** @param list<class-string<ValueResolverInterface>> $resolvers */
-    public function __construct(private string $routes, private array $resolvers = [])
-    {
+    /**
+     * @param list<class-string<ValueResolverInterface>> $resolvers
+     * @param class-string<ResultResolver>|null $resultResolver
+     */
+    public function __construct(
+        private string $routes,
+        private array $resolvers = [],
+        private ?string $resultResolver = null,
+    ) {
     }
 
     public function id(): string
@@ -64,7 +72,16 @@ final readonly class RoutingModule implements Module
             return new ArgumentValueResolver($container, $resolvers);
         }), overridable: false);
         $registration->define(ControllerResolver::class, autowire(), overridable: false);
-        $registration->define(HttpKernel::class, factory([HttpKernelFactory::class, 'create']), overridable: false);
+        $resultResolver = $this->resultResolver;
+        $registration->metadata('resultResolver', $resultResolver === null ? [] : ['class' => $resultResolver]);
+        $registration->define(HttpKernel::class, factory(static function (
+            ControllerResolver $controllers,
+            ArgumentValueResolver $arguments,
+            RequestStack $stack,
+            ContainerInterface $container,
+        ) use ($resultResolver): HttpKernel {
+            return HttpKernelFactory::create($controllers, $arguments, $stack, $container, $resultResolver);
+        }), overridable: false);
         $registration->define(RoutingKernel::class, autowire(), overridable: false);
         $registration->define(HttpKernelInterface::class, get(RoutingKernel::class), overridable: false);
         $registration->define(UrlGenerator::class, autowire(), overridable: false);

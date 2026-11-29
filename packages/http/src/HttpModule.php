@@ -10,6 +10,7 @@ use Framework\Core\Registration;
 use InvalidArgumentException;
 
 use function DI\autowire;
+use function DI\get;
 use function DI\value;
 
 /** Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel. */
@@ -50,7 +51,8 @@ final readonly class HttpModule implements Module
             $middleware,
         ));
         $registration->define(MiddlewarePipeline::class, autowire(), overridable: false);
-        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware)), overridable: false);
+        $registration->define(RequestTransport::class, autowire(), overridable: false);
+        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class)), overridable: false);
     }
 
     /** @param array<array-key, mixed> $middleware */

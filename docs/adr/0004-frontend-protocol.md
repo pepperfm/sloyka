@@ -36,3 +36,9 @@ Trace: host/method validation → Session start (snapshot transport) → global 
 ## Evidence и ограничения
 
 `bash research/spikes/m2/protocol/verify.sh` (clean temporary consumers, pinned locks, production Chromium оба варианта), `bash research/spikes/m2/frontend/verify.sh` (production/dev/HMR), `python3 research/spikes/m2/session/verify.py`, verify-state.php с temporary M2_SESSION_PATH. См. [evidence](../../research/spikes/m2/README.md). Production integration, hostile manifest/props shape, general SessionModule configuration, long-running runtime и deployment остаются будущими задачами; Task 4 не является strict verify M2.
+
+## Реализация Tasks 5–8
+
+Production frontend package реализован, review PASS. PageProps::toArray или literal map, immutable snapshot при создании PageResult, depth 32/nodes 10000, nested [] — list, props/errors — objects; enum и другие object types не экспортируются. ViteConfig explicit local HTTP dev origin и entry; dev version dev, production SHA-256 manifest bytes, static CSS entry-first с dedup, dynamic chunks проверяются без preload. PageRedirect разрешает только named GET destinations и explicit 303, fragment/external destinations вне subset. Full fallback для unsupported partial/prefetch headers; flash/CSRF bridge — Task 10. Strict M1 verify PASS (180 tests / 605 assertions, 9 runner tests, 21 SAPI requests); actual Vite build manifest PASS.
+
+Исходный HTTP transport сохраняется после host/method validation в sealed RequestTransport (локальный WeakMap, defensive Request clone, cleanup finally). HttpEntrypoint и InertiaRenderer читают один snapshot; routing/controller продолжают использовать текущий Request. Transport API не предназначен для session/controller state. GET-only version conflict и same-origin location основываются на исходном запросе. Регрессии 183 tests / 646 assertions, strict M1 verify PASS.

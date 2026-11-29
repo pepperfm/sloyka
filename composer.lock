@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f12e13ee4db6e97f129485439e4bdcc0",
+    "content-hash": "d34ee98689bc3555f2ab0bdac02e84bc",
     "packages": [],
     "packages-dev": [
         {
@@ -779,6 +779,37 @@
                 "proprietary"
             ],
             "description": "Declarative application composition",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "pepperfm/framework-frontend",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/frontend",
+                "reference": "04d78426b0c48b84f84a48386d553d20a1a34cfe"
+            },
+            "require": {
+                "pepperfm/framework-core": "^0.1",
+                "pepperfm/framework-http": "^0.1",
+                "pepperfm/framework-routing": "^0.1",
+                "php": "^8.5",
+                "php-di/php-di": "^7.1",
+                "symfony/http-foundation": "^8.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Framework\\Frontend\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Explicit Inertia page rendering and Vite assets",
             "transport-options": {
                 "symlink": true,
                 "relative": true
