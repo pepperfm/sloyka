@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { useForm } from '@inertiajs/vue3'
+import type { Task } from '../../types'
+
+const props = defineProps<{
+  tasks: (Task & { url: string })[]
+  action: string
+  csrf: string
+  errors: { title?: string }
+}>()
+const form = useForm({ title: '' })
+
+function submit() {
+  if (form.processing) return
+  form.post(props.action, {
+    headers: { 'X-CSRF-Token': props.csrf },
+    onSuccess: () => { form.reset(); form.clearErrors() }
+  })
+}
+</script>
+
+<template>
+  <UApp>
+    <UContainer class="max-w-2xl py-10 space-y-6">
+      <h1 class="text-2xl font-semibold">Tasks</h1>
+      <UCard>
+        <UForm :state="form" class="space-y-4" @submit="submit">
+          <UFormField label="Title" name="title" :error="form.errors.title ?? props.errors.title">
+            <UInput v-model="form.title" class="w-full" />
+          </UFormField>
+          <UButton type="submit" :loading="form.processing" :disabled="form.processing">Save</UButton>
+        </UForm>
+      </UCard>
+      <UCard>
+        <h2 class="font-semibold mb-4">Task list</h2>
+        <p v-if="!tasks.length" class="text-muted">No tasks yet.</p>
+        <ul v-else class="space-y-3">
+          <li v-for="task in tasks" :key="task.id">
+            <ULink :to="task.url" class="break-words">{{ task.title }}</ULink>
+          </li>
+        </ul>
+      </UCard>
+    </UContainer>
+  </UApp>
+</template>

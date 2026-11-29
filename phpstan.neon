@@ -12,6 +12,7 @@ parameters:
         - examples/tasks/routes.php
         - examples/tasks/pages.php
         - examples/tasks/public/index.php
+        - examples/tasks/router.php
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)

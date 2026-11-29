@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $finder = PhpCsFixer\Finder::create()
     ->in(array_filter([__DIR__ . '/packages', __DIR__ . '/tests', __DIR__ . '/examples'], 'is_dir'))
-    ->exclude(['vendor', 'cache']);
+    ->exclude(['vendor', 'cache', 'node_modules', 'build', '.cache']);
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
