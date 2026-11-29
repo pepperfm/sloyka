@@ -1,6 +1,6 @@
 # Контекст для AI-агентов
 
-Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. Следующий этап — отдельный план M1, реализация не начата. Локальный Git и изолированные Composer fixtures в research/spikes/; production Core и JS-проект ещё не созданы.
+Проект — самостоятельный прогрессивный PHP-first fullstack-фреймворк. M0 закрыт: Tasks 1–15 выполнены, strict verify PASS. M1 в работе: Tasks 1–4 реализованы, первый checkpoint ожидает review/fix/commit. Локальный Git, изолированные Composer fixtures в research/spikes/, реальный packages/core и root dev harness; HTTP/Routing и JS-проект ещё не созданы.
 
 ## Начало работы
 
@@ -24,10 +24,10 @@
 
 ## Рабочий процесс
 
-- Первый практический этап — технические пробы, не реализация всего фреймворка. R1–R9 закрыты на уровне документации, а не работающего кода; перед реализацией проверять актуальные критерии приёмки. Новый активный AIF-план создаётся для конкретной фазы; implementation-plan.md не является таким планом.
+- M0 — завершённые технические пробы; M1 — реализация Core и минимального HTTP-приложения, не всего фреймворка. R1–R9 закрыты на уровне документации, а не работающего кода; перед реализацией проверять актуальные критерии приёмки. Новый активный AIF-план создаётся для конкретной фазы; implementation-plan.md не является таким планом.
 - Использовать plan → improve → implement → review → fix → verify; отмечать выполненное только по evidence.
 - Не устанавливать глобальные пакеты, не менять другие проекты, не публиковать и не пушить без отдельного основания.
-- Git инициализирован на master без remote; AIF git.enabled: true, create_branches: false. Завершённый план: .ai-factory/plans/m0-di-http-spikes.md. HEAD существует; M1 требует отдельного плана.
+- Git инициализирован на master без remote; AIF git.enabled: true, create_branches: false. Завершённый план: .ai-factory/plans/m0-di-http-spikes.md. HEAD существует; Активный план: .ai-factory/plans/m1-core-http.md.
 - Выполнять отдельные команды явно, с ограниченным scope и понятными exit codes; не склеивать независимые операции в непрозрачный shell chain.
 - Во всех AIF-фазах Logging: none. Не добавлять логирование в код фреймворка или проб, даже если общий skill рекомендует verbose. Применять проектные overrides в .ai-factory/skill-context/. Ошибки, результаты и evidence сохраняются.
 - Воспроизведение M0: `python3 research/spikes/verify-clean.py` (изолированные installs, PHPUnit/PHPStan, metadata, loopback SAPI). Latest compatible stable, lockfiles, без prerelease и обхода platform/security checks.

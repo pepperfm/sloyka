@@ -1,0 +1,42 @@
+{
+    "name": "pepperfm/framework-dev",
+    "description": "Framework development harness",
+    "type": "project",
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "pepperfm/framework-core": "0.1.0",
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^13.4"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/core",
+            "options": {
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-core": "0.1.0"
+                }
+            }
+        }
+    ],
+    "autoload-dev": {
+        "psr-4": {
+            "Framework\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress",
+        "style:check": "php-cs-fixer fix --dry-run --diff",
+        "style:fix": "php-cs-fixer fix"
+    },
+    "license": "proprietary"
+}

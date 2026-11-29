@@ -13,3 +13,5 @@ node_modules/
 *.tmp
 *.draft
 research/spikes/**/var/
+
+.php-cs-fixer.cache
