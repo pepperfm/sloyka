@@ -17,7 +17,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
-PACKAGES = ("core", "http", "routing", "frontend")
+TASKS = Path("examples/tasks")
+PACKAGES = ("core", "http", "routing", "frontend", "session")
 CORE_GRAPH = {
     "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
@@ -29,6 +30,11 @@ HTTP_GRAPH = CORE_GRAPH | {
     "symfony/deprecation-contracts", "symfony/error-handler", "symfony/var-dumper",
     "symfony/polyfill-ctype", "symfony/polyfill-deepclone",
     "symfony/polyfill-mbstring", "symfony/polyfill-php85", "psr/event-dispatcher", "psr/log",
+}
+TASKS_GRAPH = HTTP_GRAPH | {
+    "pepperfm/framework-frontend", "pepperfm/framework-session",
+    "symfony/password-hasher", "symfony/security-core", "symfony/security-csrf",
+    "symfony/service-contracts", "symfony/translation-contracts", "symfony/validator",
 }
 EXCLUDED = shutil.ignore_patterns(
     "vendor", "node_modules", ".git", ".env", ".env.*", "auth.json",
@@ -69,15 +75,20 @@ def run(cwd, args, env, timeout=180, verbose=False):
 
 def copy_source(destination):
     def ignore(directory, names):
-        return set(EXCLUDED(directory, names)) | {
+        excluded = set(EXCLUDED(directory, names)) | {
             name for name in names if (Path(directory) / name).is_symlink()
         }
+        if Path(directory) == ROOT / TASKS:
+            excluded.add("storage")
+        if Path(directory) == ROOT / TASKS / "public":
+            excluded.add("build")
+        return excluded
 
     for name in ("composer.json", "composer.lock", "phpunit.xml", "phpstan.neon", ".php-cs-fixer.dist.php"):
         source = ROOT / name
         check(not source.is_symlink(), f"Unexpected source symlink: {name}")
         shutil.copy2(source, destination / name)
-    for name in ("packages", "tests", "examples/minimal-http"):
+    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks"):
         shutil.copytree(ROOT / name, destination / name, ignore=ignore)
     check(not any(p.is_symlink() for p in destination.rglob("*")), "Source copy contains symlinks")
 
@@ -176,6 +187,7 @@ def verify_architecture(root):
         "http": ("Core", "Http"),
         "routing": ("Core", "Http", "Routing"),
         "frontend": ("Core", "Http", "Routing", "Frontend"),
+        "session": ("Core", "Http", "Session"),
     }
     # Reject imports of the unqualified Framework root (including alias/group
     # forms), and any qualified Framework namespace outside allowed directions.
@@ -307,7 +319,7 @@ def verify_sapi(root, env):
 
 def main():
     run(ROOT, [sys.executable, "-B", str(ROOT / "tooling/test-verify-m1.py")], os.environ.copy(), verbose=True)
-    original_locks = {p: digest(ROOT / p) for p in (Path("composer.lock"), CORE / "composer.lock", HTTP / "composer.lock")}
+    original_locks = {p: digest(ROOT / p) for p in (Path("composer.lock"), CORE / "composer.lock", HTTP / "composer.lock", TASKS / "composer.lock")}
     with tempfile.TemporaryDirectory(prefix="framework-m1-") as directory:
         root = Path(directory) / "project"
         root.mkdir()
@@ -321,20 +333,25 @@ def main():
         run(root, ["php", "-v"], env, verbose=True)
         run(root, ["composer", "--version"], env, verbose=True)
         verify_architecture(root)
-        for consumer in (root, root / CORE, root / HTTP):
+        for consumer in (root, root / CORE, root / HTTP, root / TASKS):
             verify_manifest_paths(consumer, root)
         for package in PACKAGES:
             run(root / "packages" / package, ["composer", "validate", "--strict", "--no-interaction"], env)
         graphs = [install(root / CORE, env, root, CORE_GRAPH), install(root / HTTP, env, root, HTTP_GRAPH)]
+        graphs.append(install(root / TASKS, env, root, TASKS_GRAPH))
         check(not (root / "vendor").exists(), "Root vendor participated in consumer install")
         run(root / CORE, ["php", "probe.php"], env, verbose=True)
         verify_http_autoload(root / HTTP, env)
         verify_sapi(root, env)
+        run(root, [sys.executable, "-B", str(root / "tests/Integration/Tasks/verify.py"), str(root / TASKS)], env, verbose=True)
         check(not (root / "vendor").exists(), "Root vendor participated in consumer execution")
         graphs.append(install(root, env, root))
-        for graph in graphs[:2]:
-            check(all(graph[p] == graphs[2].get(p) for p in graph), "Consumer/root version drift")
-        for path in ("packages", "tests", "examples/minimal-http"):
+        for graph in graphs[:-1]:
+            check(all(graph[p] == graphs[-1].get(p) for p in graph), "Consumer/root version drift")
+        session_dir = Path(directory) / "native-session-state"
+        session_dir.mkdir(mode=0o700)
+        run(root, ["php", "tests/Fixtures/Session/state.php", str(session_dir)], env, verbose=True)
+        for path in ("packages", "tests", "examples/minimal-http", "examples/tasks"):
             for source in sorted((root / path).rglob("*.php")):
                 if "vendor" not in source.relative_to(root).parts:
                     run(root, ["php", "-l", str(source.relative_to(root))], env)

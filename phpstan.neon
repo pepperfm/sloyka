@@ -7,6 +7,11 @@ parameters:
         - examples/minimal-http/bootstrap.php
         - examples/minimal-http/routes.php
         - examples/minimal-http/public/index.php
+        - examples/tasks/src
+        - examples/tasks/bootstrap.php
+        - examples/tasks/routes.php
+        - examples/tasks/pages.php
+        - examples/tasks/public/index.php
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)

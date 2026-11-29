@@ -25,6 +25,12 @@ final readonly class InertiaRenderer implements ResultResolver
         if (!$result instanceof PageResult) {
             return null;
         }
+        return $this->render($request, $result);
+    }
+
+    /** @param array<string, string> $errors Явные protocol props, не пользовательский export. */
+    public function render(Request $request, PageResult $result, array $errors = [], ?string $csrf = null): Response
+    {
         $this->registry->assertPage($result);
         $request = $this->transport->original($request);
         $url = $request->getRequestUri();
@@ -41,9 +47,13 @@ final readonly class InertiaRenderer implements ResultResolver
             ]);
         }
         // Full page fallback for partial/prefetch headers; no partial prop semantics.
+        $shared = ['errors' => (object) $errors];
+        if ($csrf !== null) {
+            $shared['csrf'] = $csrf;
+        }
         $json = PageDocument::json([
             'component' => $result->component,
-            'props' => (object) ($result->props + ['errors' => (object) []]),
+            'props' => (object) ($result->props + $shared),
             'url' => $url,
             'version' => $assets->version,
         ]);

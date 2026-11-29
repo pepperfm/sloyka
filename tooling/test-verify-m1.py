@@ -59,6 +59,8 @@ class GateTest(unittest.TestCase):
             ("routing", "use Framework\\Frontend\\FrontendModule;"),
             ("http", "use Framework\\Frontend\\FrontendModule;"),
             ("frontend", "use Framework\\Session\\SessionModule;"),
+            ("session", "use Framework\\Frontend\\Page;"),
+            ("http", "use Framework\\Session\\SessionBoundary;"),
             ("core", "use Framework\\{Core\\Application, Database\\DatabaseModule};"),
             ("core", "use Framework as F;"),
             ("core", "use DI\\Container, Framework as F;"),
