@@ -20,5 +20,5 @@
         },
         "sort-packages": true
     },
-    "license": "proprietary"
+    "license": "MIT"
 }

@@ -6,7 +6,8 @@
         "src/OwnedProcess.php",
         "src/Project.php",
         "src/Template.php",
-        "distribution.json"
+        "distribution.json",
+        "LICENSE"
     ],
     "templates": {
         "http": [
@@ -18,7 +19,8 @@
             "router.php",
             "routes.php",
             "src/GreetingController.php",
-            "src/ResponseHeader.php"
+            "src/ResponseHeader.php",
+            "LICENSE"
         ],
         "vue": [
             ".gitignore",
@@ -55,7 +57,8 @@
             "src/generated/routes.ts",
             "tsconfig.json",
             "type-exports.php",
-            "vite.config.ts"
+            "vite.config.ts",
+            "LICENSE"
         ]
     }
 }

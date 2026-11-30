@@ -18,5 +18,5 @@
             "Framework\\Routing\\": "src/"
         }
     },
-    "license": "proprietary"
+    "license": "MIT"
 }

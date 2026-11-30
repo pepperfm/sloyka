@@ -2,7 +2,7 @@
     "name": "pepperfm/framework-session",
     "description": "Explicit native session lifecycle and stateful CSRF",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.5",
         "ext-session": "*",

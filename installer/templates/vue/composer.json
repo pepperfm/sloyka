@@ -25,7 +25,7 @@
         },
         "sort-packages": true
     },
-    "license": "proprietary",
+    "license": "MIT",
     "require-dev": {
         "doctrine/migrations": "^3.10",
         "pepperfm/sloyka-types": "0.1.0"

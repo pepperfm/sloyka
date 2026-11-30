@@ -2,7 +2,7 @@
     "name": "pepperfm/sloyka-installer",
     "description": "Sloyka project installer",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "ext-mbstring": "*",
         "ext-pcntl": "*",

@@ -14,5 +14,5 @@
             "Framework\\Types\\": "src/"
         }
     },
-    "license": "proprietary"
+    "license": "MIT"
 }

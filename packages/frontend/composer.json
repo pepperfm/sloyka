@@ -15,5 +15,5 @@
             "Framework\\Frontend\\": "src/"
         }
     },
-    "license": "proprietary"
+    "license": "MIT"
 }

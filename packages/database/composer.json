@@ -2,7 +2,7 @@
     "name": "pepperfm/framework-database",
     "description": "Optional native PostgreSQL DBAL connection and explicit lifecycle",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.5",
         "ext-pdo_pgsql": "*",

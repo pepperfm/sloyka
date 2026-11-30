@@ -113,3 +113,7 @@ TUI кандидат laravel/prompts (актуальная совместима�
 - Portable starter Composer locks, release license/notice and publication preflight, real package URLs/index, release dry-run and post-publication gate remain explicit blockers; no invented URLs or public release actions. Local strict matrix is not a public registry test.
 
 - Task 9 accepted as strict local verification on 30.11.2026. Runtime and installer code verified at 74fe199; subsequent changes are verification tooling and documentation only. Tasks 1,3–9 complete (8/12). Tasks 2,10–12 remain publication gates, not local implementation defects. No further framework/installer expansion. No push, tags, or publishing.
+
+## License and development repository update (30.11.2026)
+
+- User approved MIT for own code and requested only push to existing main GitHub repository. Root LICENSE, active package/installer manifests and template notices updated; historical fixtures unchanged. Upstream notices retained. No tag, split repository or Packagist submission in this step. Tasks 2,10–12 still require release preflight and public registry verification.
