@@ -1,0 +1,18 @@
+{
+    "name": "framework-research/m4-dbal",
+    "type": "project",
+    "require": {
+        "php": "^8.5",
+        "ext-pdo_pgsql": "*",
+        "doctrine/dbal": "^4.6"
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "license": "proprietary"
+}

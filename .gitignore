@@ -15,3 +15,6 @@ node_modules/
 research/spikes/**/var/
 
 .php-cs-fixer.cache
+
+__pycache__/
+*.pyc
