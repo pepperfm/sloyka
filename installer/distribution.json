@@ -1,0 +1,61 @@
+{
+    "package": [
+        "composer.json",
+        "README.md",
+        "bin/sloyka",
+        "src/OwnedProcess.php",
+        "src/Project.php",
+        "src/Template.php",
+        "distribution.json"
+    ],
+    "templates": {
+        "http": [
+            ".gitignore",
+            "README.md",
+            "bootstrap.php",
+            "composer.json",
+            "public/index.php",
+            "router.php",
+            "routes.php",
+            "src/GreetingController.php",
+            "src/ResponseHeader.php"
+        ],
+        "vue": [
+            ".gitignore",
+            "README.md",
+            "bin/migrate",
+            "bin/types-generate",
+            "bootstrap.php",
+            "bun.lock",
+            "composer.json",
+            "config/database.local.example.php",
+            "config/database.php",
+            "migrations/Version20261130000100.php",
+            "package.json",
+            "pages.php",
+            "public/index.php",
+            "router.php",
+            "routes.php",
+            "src/CreateTaskInput.php",
+            "src/IndexProps.php",
+            "src/Pages/Tasks/Index.vue",
+            "src/Pages/Tasks/Show.vue",
+            "src/ShowProps.php",
+            "src/TaskApplication.php",
+            "src/TaskController.php",
+            "src/TaskCsrf.php",
+            "src/TaskData.php",
+            "src/TaskId.php",
+            "src/TaskPageRenderer.php",
+            "src/TaskStore.php",
+            "src/app.ts",
+            "src/css/main.css",
+            "src/generated/contracts.ts",
+            "src/generated/pages.ts",
+            "src/generated/routes.ts",
+            "tsconfig.json",
+            "type-exports.php",
+            "vite.config.ts"
+        ]
+    }
+}

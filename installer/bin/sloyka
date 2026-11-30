@@ -1,0 +1,128 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Composer\InstalledVersions;
+use Laravel\Prompts\Prompt;
+use Sloyka\Installer\Project;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\RuntimeException as ConsoleRuntimeException;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\select;
+use function Laravel\Prompts\text;
+
+require $_composer_autoload_path ?? dirname(__DIR__) . '/vendor/autoload.php';
+
+final class SetupCancelled extends ConsoleRuntimeException {}
+
+$app = new Application('Sloyka', '0.1.0');
+$command = new Command('new');
+$command->setDescription('Create a new Sloyka application')
+    ->addArgument('name', InputArgument::OPTIONAL)
+    ->addOption('preset', null, InputOption::VALUE_REQUIRED, 'http or vue')
+    ->addOption('git', null, InputOption::VALUE_NONE, 'Initialize Git')
+    ->addOption('no-install', null, InputOption::VALUE_NONE, 'Copy templates only (no dependencies)')
+    ->addOption('database', null, InputOption::VALUE_REQUIRED, 'configure or skip (Vue only)')
+    ->addOption('yes', 'y', InputOption::VALUE_NONE, 'Confirm the operation')
+    ->setCode(static function (InputInterface $input, OutputInterface $output): int {
+        $style = new SymfonyStyle($input, $output);
+        $name = $input->getArgument('name');
+        $preset = $input->getOption('preset');
+        $db = $input->getOption('database');
+        $git = (bool) $input->getOption('git');
+        $install = !$input->getOption('no-install');
+        $choices = ['http' => 'Minimal HTTP', 'vue' => 'Vue + Nuxt UI + PostgreSQL'];
+        $valid = static fn ($value): bool => is_string($value) && preg_match('/^[a-z][a-z0-9-]{0,62}$/D', $value) === 1;
+        foreach (['pcntl', 'posix', 'mbstring'] as $extension) {
+            if (!extension_loaded($extension)) {
+                $style->error('Missing required CLI extension: ' . $extension);
+                return 2;
+            }
+        }
+        $interactive = $input->isInteractive() && stream_isatty(STDIN) && stream_isatty(STDOUT);
+        $affected = PHP_VERSION_ID >= 80600 && ltrim(InstalledVersions::getPrettyVersion('laravel/prompts') ?? '', 'v') === '0.3.28';
+        $rich = $interactive && !$affected && getenv('TERM') !== 'dumb' && $output->isDecorated();
+        if (!$interactive && (!$valid($name) || !isset($choices[$preset ?? '']) || !$input->getOption('yes'))) {
+            $style->error('Non-interactive mode requires name, --preset and --yes.');
+            return 2;
+        }
+        Prompt::cancelUsing(static function (): never { throw new SetupCancelled('Cancelled.'); });
+        $previousAsync = pcntl_async_signals(true);
+        $previous = [];
+        try {
+            foreach ([SIGINT, SIGTERM] as $signal) {
+                $previous[$signal] = pcntl_signal_get_handler($signal);
+                pcntl_signal($signal, static function (): never { throw new SetupCancelled('Cancelled.'); });
+            }
+            $style->title('🥐 Sloyka');
+            if ($interactive && $name === null) {
+                $name = $rich
+                    ? text(label: 'Project name', required: true, validate: static fn ($v) => $valid($v) ? null : 'Use a lowercase slug.')
+                    : $style->ask('Project name', validator: static function ($v) use ($valid) {
+                        if (!$valid($v)) {
+                            throw new InvalidArgumentException('Use a lowercase slug.');
+                        }
+                        return $v;
+                    });
+            }
+            if ($interactive && $preset === null) {
+                $preset = $rich ? select(label: 'Choose a preset', options: $choices, default: 'http')
+                    : $style->choice('Choose a preset', array_keys($choices), 'http');
+            }
+            if (!$valid($name) || !isset($choices[$preset ?? ''])) {
+                $style->error('Invalid project name or preset.');
+                return 2;
+            }
+            $ask = static fn (string $label, bool $default): bool => $rich
+                ? confirm(label: $label, default: $default) : $style->confirm($label, $default);
+            if ($interactive && !$input->getOption('yes')) {
+                if (!$git) {
+                    $git = $ask('Initialize Git?', true);
+                }
+                if ($install) {
+                    $install = $ask('Install dependencies?', true);
+                }
+                if ($preset === 'vue' && $db === null) {
+                    $dbChoices = ['configure' => 'Prepare local database configuration', 'skip' => 'Configure later'];
+                    $db = $rich ? select(label: 'Database setup', options: $dbChoices, default: 'configure')
+                        : $style->choice('Database setup', array_keys($dbChoices), 'configure');
+                }
+            }
+            $db ??= $preset === 'vue' ? 'configure' : 'skip';
+            if (!in_array($db, ['configure', 'skip'], true) || ($preset === 'http' && $db !== 'skip')) {
+                $style->error('Invalid database option for selected preset.');
+                return 2;
+            }
+            $style->listing([
+                'Project: ' . $name,
+                'Preset: ' . $choices[$preset],
+                'Git: ' . ($git ? 'yes' : 'no'),
+                'Install: ' . ($install ? 'yes' : 'no'),
+                'Database: ' . $db . ' (no database writes)',
+            ]);
+            if ($interactive && !$input->getOption('yes') && !$ask('Create project?', true)) {
+                return 130;
+            }
+            return (new Project())->create($name, $preset, $install, $git, $db, $output);
+        } catch (SetupCancelled) {
+            $style->warning('Cancelled.');
+            return 130;
+        } catch (Throwable $error) {
+            $style->error($error instanceof RuntimeException ? $error->getMessage() : 'Installation failed. Inspect the incomplete staging directory.');
+            return 1;
+        } finally {
+            foreach ($previous as $signal => $handler) {
+                pcntl_signal($signal, $handler);
+            }
+            pcntl_async_signals($previousAsync);
+        }
+    });
+$app->addCommand($command);
+$app->run();

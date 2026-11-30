@@ -1,0 +1,38 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\TaskApplication;
+use Framework\Types\ContractGenerator;
+use Framework\Types\ExportSelection;
+use Framework\Types\GeneratedFiles;
+
+$root = dirname(__DIR__);
+$autoload = $root . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    fwrite(STDERR, "Run composer install with dev dependencies in your project.\n");
+    exit(1);
+}
+require $autoload;
+if (!class_exists(ContractGenerator::class)) {
+    fwrite(STDERR, "The dev-only sloyka-types package is not installed. Run composer install without --no-dev.\n");
+    exit(1);
+}
+if (!isset($argc, $argv) || $argc > 2 || ($argc === 2 && $argv[1] !== '--check')) {
+    fwrite(STDERR, "Usage: php bin/types-generate [--check]\n");
+    exit(1);
+}
+try {
+    $selection = require $root . '/type-exports.php';
+    if (!$selection instanceof ExportSelection) {
+        throw new LogicException('Expected ExportSelection.');
+    }
+    $snapshot = TaskApplication::configure($root)->declare();
+    $files = (new ContractGenerator())->generate($snapshot, $selection);
+    (new GeneratedFiles())->synchronize($root, $files, $argc === 2);
+    fwrite(STDOUT, $argc === 2 ? "Generated contracts are current.\n" : "Generated contracts are current or updated.\n");
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}

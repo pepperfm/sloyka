@@ -33,11 +33,11 @@ def execute(args, cwd, env, expected=0, timeout=30):
     return p.stdout.decode(errors="replace")
 
 
-def terminal(app, env, args, actions, expected=0, term="xterm-256color", columns=80, php="php"):
+def terminal(app, env, args, actions, expected=0, term="xterm-256color", columns=80, php="php", program="probe.php"):
     pid, fd = pty.fork()
     if pid == 0:
         os.chdir(app)
-        os.execvpe(php, [php, "probe.php", *args], {**env, "TERM": term, "COLUMNS": str(columns)})
+        os.execvpe(php, [php, program, *args], {**env, "TERM": term, "COLUMNS": str(columns)})
     data = b""
     step = 0
     cursor = 0
