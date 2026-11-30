@@ -62,7 +62,7 @@ M2: Core/HTTP/Routing/Frontend/Session, Symfony native matcher/generator, frozen
 - Actual Inertia JSON: 13 positive / 14 rejected wire cases; real TaskData/CreateTaskInput + probe pages generated and checked via satisfies; TS2353 serialized key / TS2322 PHPDoc shape mismatch controls PASS.
 - Route oracle/matcher/argument resolution: 7 accepted / 40 rejected, 7 route compile-time negatives; native negative matrix, literal metadata, union signatures, optional error key, independent source roots; cold snapshot feeds isolated transformer and pure route export before native parity oracle. Actual bootstrap metadata equality PASS.
 - Final combined research gate exit 0, PHPStan 8 and 193 PHPUnit / 674 assertions PASS. M2 runtime/locks unchanged; full strict M2/M3/browser gate not run at this research checkpoint.
-- ADR 0005 and reproducible evidence in research/spikes/m3/README.md. Tasks 1–4 implemented; initial review FAIL, all 5 blockers and 3 suggestions addressed; re-review and agreed commit required before Task 5.
+- ADR 0005 and reproducible evidence in research/spikes/m3/README.md. Tasks 1–4 implemented; initial review FAIL, all 5 blockers and 3 suggestions addressed; re-review PASS; commit 00b97b9.
 
 ## Tasks
 
@@ -96,29 +96,38 @@ M2: Core/HTTP/Routing/Frontend/Session, Symfony native matcher/generator, frozen
 
 ### Фаза 2 — Dev-only генератор
 
-- [ ] Task 5: Единая декларативная сборка и export metadata. (depends on 4)
+- [x] Task 5: Единая декларативная сборка и export metadata. (depends on 4)
   - Files: examples/tasks/bootstrap.php, shared declaration entry, dev tooling, packages/core/routing/frontend только если нужно, contract tests.
   - Вынести общую composition factory, если bootstrap сразу вызывает build(); runtime и CLI получают одинаковый builder snapshot. Explicit wire/export selection с проверкой route/page existence, duplicates/unknown names и literal page policy. Controllers/services/session/DB/secret I/O не запускаются; forbidden runtime access тестировать throwing sentinels. Сохранить sealed bindings/M1 lifecycle и plain Response. Одновременно обновить M2 prebuilt PHP allowlist, если composition вынесена из bootstrap, и PHPStan/style/lint/copy_source для новых owned paths. Проверять metadata equality при реальном build() на disposable config, не конструировать controller/service при declare().
   - Logging: none.
   - Приёмка: metadata equality build vs declare, clean generator без runtime resolution; старые M2 contract tests PASS.
 
-- [ ] Task 6: Генерация типов DTO, wire и page map. (depends on 5)
+- [x] Task 6: Генерация типов DTO, wire и page map. (depends on 5)
   - Files: chosen dev service/manifest/lock, tests/Contract/Types/, generated fixtures.
   - Тонкая интеграция Transformer: explicit allowlist, deterministic names/imports, collisions, supported matrix Task 2. Page map uses actual component metadata/props class; errors/csrf modeled per actual contract (not all pages have csrf). Unsupported literal maps явно excluded, не false typed; no untyped fallback. DTO field names and wire serialization fixtures, shape/collision diagnostics. Tool не импортируется production modules. В том же checkpoint разделить M1 lock_graph runtime/dev для require-dev, обновить path repo allowlist при новом dev package и negative tests (missing runtime, dev leak, drift); root dev tests и standalone dev consumer должны иметь свои корректные autoload graphs. Не ждать Task 13. Reserved errors всегда JSON object, csrf только на соответствующей странице; описать слой protocol props один раз, не разрешать их пользовательский экспорт. Проверить Vue SFC import shape из spike и отсутствие собственных TS-копий.
   - Logging: none.
   - Приёмка: generated declarations compile; supported shapes/errors covered, private fields absent, unsupported fails before writing.
 
-- [ ] Task 7: Typed named-route generator. (depends on 5, 3)
+- [x] Task 7: Typed named-route generator. (depends on 5, 3)
   - Files: dev service, TS generated route helper/types, PHP/TS parity tests.
   - Only frontend-exported route names from canonical metadata; method/required params typed, no duplicate paths, handler/middleware/internal metadata. Apply proved encoding/constraint subset and reject unsafe/unknown parameters at runtime even from JS, including prototype/inherited keys, extra args via variables and unsafe integers. Require same native route/argument resolution for accepted fixtures; supported type/profile checked against metadata, not guessed from regex. Include type-level negative tests and PHP oracle. No regex translator, second router, request host injection or fetch wrapper.
   - Logging: none.
   - Приёмка: TS catches missing/extra/wrong names/types; PHP/TS URLs equal for supported fixtures; unsupported exports fail clearly.
 
-- [ ] Task 8: CLI, deterministic output и stale check. (depends on 6, 7)
+- [x] Task 8: CLI, deterministic output и stale check. (depends on 6, 7)
   - Files: examples/tasks/bin/types-generate, chosen dev service, composer scripts/config if needed, runner tests.
   - Plain PHP CLI, one reusable service (future Console uses it). Explicit project root and fixed owned generated directory/file allowlist; check mode non-mutating and nonzero on missing/stale/extra owned files, safe path/symlink/overwrite boundaries. Refuse non-owned destination content; stage complete outputs and validate before replacing, document per-file vs set atomicity and recovery; no claim of atomic multi-file write if unsupported. New CLI entrypoint (even extensionless) included in lint/PHPStan/style and copied where appropriate. Ensure direct consumer CLI runs with its own dev vendor and fails clearly if no-dev. Stable order, bytes identical across isolated absolute paths, no timestamps/secrets. Dev installation from locks; no HTTP runtime generation or new watcher.
   - Logging: none.
   - Приёмка: two independent runs byte-identical; negative stale/missing/collision/unsafe destination tests; failures don't modify unrelated files; no production generator dependency.
+
+## Evidence checkpoint 5–8 (30.11.2026)
+
+- Shared TaskApplication::configure() used by runtime bootstrap and CLI. Cold declare, typed fixture, sentinel and registry metadata equality tested; runtime copy allowlist already includes flat src/*.php, including new factory.
+- Opt-in packages/types: root and standalone Tasks require-dev only, Spatie 3.3.1 lock, native supported-profile validation, explicit aliases, frozen selection, page map and separate protocol props. Actual Tasks pages still literal until Task 9. Generated contracts/pages/routes committed-output policy; no runtime import.
+- Root dev graph 97, standalone Tasks dev graph 47 = 29 runtime + 18 dev. Previous runtime lock graph unchanged; no existing dependency versions updated. M1 runner separates lock graphs, rejects missing runtime/dev leak/manifest drift. 11 runner tests.
+- Route generator native parity 5 accepted / 32 rejected, union negatives, metadata path/constraint rejection; actual Inertia JSON satisfies typed PageMap, form wire and generated SFC compile; TS2339 template negative.
+- CLI --check non-mutating; missing/stale/extra/unknown command and no-dev errors, symlink/hardlink/non-owned checks, independent absolute roots byte-identical. Per-file atomic rename, no set transaction, no concurrent writers. [Usage and limitations](../../docs/m3-types.md).
+- Final verify-types.py PASS, root PHPStan 8 and 202 PHPUnit / 743 assertions exit 0 with 1 known upstream PHP 8.6 deprecation. PHP-CS-Fixer via PHP 8.5.13 PASS. Strict M2 final PASS: 11 M1 + 12 M2 runner tests, clean runtime graphs 5/21/22/29 (dev=0), prebuilt SAPI, 7 production + 2 dev Chromium, mandatory negative and cleanup, online audits. Initial strict run rejected exact library constraint (changed to ^3.3, lock unchanged); browser cache restored locally, asynchronous JS asset count uses expect.poll with unchanged threshold >=2. Initial review FAIL; all 4 blockers and 2 recommendations addressed. Regression-first: PHP 19 failures + 1 error and tsc failure before fixes; 30 Types contract tests / 105 assertions and four generated route variants PASS after. Canonical page class in runtime registry, strict selection shapes, canonical absolute output root, uniform route exports and route overlap policy. Re-run verify-types.py and strict M2 PASS; root PHPUnit 223 tests / 779 assertions, 1 known upstream deprecation; PHPStan 8 and style PASS. Re-review/commit required before Task 9.
 
 <!-- Commit checkpoint: tasks 5-8 -->
 

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
 TASKS = Path("examples/tasks")
-PACKAGES = ("core", "http", "routing", "frontend", "session")
+PACKAGES = ("core", "http", "routing", "frontend", "session", "types")
 CORE_GRAPH = {
     "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
@@ -175,9 +175,23 @@ def copy_source(destination):
     check(not any(p.is_symlink() for p in destination.rglob("*")), "Source copy contains symlinks")
 
 
-def lock_graph(cwd):
+def lock_graph(cwd, include_dev=True):
     lock = json.loads((cwd / "composer.lock").read_text())
-    return {p["name"]: p["version"] for p in lock["packages"] + lock["packages-dev"]}
+    packages = lock["packages"] + (lock["packages-dev"] if include_dev else [])
+    graph = {p["name"]: p["version"] for p in packages}
+    check(len(graph) == len(packages), f"{cwd}: duplicate locked package")
+    return graph
+
+
+def verify_installed_graph(cwd, expected=None):
+    graph = lock_graph(cwd, include_dev=expected is None)
+    installed = json.loads((cwd / "vendor/composer/installed.json").read_text())
+    actual = {p["name"]: p["version"] for p in installed["packages"]}
+    check(len(actual) == len(installed["packages"]) and actual == graph, f"{cwd}: installed graph != lock graph")
+    if expected is not None:
+        check(set(graph) == expected, f"{cwd}: unexpected runtime graph: {set(graph) ^ expected}")
+        check(not installed["dev"], f"{cwd}: dev dependencies installed")
+    return graph
 
 
 def verify_manifest_paths(cwd, root):
@@ -228,6 +242,9 @@ def verify_manifest_paths(cwd, root):
         for field in ("type", "bin", "include-path", "target-dir"):
             check(package.get(field) == source.get(field),
                   f"{name}: local manifest drift ({field}) in {cwd}; refresh lock explicitly")
+    runtime = {p["name"] for p in lock["packages"]}
+    check("pepperfm/framework-types" not in runtime and "spatie/typescript-transformer" not in runtime,
+          f"Dev-only types in runtime lock: {cwd}")
     check(local == set(repositories), f"Missing locked local packages in {cwd}: {set(repositories) - local}")
 
 
@@ -243,13 +260,9 @@ def install(cwd, env, root, expected=None):
     run(cwd, ["composer", "check-platform-reqs", *flags], env)
     run(cwd, ["composer", "audit", "--locked", *flags, "--no-interaction"], env, verbose=True)
     check(digest(lock) == before, f"{cwd}: lock changed during install")
-    graph = lock_graph(cwd)
+    graph = verify_installed_graph(cwd, expected)
     installed = json.loads((cwd / "vendor/composer/installed.json").read_text())
-    actual = {p["name"]: p["version"] for p in installed["packages"]}
-    check(actual == graph, f"{cwd}: installed graph != lock graph")
     if expected is not None:
-        check(set(graph) == expected, f"{cwd}: unexpected runtime graph: {set(graph) ^ expected}")
-        check(not installed["dev"], f"{cwd}: dev dependencies installed")
         check(not any(p.is_symlink() for p in (cwd / "vendor").rglob("*")), f"{cwd}: vendor symlink")
         for package in installed["packages"]:
             if package["name"].startswith("pepperfm/framework-"):
@@ -259,7 +272,7 @@ def install(cwd, env, root, expected=None):
                 name = package["name"].removeprefix("pepperfm/framework-")
                 source = next(p for p in (cwd / "vendor/pepperfm" / f"framework-{name}" / "src").glob("*.php"))
                 check(source.is_file(), f"Missing mirrored source: {name}")
-        print(f"{cwd.name}: {len(actual)} runtime packages, dev=0, mirror PASS", flush=True)
+        print(f"{cwd.name}: {len(graph)} runtime packages, dev=0, mirror PASS", flush=True)
     return graph
 
 
@@ -270,6 +283,7 @@ def verify_architecture(root):
         "routing": ("Core", "Http", "Routing"),
         "frontend": ("Core", "Http", "Routing", "Frontend"),
         "session": ("Core", "Http", "Session"),
+        "types": ("Core", "Frontend", "Types"),
     }
     # Reject imports of the unqualified Framework root (including alias/group
     # forms), and any qualified Framework namespace outside allowed directions.
@@ -278,6 +292,8 @@ def verify_architecture(root):
         manifest = root / "packages" / package / "composer.json"
         verify_manifest_paths(manifest.parent, root)
         requires = json.loads(manifest.read_text())["require"]
+        if package != "types":
+            check("spatie/typescript-transformer" not in requires, f"Dev transformer in runtime package: {package}")
         if package == "core":
             check(set(requires) == {"php", "php-di/php-di"}, "Core direct dependency boundary")
         framework_requires = {name for name in requires if name.startswith("pepperfm/framework-")}
@@ -289,6 +305,8 @@ def verify_architecture(root):
             source = path.read_text()
             check(not re.search(forbidden, source, re.I) and not re.search(root_import, source, re.I),
                   f"Forbidden import: {path.name}")
+            if package != "types":
+                check(not re.search(r"Spatie\\TypeScriptTransformer", source, re.I), f"Dev transformer import: {path.name}")
             if package == "core":
                 check(not re.search(r"\bSymfony\\", source, re.I)
                       and not re.search(root_import.replace("Framework", "Symfony"), source, re.I),
@@ -429,6 +447,7 @@ def main():
             for source in sorted((root / path).rglob("*.php")):
                 if "vendor" not in source.relative_to(root).parts:
                     run(root, ["php", "-l", str(source.relative_to(root))], env)
+        run(root, ["php", "-l", "examples/tasks/bin/types-generate"], env)
         run(root, ["composer", "test"], env, verbose=True)
         run(root, ["composer", "analyse"], env, verbose=True)
         style_env = env.copy()

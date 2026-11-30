@@ -6,6 +6,7 @@ namespace Framework\Frontend;
 
 use InvalidArgumentException;
 use LogicException;
+use ReflectionClass;
 
 /** Одноразовая декларация и frozen snapshot для runtime и metadata. */
 final class PageRegistry
@@ -22,9 +23,18 @@ final class PageRegistry
         }
         if (preg_match('~^[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*$~D', $component) !== 1
             || array_key_exists($component, $this->pages)
-            || ($propsClass !== null && (!class_exists($propsClass) || !is_subclass_of($propsClass, PageProps::class) || (new \ReflectionClass($propsClass))->isAbstract()))
         ) {
             throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+        }
+        if ($propsClass !== null) {
+            if (!class_exists($propsClass) || !is_subclass_of($propsClass, PageProps::class)) {
+                throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+            }
+            $reflection = new ReflectionClass($propsClass);
+            if ($reflection->isAbstract()) {
+                throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+            }
+            $propsClass = $reflection->getName();
         }
         $this->pages[$component] = $propsClass;
     }

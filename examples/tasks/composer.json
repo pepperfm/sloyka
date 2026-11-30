@@ -67,6 +67,17 @@
                     "pepperfm/framework-session": "0.1.0"
                 }
             }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/types",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-types": "0.1.0"
+                }
+            }
         }
     ],
     "autoload": {
@@ -80,5 +91,8 @@
         },
         "sort-packages": true
     },
-    "license": "proprietary"
+    "license": "proprietary",
+    "require-dev": {
+        "pepperfm/framework-types": "0.1.0"
+    }
 }

@@ -38,7 +38,8 @@ test('form, SPA navigation, history, private data and production assets', async 
   expect(await page.getByRole('heading', { name: 'Tasks', exact: true }).evaluate(el => getComputedStyle(el).fontSize)).toBe('24px')
   expect(assets.some(type => type.includes('javascript'))).toBe(true)
   expect(assets.some(type => type.includes('text/css'))).toBe(true)
-  expect(assets.filter(type => type.includes('javascript')).length).toBeGreaterThanOrEqual(2)
+  // Module preload responses can arrive after the initial page is visible.
+  await expect.poll(() => assets.filter(type => type.includes('javascript')).length).toBeGreaterThanOrEqual(2)
   const start = await page.evaluate(() => performance.timeOrigin)
   const posts: number[] = []
   page.on('response', r => { if (r.request().method() === 'POST') posts.push(r.status()) })

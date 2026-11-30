@@ -106,6 +106,34 @@ class GateTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             GATE["verify_architecture"](self.root)
 
+    def test_runtime_and_dev_graphs_are_checked_separately(self):
+        consumer = self.root / GATE["TASKS"]
+        lock = json.loads((consumer / "composer.lock").read_text())
+        self.assertIn("pepperfm/framework-types", GATE["lock_graph"](consumer))
+        runtime = GATE["lock_graph"](consumer, include_dev=False)
+        self.assertEqual(set(runtime), GATE["TASKS_GRAPH"])
+        installed = consumer / "vendor/composer/installed.json"
+        installed.parent.mkdir(parents=True)
+        for packages, dev, expected, message in (
+            (lock["packages"], False, GATE["TASKS_GRAPH"], None),
+            (lock["packages"] + lock["packages-dev"], False, GATE["TASKS_GRAPH"], "installed graph"),
+            (lock["packages"][:-1], False, GATE["TASKS_GRAPH"], "installed graph"),
+            (lock["packages"], True, GATE["TASKS_GRAPH"], "dev dependencies installed"),
+            (lock["packages"] + lock["packages-dev"], True, None, None),
+        ):
+            installed.write_text(json.dumps({"packages": packages, "dev": dev}))
+            if message:
+                with self.assertRaisesRegex(AssertionError, message):
+                    GATE["verify_installed_graph"](consumer, expected)
+            else:
+                GATE["verify_installed_graph"](consumer, expected)
+
+    def test_types_manifest_drift_rejected_in_both_dev_locks(self):
+        self.change_manifest("types", lambda d: d["require"].update({"spatie/typescript-transformer": "^4.0"}))
+        for consumer in (Path("."), GATE["TASKS"]):
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"framework-types.*require"):
+                self.verify_paths(consumer)
+
     def test_valid_graph_and_imports_pass(self):
         for consumer in (Path("."), GATE["CORE"], GATE["HTTP"]):
             self.verify_paths(consumer)

@@ -13,6 +13,8 @@ parameters:
         - examples/tasks/pages.php
         - examples/tasks/public/index.php
         - examples/tasks/router.php
+        - examples/tasks/type-exports.php
+        - examples/tasks/bin/types-generate
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)

@@ -1,13 +1,13 @@
 # ADR 0005 — PHP-first typed contracts и named routes
 
-**Статус:** принято для ограниченного исследовательского профиля M3; production generator ещё не реализован.
+**Статус:** принято; dev-only generator Tasks 5–8 реализован, review ожидается. Typed Tasks UI — следующий checkpoint.
 **Дата:** 2026-11-30.
 
 ## Решение
 
 Standalone spatie/typescript-transformer 3.3.1 (MIT) для dev/CI. Explicit provider получает allowlist классов, использует upstream ClassTransformer/EnumTransformer и FlatModuleWriter, без directory discovery, обязательных runtime-атрибутов и Laravel-адаптера. Отдельные Illuminate dependencies только в dev graph. PHP 8.6.0 выдаёт upstream deprecation spl_object_hash(), generation exit 0; предупреждение не подавляем, vendor не патчим. PHP ^8.5 сохраняется.
 
-Следующий checkpoint: один reusable dev-only пакет packages/types, поскольку самостоятельному consumer Tasks нужен собственный Composer dev install, а не root vendor. Зависимости ограничить реально используемыми API. Runtime пакеты не импортируют генератор.
+Реализован один reusable dev-only пакет packages/types, поскольку самостоятельному consumer Tasks нужен собственный Composer dev install, а не root vendor. Зависимости ограничить реально используемыми API. Runtime пакеты не импортируют генератор.
 
 ## Wire
 
@@ -17,10 +17,10 @@ Nullable/optional, enums, float, map, date/decimal string исследованы
 
 ## Routes и декларации
 
-Читать frozen Declarations::metadataFor('routing','routes') / ('frontend','pages') из общего ApplicationBuilder, без второго registry. Shared composition factory — Task 5. Генератор не вызывает build/get и не требует session directory, manifest, DB или production secrets. Cold probe: равенство literal metadata с фактическим bootstrap; отдельный typed page fixture и actual routes формируют frozen snapshot без build/get. Из одного snapshot isolated transformer выбирает page classes, cold route export формирует три route records до native parity oracle. Throwing sentinel проверяет отсутствие runtime resolution. Shared production composition и page-map generation остаются Tasks 5–8.
+Читать frozen Declarations::metadataFor('routing','routes') / ('frontend','pages') из общего ApplicationBuilder, без второго registry. Shared composition factory реализована в Example\Tasks\TaskApplication (Task 5). Генератор не вызывает build/get и не требует session directory, manifest, DB или production secrets. Cold probe: равенство literal metadata с фактическим bootstrap; отдельный typed page fixture и actual routes формируют frozen snapshot без build/get. Из одного snapshot isolated transformer выбирает page classes, cold route export формирует три route records до native parity oracle. Throwing sentinel проверяет отсутствие runtime resolution. Shared production composition и page-map generation реализованы в Tasks 5–8; typed real Tasks pages остаются Task 9.
 
 Route export — явный allowlist, только name/method/path/required parameter profile. Native class-method reflection сверяет имена и scalar types, не инстанцирует handler. Closure и произвольный PCRE исключены. Root-relative subset: ASCII literal path, mandatory positive JS-safe int с [1-9][0-9]*, ASCII slug с [A-Za-z0-9_-]+. Разрешены только root / или ASCII segments [A-Za-z0-9_-]+ и обязательные placeholders на этапе декларации. Проверять literal segments и итоговый URL для всех маршрутов (включая без параметров), native matcher parity; exact own keys и runtime scalar guard обязательны. Сигнатура — discriminated union кортежей [name, params?], чтобы union имени не терял обязательные параметры. TypeScript structural typing не исключает extra keys в переменных. Query, host, base path, dot/encoded separators, Unicode и произвольные constraints остаются PHP-only. Никакой второй router, matcher или auth logic.
 
 ## Output
 
-Committed generated contracts.ts, pages.ts, routes.ts; non-mutating --check и fresh deterministic compare. Validation до записи; фактическая atomicity/owned paths в Task 8. Runtime --no-dev сохраняет прежний graph и работает с prebuilt assets. Tasks 5–16 ещё не реализованы. Evidence: [M3 spike](../../research/spikes/m3/README.md).
+Committed generated contracts.ts, pages.ts, routes.ts; non-mutating --check и fresh deterministic compare. Validation до записи; фактическая atomicity/owned paths в Task 8. Runtime --no-dev сохраняет прежний graph и работает с prebuilt assets. Tasks 5–8 реализованы; Tasks 9–16 не начаты. Подробности CLI и per-file atomicity: [m3-types](../m3-types.md). Evidence: [M3 spike](../../research/spikes/m3/README.md).

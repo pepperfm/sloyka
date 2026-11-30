@@ -9,6 +9,7 @@
         "pepperfm/framework-http": "0.1.0",
         "pepperfm/framework-routing": "0.1.0",
         "pepperfm/framework-session": "0.1.0",
+        "pepperfm/framework-types": "0.1.0",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
         "symfony/validator": "8.2.0"
@@ -66,6 +67,17 @@
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-session": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/types",
+            "options": {
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-types": "0.1.0"
                 }
             }
         }
