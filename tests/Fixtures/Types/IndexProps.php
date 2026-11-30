@@ -7,7 +7,7 @@ namespace Framework\Tests\Fixtures\Types;
 use Example\Tasks\TaskData;
 use Framework\Frontend\PageProps;
 
-/** Typed fixture; production Tasks пока использует literal maps. */
+/** Независимый typed fixture для генератора. */
 final readonly class IndexProps implements PageProps
 {
     /** @param list<TaskData> $tasks */

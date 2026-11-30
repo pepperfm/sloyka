@@ -2,6 +2,12 @@
 export type CreateTaskWire = {
 readonly title: string,
 };
+export type IndexProps = {
+readonly tasks: TaskData[],
+};
+export type ShowProps = {
+readonly task: TaskData,
+};
 export type TaskData = {
 readonly id: number,
 readonly title: string,

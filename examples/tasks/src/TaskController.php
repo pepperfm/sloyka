@@ -8,7 +8,6 @@ use Framework\Frontend\Page;
 use Framework\Frontend\PageRedirect;
 use Framework\Frontend\PageResult;
 use Framework\Http\ErrorMapper;
-use Framework\Routing\UrlGenerator;
 use Framework\Session\FlashErrors;
 use JsonException;
 use stdClass;
@@ -19,7 +18,6 @@ final readonly class TaskController
 {
     public function __construct(
         private TaskStore $store,
-        private UrlGenerator $urls,
         private PageRedirect $redirect,
         private FlashErrors $errors,
     ) {
@@ -27,22 +25,14 @@ final readonly class TaskController
 
     public function index(Request $request): PageResult
     {
-        $tasks = [];
-        foreach ($this->store->all($request->getSession()) as $task) {
-            $tasks[] = $task->toArray() + ['url' => $this->urls->generate('tasks.show', ['id' => $task->id])];
-        }
-
-        return Page::render('Tasks/Index', ['tasks' => $tasks, 'action' => $this->urls->generate('tasks.store')]);
+        return Page::render('Tasks/Index', new IndexProps($this->store->all($request->getSession())));
     }
 
     public function show(Request $request, int $id): PageResult|Response
     {
         $task = $this->store->find($request->getSession(), $id);
 
-        return $task === null ? ErrorMapper::response(404) : Page::render('Tasks/Show', [
-            'task' => $task->toArray(),
-            'backUrl' => $this->urls->generate('tasks.index'),
-        ]);
+        return $task === null ? ErrorMapper::response(404) : Page::render('Tasks/Show', new ShowProps($task));
     }
 
     public function create(Request $request): Response

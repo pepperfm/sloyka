@@ -110,8 +110,10 @@ with tempfile.TemporaryDirectory(prefix="tasks-sapi-") as directory:
         request("POST", jar=a, headers=token, data={"title": "  Привет  ", "completed": True, "id": 55}, expected=303)
         saved = page(a)
         assert saved["errors"] == {}
-        assert saved["tasks"] == [{"id": 1, "title": "Привет", "completed": False, "url": "/tasks/1"}]
-        assert page(a, "/tasks/1")["task"]["title"] == "Привет"
+        assert set(saved) == {"tasks", "csrf", "errors"}
+        assert saved["tasks"] == [{"id": 1, "title": "Привет", "completed": False}]
+        assert page(a, "/tasks/1") == {"task": {"id": 1, "title": "Привет", "completed": False}, "errors": {}}
+        assert set(first) == {"tasks", "csrf", "errors"}
         request(path="/tasks/1", jar=b, expected=404)
         request("POST", jar=a, headers=token, data={"title": ""}, expected=303)
         assert request("HEAD", jar=a)[1] == b""

@@ -107,6 +107,7 @@ def main():
         run(app, ["bun", "run", "typecheck"], env)
         run(app, ["bun", "src/typed-fixture/verify.ts"], env, verbose=True)
         run(app, ["bun", "src/typed-fixture/verify-variants.ts"], env, verbose=True)
+        original_probe = probe.read_text()
         probe.write_text(probe.read_text().replace("{{ task.title }}", "{{ task.nonexistent }}"))
         try:
             run(app, ["bun", "run", "typecheck"], env)
@@ -116,6 +117,9 @@ def main():
         else:
             raise AssertionError("Generated SFC did not reject missing field")
         print("Generated page/form/SFC and PHP/native/TS route parity PASS", flush=True)
+        probe.write_text(original_probe)
+        mutations = runpy.run_path(str(Path(__file__).with_name("types-mutations.py")))
+        mutations["verify_changes"](first, app, env, run, check, files, failure, cli)
         for root in roots:
             for path, digest in before.items():
                 check(M1["digest"](root / path) == digest and M1["digest"](ROOT / path) == digest, f"Lock drift: {path}")

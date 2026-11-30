@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Example\Tasks;
+
+use Framework\Frontend\PageProps;
+
+/** Публичный контракт страницы Tasks/Show. */
+final readonly class ShowProps implements PageProps
+{
+    public function __construct(public TaskData $task)
+    {
+    }
+
+    /** @return array{task: array{id: int, title: string, completed: bool}} */
+    public function toArray(): array
+    {
+        return ['task' => $this->task->toArray()];
+    }
+}

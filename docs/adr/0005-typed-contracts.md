@@ -1,6 +1,6 @@
 # ADR 0005 — PHP-first typed contracts и named routes
 
-**Статус:** принято; dev-only generator Tasks 5–8 реализован, review ожидается. Typed Tasks UI — следующий checkpoint.
+**Статус:** принято; dev-only generator Tasks 5–8 закоммичен (e2c34ad); реальные typed Tasks pages и Vue integration реализованы в Tasks 9–12, review ожидается.
 **Дата:** 2026-11-30.
 
 ## Решение
@@ -23,4 +23,4 @@ Route export — явный allowlist, только name/method/path/required pa
 
 ## Output
 
-Committed generated contracts.ts, pages.ts, routes.ts; non-mutating --check и fresh deterministic compare. Validation до записи; фактическая atomicity/owned paths в Task 8. Runtime --no-dev сохраняет прежний graph и работает с prebuilt assets. Tasks 5–8 реализованы; Tasks 9–16 не начаты. Подробности CLI и per-file atomicity: [m3-types](../m3-types.md). Evidence: [M3 spike](../../research/spikes/m3/README.md).
+Committed generated contracts.ts, pages.ts, routes.ts; non-mutating --check и fresh deterministic compare. Validation до записи; фактическая atomicity/owned paths в Task 8. Runtime --no-dev сохраняет прежний graph и работает с prebuilt assets. Tasks 5–8 закоммичены (e2c34ad); Tasks 9–12 реализованы, Tasks 13–16 не начаты. Подробности CLI и per-file atomicity: [m3-types](../m3-types.md). Evidence: [M3 spike](../../research/spikes/m3/README.md).

@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3'
-import type { Task } from '../../types'
+import type { CreateTaskWire } from '../../generated/contracts'
+import type { PageMap } from '../../generated/pages'
+import { route } from '../../generated/routes'
 
-const props = defineProps<{
-  tasks: (Task & { url: string })[]
-  action: string
-  csrf: string
-  errors: { title?: string }
-}>()
-const form = useForm({ title: '' })
+const props = defineProps<PageMap['Tasks/Index']>()
+type FormState = { -readonly [K in keyof CreateTaskWire]: CreateTaskWire[K] }
+const form = useForm<FormState>({ title: '' })
 
 function submit() {
   if (form.processing) return
-  form.post(props.action, {
+  form.post(route('tasks.store'), {
     headers: { 'X-CSRF-Token': props.csrf },
     onSuccess: () => { form.reset(); form.clearErrors() }
   })
@@ -36,7 +34,7 @@ function submit() {
         <p v-if="!tasks.length" class="text-muted">No tasks yet.</p>
         <ul v-else class="space-y-3">
           <li v-for="task in tasks" :key="task.id">
-            <ULink :to="task.url" class="break-words">{{ task.title }}</ULink>
+            <ULink :to="route('tasks.show', { id: task.id })" class="break-words">{{ task.title }}</ULink>
           </li>
         </ul>
       </UCard>

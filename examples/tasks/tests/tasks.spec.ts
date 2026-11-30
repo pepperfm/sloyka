@@ -43,6 +43,12 @@ test('form, SPA navigation, history, private data and production assets', async 
   const start = await page.evaluate(() => performance.timeOrigin)
   const posts: number[] = []
   page.on('response', r => { if (r.request().method() === 'POST') posts.push(r.status()) })
+  const sent: unknown[] = []
+  page.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/tasks') {
+      sent.push(request.postDataJSON())
+    }
+  })
   const invalid = 'x'.repeat(201)
   await field(page).fill(invalid)
   let release = () => {}
@@ -69,6 +75,8 @@ test('form, SPA navigation, history, private data and production assets', async 
   await expect(page.getByRole('link', { name: 'First task' })).toBeVisible()
   await expect(field(page)).toHaveValue('')
   expect(posts).toEqual([303, 303])
+  expect(sent).toEqual([{ title: invalid }, { title: 'First task' }])
+  await expect(page.getByRole('link', { name: 'First task' })).toHaveAttribute('href', '/tasks/1')
   await page.getByRole('link', { name: 'First task' }).click()
   await expect(page.getByRole('heading', { name: 'First task' })).toBeVisible()
   await expect(page.getByText('Open', { exact: true })).toBeVisible()
@@ -79,6 +87,9 @@ test('form, SPA navigation, history, private data and production assets', async 
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(start)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'First task' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Back to tasks' })).toHaveAttribute('href', '/tasks')
+  await page.getByRole('link', { name: 'Back to tasks' }).click()
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible()
   const other = await browser.newContext()
   try {
     const second = await other.newPage()

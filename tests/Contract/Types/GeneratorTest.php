@@ -68,17 +68,20 @@ final class GeneratorTest extends TestCase
         $application->get(TaskController::class);
     }
 
-    public function testActualLiteralPagesAreNotFalselyTyped(): void
+    public function testActualPagesAreTypedAndLiteralPagesRemainExcluded(): void
     {
         $root = dirname(__DIR__, 3) . '/examples/tasks';
         $selection = require $root . '/type-exports.php';
         self::assertInstanceOf(ExportSelection::class, $selection);
         $snapshot = TaskApplication::configure($root)->declare();
         $files = (new ContractGenerator())->generate($snapshot, $selection);
-        self::assertStringNotContainsString('Tasks/Index', $files['pages']);
-        self::assertStringNotContainsString('Tasks/Show', $files['pages']);
+        self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
+        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps;', $files['pages']);
+        self::assertStringNotContainsString('backUrl', $files['contracts']);
+        self::assertStringNotContainsString('action:', $files['contracts']);
+        $literal = Fixture::builder($this->root)->declare();
         $this->expectExceptionMessage('Literal page cannot be typed');
-        (new ContractGenerator())->generate($snapshot, new ExportSelection($selection->types, [], [['component' => 'Tasks/Index', 'csrf' => true]]));
+        (new ContractGenerator())->generate($literal, new ExportSelection([], [], [['component' => 'Literal', 'csrf' => false]]));
     }
 
     public function testPageClassIdentityAgreesWithRuntime(): void

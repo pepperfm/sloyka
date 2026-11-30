@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 use Example\Tasks\CreateTaskInput;
 use Example\Tasks\TaskData;
+use Example\Tasks\IndexProps;
+use Example\Tasks\ShowProps;
 use Framework\Types\ExportSelection;
 
-// Literal pages остаются вне typed page map до Task 9.
 return new ExportSelection(
     types: [
+        ['class' => IndexProps::class, 'name' => 'IndexProps'],
+        ['class' => ShowProps::class, 'name' => 'ShowProps'],
         ['class' => TaskData::class, 'name' => 'TaskData'],
         ['class' => CreateTaskInput::class, 'name' => 'CreateTaskWire'],
     ],
     routes: ['tasks.index', 'tasks.show', 'tasks.store'],
+    pages: [
+        ['component' => 'Tasks/Index', 'csrf' => true],
+        ['component' => 'Tasks/Show', 'csrf' => false],
+    ],
 );

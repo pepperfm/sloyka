@@ -127,35 +127,44 @@ M2: Core/HTTP/Routing/Frontend/Session, Symfony native matcher/generator, frozen
 - Root dev graph 97, standalone Tasks dev graph 47 = 29 runtime + 18 dev. Previous runtime lock graph unchanged; no existing dependency versions updated. M1 runner separates lock graphs, rejects missing runtime/dev leak/manifest drift. 11 runner tests.
 - Route generator native parity 5 accepted / 32 rejected, union negatives, metadata path/constraint rejection; actual Inertia JSON satisfies typed PageMap, form wire and generated SFC compile; TS2339 template negative.
 - CLI --check non-mutating; missing/stale/extra/unknown command and no-dev errors, symlink/hardlink/non-owned checks, independent absolute roots byte-identical. Per-file atomic rename, no set transaction, no concurrent writers. [Usage and limitations](../../docs/m3-types.md).
-- Final verify-types.py PASS, root PHPStan 8 and 202 PHPUnit / 743 assertions exit 0 with 1 known upstream PHP 8.6 deprecation. PHP-CS-Fixer via PHP 8.5.13 PASS. Strict M2 final PASS: 11 M1 + 12 M2 runner tests, clean runtime graphs 5/21/22/29 (dev=0), prebuilt SAPI, 7 production + 2 dev Chromium, mandatory negative and cleanup, online audits. Initial strict run rejected exact library constraint (changed to ^3.3, lock unchanged); browser cache restored locally, asynchronous JS asset count uses expect.poll with unchanged threshold >=2. Initial review FAIL; all 4 blockers and 2 recommendations addressed. Regression-first: PHP 19 failures + 1 error and tsc failure before fixes; 30 Types contract tests / 105 assertions and four generated route variants PASS after. Canonical page class in runtime registry, strict selection shapes, canonical absolute output root, uniform route exports and route overlap policy. Re-run verify-types.py and strict M2 PASS; root PHPUnit 223 tests / 779 assertions, 1 known upstream deprecation; PHPStan 8 and style PASS. Re-review/commit required before Task 9.
+- Final verify-types.py PASS, root PHPStan 8 and 202 PHPUnit / 743 assertions exit 0 with 1 known upstream PHP 8.6 deprecation. PHP-CS-Fixer via PHP 8.5.13 PASS. Strict M2 final PASS: 11 M1 + 12 M2 runner tests, clean runtime graphs 5/21/22/29 (dev=0), prebuilt SAPI, 7 production + 2 dev Chromium, mandatory negative and cleanup, online audits. Initial strict run rejected exact library constraint (changed to ^3.3, lock unchanged); browser cache restored locally, asynchronous JS asset count uses expect.poll with unchanged threshold >=2. Initial review FAIL; all 4 blockers and 2 recommendations addressed. Regression-first: PHP 19 failures + 1 error and tsc failure before fixes; 30 Types contract tests / 105 assertions and four generated route variants PASS after. Canonical page class in runtime registry, strict selection shapes, canonical absolute output root, uniform route exports and route overlap policy. Re-run verify-types.py and strict M2 PASS; root PHPUnit 223 tests / 779 assertions, 1 known upstream deprecation; PHPStan 8 and style PASS. Re-review PASS; commit e2c34ad.
 
 <!-- Commit checkpoint: tasks 5-8 -->
 
 ### Фаза 3 — Tasks и прикладной DX
 
-- [ ] Task 9: Typed page DTO и реальные JSON contracts. (depends on 8)
+- [x] Task 9: Typed page DTO и реальные JSON contracts. (depends on 8)
   - Files: examples/tasks/src PHP DTOs, pages.php, TaskController, TaskPageRenderer as needed, PHP contract tests.
   - Replace Tasks/Index and Tasks/Show literal maps with explicit PageProps contracts, reuse TaskData where shape matches. Minimal DTO count. PageRegistry associates correct class, PageResult snapshot unchanged. Actual serialized props match generated fields, errors/csrf handled at adapter boundary. Validate safe integers and explicit conversions as needed; preserve wire shapes unless documented. No generic reflection serializer.
   - Logging: none.
   - Приёмка: HTML/JSON page contracts and PHP tests pass; literal map mode still works outside typed example.
 
-- [ ] Task 10: Form/wire type и generated TS imports. (depends on 9)
+- [x] Task 10: Form/wire type и generated TS imports. (depends on 9)
   - Files: examples/tasks/src/Pages/Tasks/*.vue, generated contracts/page map, src/types.ts, form tests.
   - CreateTaskWire generated from explicit server wire declaration, distinguish form state vs strict validated CreateTaskInput. Reuse title:string contract when identical; maintain raw type/UTF-8/length validation and session flash/CSRF. Upstream useForm typed, no duplicate interface/any/assertions masking mismatch. UForm errors and retention remain. Typed page props consume generated types; resolver parity unchanged.
   - Logging: none.
   - Приёмка: vue-tsc catches required field/type change; actual browser sends expected payload, invalid title rejected server-side and correct form works.
 
-- [ ] Task 11: Typed route use in real UI. (depends on 9, 7)
+- [x] Task 11: Typed route use in real UI. (depends on 9, 7)
   - Files: Vue pages, generated routes, TaskController only for redundant URL props if justified, browser tests.
   - Use generated helper for task links and form action in supported root-relative scenario. Keep PHP UrlGenerator for redirects and request-dependent URLs; remove redundant url/action/backUrl props only intentionally with contract tests. No hand-coded /tasks paths in app navigation or second Vue Router; actual ULink/useForm use generated URLs and native Inertia behaviour. Verify direct URLs, history, stale version, CSRF, redirects.
   - Logging: none.
   - Приёмка: generated helper actually used, PHP/TS parity and production/dev browser green; typed rename produces frontend error until intended caller fixed.
 
-- [ ] Task 12: Change-driven contract tests and DX evidence. (depends on 10, 11)
+- [x] Task 12: Change-driven contract tests and DX evidence. (depends on 10, 11)
   - Files: tests/Contract/Types/, temporary fixture mutations, M3 evidence.
   - Disposable copies: add required PHP field, rename route, type change, remove field, nullable vs optional, wrong serialized shape. First --check fails with stale files, generate succeeds; real TS typecheck fails for affected callers where semantically expected (adding required prop alone does not break readers; use typed producer/form initializer fixture). Fix temporary caller and pass. Build SFC before vue-tsc on clean checkout, assert actual diagnostic code/symbol/file and preserve unaffected controls. Verify diagnostics target intended symbol, not missing dependencies. Separate PHP contract/TS compile/runtime parity gates. Count manual edits and generated files separately (full comparison M4); preserve baseline.
   - Logging: none.
   - Приёмка: reproducible proof of no manual TS duplication for typed Tasks, no production secrets.
+
+## Evidence checkpoint 9–12 (30.11.2026)
+
+- Real IndexProps/ShowProps implement PageProps, TaskData reused, actual PageRegistry/TaskController/TaskPageRenderer/JSON contract. Index props tasks/errors/csrf; Show task/errors. Explicit toArray and serializer JS-safe integer boundary. Literal map remains tested separately.
+- Intentional wire change: remove tasks[].url, action, backUrl from PHP; all 3 UI navigation sites use generated route(), server redirect unchanged. Two actual Vue SFCs use generated PageMap; useForm<FormState> derives mutable fields from CreateTaskWire. Removed manual src/types.ts. Existing raw validation, session flash and CSRF unchanged.
+- Manual application changes: 8 files (2 new DTOs, controller, registry, export selection, 2 Vue pages, removed manual TS interface); 2 of 3 generated artifacts changed, routes.ts unchanged. No dependency or lock updates. No new runtime package/logging.
+- Actual controller/adapter JSON emitted as TS literal with satisfies PageMap, fixture session only, CSRF replaced with fixture marker. SAPI/prebuilt assert exact index/show shapes. Chromium verifies exact real POST payload, generated hrefs, back link, history, validation, XSS, stale version, CSRF and isolation.
+- tooling/types-mutations.py in verify-types.py: disposable real PHP required field, route rename, scalar type and removed field -> non-mutating --check stale -> generate -> intended real Vue caller TS diagnostic -> caller repair passes; nullable/optional rejected before writes; serializer-only mismatch leaves --check green but actual JSON literal fails TS2353, repair passes. Baseline restored byte-identically after each mutation; unaffected fixture controls retained. Multiline diagnostic parser preserves actual filename/code/symbol.
+- verify-types.py PASS with mutations, strict M2 PASS (7 production + 2 dev Chromium, mandatory negative, clean consumer graphs, SAPI/prebuilt, audits, lock hashes). Root PHPUnit 225 / 788 assertions (1 known upstream PHP 8.6 deprecation), PHPStan 8, PHP-CS-Fixer via 8.5, git diff --check PASS. Review/commit required before Task 13. Full M3 strict gate not yet assembled.
 
 <!-- Commit checkpoint: tasks 9-12 -->
 

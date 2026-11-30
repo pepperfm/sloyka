@@ -172,12 +172,17 @@ def prebuilt_sapi(runtime, env, expected):
         check(status == 200, "Prebuilt JSON contract")
         props = json.loads(body)["props"]
         check(props["tasks"] == [], "Prebuilt session not isolated")
+        check(set(props) == {"tasks", "csrf", "errors"} and props["errors"] == {}, "Prebuilt index shape")
         status, headers, _ = http(PHP_PORT, "/tasks", "POST",
             h | {"Content-Type": "application/json", "X-CSRF-Token": props["csrf"]},
             json.dumps({"title": "Prebuilt only"}))
         check(status == 303 and headers["location"] == "/tasks", "Prebuilt form redirect")
         status, _, body = http(PHP_PORT, "/tasks", headers=h)
         check(status == 200 and len(json.loads(body)["props"]["tasks"]) == 1, "Prebuilt mutation")
+        row = {"id": 1, "title": "Prebuilt only", "completed": False}
+        check(json.loads(body)["props"]["tasks"] == [row], "Prebuilt typed task shape")
+        status, _, body = http(PHP_PORT, "/tasks/1", headers=h)
+        check(status == 200 and json.loads(body)["props"] == {"task": row, "errors": {}}, "Prebuilt typed show shape")
         for name, hashed in expected.items():
             if name == ".vite/manifest.json":
                 continue
