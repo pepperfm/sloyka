@@ -1,0 +1,20 @@
+{
+    "name": "pepperfm/sloyka-cli-spike",
+    "description": "Standalone installer CLI compatibility experiment",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "ext-mbstring": "*",
+        "ext-pcntl": "*",
+        "ext-posix": "*",
+        "laravel/prompts": "^0.3.28",
+        "php": "^8.5",
+        "symfony/console": "^8.2"
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}

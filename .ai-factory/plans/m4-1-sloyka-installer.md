@@ -10,9 +10,9 @@ Baseline: 24ee552 (M4 closed, Milestone A NARROW).
 
 ## Settings
 
-- full; testing yes; docs yes; Logging: none для всех задач. Master, без новых локальных веток/worktrees; checkpoint implement → review → fix → verify → commit. Пользователь явно разрешил public development repository до готовности релиза. Tag/package release только после pre-release gates, определения лицензии и проверенного состава. Packagist submit выполняет пользователь. Не устанавливать глобальные пакеты в окружение пользователя; global CLI проверять в disposable COMPOSER_HOME. Не менять другие проекты, global PostgreSQL или SSH settings.
+- full; testing yes; docs yes; Logging: none для всех задач. Master, без новых локальных веток/worktrees; checkpoint implement → review → fix → verify → commit. Development repository уже опубликован по прежнему разрешению. Пользователь затем явно запретил дальнейшие публикации: никаких push/tag/package release без нового решения, даже после pre-release gates. Packagist submit выполняет пользователь. Не устанавливать глобальные пакеты в окружение пользователя; global CLI проверять в disposable COMPOSER_HOME. Не менять другие проекты, global PostgreSQL или SSH settings.
 - PHP ^8.5, PHP 8.6 текущий, Composer 2.11.1, Bun 1.4.5, PostgreSQL 17.12. Новые deps latest compatible stable после проб и audit, без --ignore-platform-reqs и prerelease. Framework runtime не зависит от installer/TUI.
-- M4 evidence/frozen A1/A2/A3–A5 и исторические lockfiles не переписывать. M4 strict на архиве 53efe09 / 24ee552 (выбрать точный hash и зафиксировать), current consumer gates на актуальной реализации; не менять baselines ради rename PASS. Старые Framework PHP namespaces сохраняются в первой итерации (не обязательный rename для бренда); переименование package IDs и namespaces оценить отдельно.
+- M4 evidence/frozen A1/A2/A3–A5 и исторические lockfiles не переписывать. M4 strict на архиве 53efe09 (зафиксированный baseline), current consumer gates на актуальной реализации; не менять baselines ради rename PASS. Старые Framework PHP namespaces сохраняются в первой итерации (не обязательный rename для бренда); переименование package IDs и namespaces оценить отдельно.
 - Без auth/queue/SSR/ORM, production deployment, Windows support claims, PHAR и самообновлялки. Не создавать установщик из тысяч строк собственного terminal UI. Никаких Composer plugins или глобальных post-install side effects.
 
 ## Целевой UX (проектный, пока не реализован)
@@ -20,7 +20,7 @@ Baseline: 24ee552 (M4 closed, Milestone A NARROW).
 ```bash
 composer global require pepperfm/sloyka-installer
 sloyka new my-app
-sloyka new my-app --preset vue --no-interaction
+sloyka new my-app --preset vue --yes --no-interaction
 ```
 
 Два начальных профиля, основанных на существующих проверенных примерах:
@@ -35,10 +35,10 @@ TUI кандидат laravel/prompts (актуальная совместима�
 
 ### Фаза 1 — Упаковка и контракт установки
 
-- [ ] Task 1: Release layout spike. Сравнить (A) монорепо + automated split package releases, (B) один публичный aggregate с optional dependencies; измерить реальный Composer graph, no-dev types isolation, cold install и стоимость release. Не создавать вручную 7 независимых поддерживаемых репо. Предпочитать автоматический split если сохраняет доказанные physical module boundaries; aggregate допустим только если не разрушает optional install, явно доказать это. Определить ровно одну release topology и ADR, package IDs, namespace compatibility, source of truth, release version pin/constraints, где лежат installer и starter. Проверить все итоговые имена через registry.
+- [x] Task 1: Release layout spike. Сравнить (A) монорепо + automated split package releases, (B) один публичный aggregate с optional dependencies; измерить реальный Composer graph, no-dev types isolation, cold install и стоимость release. Не создавать вручную 7 независимых поддерживаемых репо. Предпочитать автоматический split если сохраняет доказанные physical module boundaries; aggregate допустим только если не разрушает optional install, явно доказать это. Определить ровно одну release topology и ADR, package IDs, namespace compatibility, source of truth, release version pin/constraints, где лежат installer и starter. Проверить все итоговые имена через registry.
 - [ ] Task 2: Security/publication preflight. Проверить весь Git history и tracked tree на credentials, private endpoints, personal/test data, internal project references, upstream code/notices; не переносить secret-bearing history. Проверить licenses всех зависимостей/fixtures, согласовать собственную лицензию и copyright. Не публиковать до решения. Составить allowlist release files, exclude research/test fixtures/private docs from dist where appropriate; не считать export-ignore достаточной защитой публичной Git history. Документировать experimental support.
-- [ ] Task 3: Freeze distribution contract. Новые manifests и locks только в новой release topology; root dev harness stays dev-only, package IDs соответствуют выбранному бренду, dependency ranges stable; PHP namespace migration не обязательна. Проверить external clean consumer без path repo, root vendor, repository-specific absolute paths и transitive dev deps. Поднять local file/VCS/dist registry fixture без глобальных Composer settings; deterministic versions (0.1.0 test tag only in fixture). Сохранить historical M4 archive runnable.
-- [ ] Task 4: CLI spike. Проверить Symfony Console + Laravel Prompts (select/confirm/text/spinner/validation, no TTY, SIGINT, terminal width, UTF-8), subprocess progress/cancellation/failures. Выбрать минимальные совместимые stable dependencies, audit, exact lock evidence. Не включать в runtime framework. Зафиксировать wizard flow и command/flags, UX output errors.
+- [x] Task 3: Freeze distribution contract. Новые manifests и locks только в новой release topology; root dev harness stays dev-only, package IDs соответствуют выбранному бренду, dependency ranges stable; PHP namespace migration не обязательна. Проверить external clean consumer без path repo, root vendor, repository-specific absolute paths и transitive dev deps. Поднять local file/VCS/dist registry fixture без глобальных Composer settings; deterministic versions (0.1.0 test tag only in fixture). Сохранить historical M4 archive runnable.
+- [x] Task 4: CLI spike. Проверить Symfony Console + Laravel Prompts (select/confirm/text/spinner/validation, no TTY, SIGINT, terminal width, UTF-8), subprocess progress/cancellation/failures. Выбрать минимальные совместимые stable dependencies, audit, exact lock evidence. Не включать в runtime framework. Зафиксировать wizard flow и command/flags, UX output errors.
 
 ### Фаза 2 — Starter и installer
 
@@ -72,3 +72,12 @@ TUI кандидат laravel/prompts (актуальная совместима�
 ## Development repository publication
 
 30.11.2026 пользователь отдельно разрешил публичный push текущего development repository до реализации installer и оставил Packagist submit за собой. Предварительный scan Git history (25 commits, 1243 named objects) не обнаружил private keys и токенов известных форматов; URI/credential matches относятся к тестовым fixtures. Это pattern-based check, не формальный security audit. Upstream starter notices добавлены отдельно. Собственная лицензия не изменена. Без release tag, без публикации dev harness в Packagist. Task 11 остаётся открытой до готовности release topology, Task 12 до реального install.
+
+
+## Checkpoint 1 — локальная техническая часть (30.11.2026)
+
+- Tasks 1/3/4: локальные пробы и контракт приняты для следующей итерации. [ADR 0007](../../docs/adr/0007-sloyka-distribution.md): split distribution, семь runtime/dev module roots и installer, namespace Framework сохраняется. Eager aggregate отклонён. Измерены чистые каталоги с warm read-only Composer cache; cold network timing, реальная registry resolution и release sync остаются Task 9/11/12.
+- Task 2: предварительный history scan/notice есть; собственная лицензия, полный license audit и allowlist финальных installer/starter artifacts не завершены. Не закрывать Task 2 и не блокировать ею локальные Tasks 5–8. Новых публикаций нет.
+- Review/fix: архив из committed blobs, запрет symlinks и collisions, общий изолированный Composer env, PCNTL/POSIX child group with handshake, TERM/KILL and exit confirmation, объявленные extensions и version-specific fallback. После второго review fixtures извлекаются из того же commit; Ctrl+C во всех режимах завершает wizard с 130 до создания child.
+- Повторная проверка: CLI execution a09fcf19-6a94-4f04-8841-3da10564a8c4 — exit 0, PHP 8.5 rich PTY, PHP 8.6 fallback, TERM=dumb, cancellation/timeout group cleanup, fresh audit PASS. Первый вариант обработчика Ctrl+C не прошёл: Symfony QuestionHelper повторял вопрос; заменён тип исключения на Symfony Console RuntimeException. Regression/dist/M4 integrity+graph execution 1cb564c7-3752-46ea-a606-f0df0193c65d — exit 0 (4 regression tests, 5 split profiles, aggregate, types). Полный historical M4 strict не перезапускался, он предусмотрен Task 9. Snapshot eda407a, framework sources/locks не изменены.
+- Следующий checkpoint Tasks 5–8 после согласованного коммита. No logging, no publication, no M5.
