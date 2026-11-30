@@ -1,8 +1,8 @@
-# PHP-first Framework
+# Sloyka 🥐
 
 Экспериментальный модульный PHP-first фреймворк: явная композиция приложения, серверные маршруты и нативные типы HTTP. Vue и Nuxt UI работают как опциональный frontend, а не обязательные зависимости ядра.
 
-**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Не production-ready, не опубликованный пакет.
+**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Экспериментальный проект, исходники открыты для просмотра; не production-ready. Installer и стабильный Composer-релиз пока не опубликованы. Собственная лицензия ещё не согласована; для upstream fixtures см. [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Что уже работает
 
