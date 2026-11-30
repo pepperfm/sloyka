@@ -401,4 +401,4 @@ M4 (Tasks 13–16): research-only standalone Laravel + Inertia и Nuxt/Nitro con
 
 M4 (Tasks 17–20): A3 required priority + migration/backfill/rollback, A4 route rename, A5 controlled connection failure/recovery воспроизводятся только в disposable copies. Основной пример сохраняет frozen A2. Frozen stage manifests сравниваются с реальными source changes; strict gate проверяет результаты диагностики и сценарии по стадиям. Нативные средства Laravel/Nuxt остаются самостоятельными; дополнительный glue для HTTP 404 у Nuxt учтён. Итоговый [Profile A evaluation](research/evaluation.md) не экстраполируется на auth/ownership/SSR/queue и не означает automatic go. Полный gate: `python3 -B tooling/verify-m4.py`.
 
-M4 technical acceptance 30.11.2026: 20/20, два независимых полных strict M4 exit 0, frozen source/lock/manifest digest unchanged. [Evidence](.ai-factory/plans/m4-postgresql-dx.md). M4 закрыт, Milestone A открыт.
+M4 technical acceptance 30.11.2026: 20/20, два независимых полных strict M4 exit 0, frozen source/lock/manifest digest unchanged. [Evidence](.ai-factory/plans/m4-postgresql-dx.md). M4 закрыт; Milestone A: NARROW, M5–M7 отложены.

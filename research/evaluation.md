@@ -1,6 +1,6 @@
 # Profile A: сравнительная оценка (M4)
 
-Статус: техническая приёмка M4 PASS (20/20, два полных strict exit 0). Review fixes verified. M4 закрыт; решение Milestone A не принято.
+Статус: техническая приёмка M4 PASS (20/20, два полных strict exit 0). Review fixes verified. M4 закрыт; Milestone A: NARROW (предварительный выбор пользователя, 30.11.2026).
 Reference: profile-a/spec.md, manifest.json, framework-a2.md, controls-a1-a2.md, baselines/, evidence/a3-a5.json and evidence/a3-a5-run.txt (under profile-a/).
 Replay: python3 -B tooling/replay-profile-a3.py --through a5, execution 3409bb58-83b6-4ac4-a7a2-79fd761d2f91, exit 0, 155.017 s runner wall clock. Baseline sources checked before/after; absolute local paths normalized in saved output. All changes on independent temporary copies; A2 remains frozen.
 
@@ -73,8 +73,13 @@ Framework owns database config, driver mapping, transaction/migration wiring, CS
 
 ## Preliminary recommendation: narrow
 
-Preserve the working PHP-first prototype and assess the personal DX benefit before expanding scope. Static guarantees are demonstrably useful relative to the tested Laravel control, but Nuxt matches these particular checks and the framework needed more manual source paths in A3/A4. This supports neither a general productivity win nor replacement of existing projects. Do not start M5 or extrapolate to profile B. User walkthrough: profile-a/walkthrough.md; A4 smoke for all three variants exit 0, HTTP/owned resource cleanup verified; subjective DX still not measured. Два clean strict M4 и исправления review подтверждены. Recommendation narrow сохраняется; личная оценка пользователя и решение Milestone A остаются открытыми.
+Preserve the working PHP-first prototype and assess the personal DX benefit before expanding scope. Static guarantees are demonstrably useful relative to the tested Laravel control, but Nuxt matches these particular checks and the framework needed more manual source paths in A3/A4. This supports neither a general productivity win nor replacement of existing projects. Do not start M5 or extrapolate to profile B. User walkthrough: profile-a/walkthrough.md; A4 smoke for all three variants exit 0, HTTP/owned resource cleanup verified; subjective DX still not measured. Два clean strict M4 и исправления review подтверждены. Recommendation narrow сохраняется; пользователь выбрал NARROW авансом; фактическая личная оценка DX ещё не получена.
 
 ## Финальная техническая приёмка
 
 30.11.2026: два независимых полных `python3 -B tooling/verify-m4.py` exit 0: ad40eb3f-e74b-45fc-a3a5-98f0e5ed57ea (547.291 s включая preflight tests) и 7308d2fc-d428-4644-906f-4b09800d613b (570.066 s). Две ранние неудачные попытки не засчитаны; целевые повторы прошли, первичная причина не установлена. Никаких skip. Source/lock/manifest digest неизменен: 927e4a6e73d2b6a185bec6387431e7d2a7722d40ceb743379c12ddb36a7c58b3 (445 paths, sorted path+NUL+bytes+NUL; excludes *.md and research/profile-a/evidence/). Строгий gate, команды и все exit codes в [плане M4](../.ai-factory/plans/m4-postgresql-dx.md). Это время проверок, не разработки.
+
+
+## Решение Milestone A — NARROW (30.11.2026)
+
+Пользователь: «ну авансом можно сказать **NARROW** путь ... я попробую». Это явное согласие на ограниченное продолжение, не утверждение о доказанной личной продуктивности. M0–M4 сохраняются, M5–M7 отложены. Технические критерии профиля A пройдены, но выигрыша в количестве ручных изменений или сопоставимом времени разработки нет. Пользователь попробует отдельный локальный проект; оценка понятности PHP-кода, ручной синхронизации, диагностик и нагрузки будет получена из реального опыта. Не переносить действующие приложения, не заявлять production-ready/auth/SSR/queue и не расширять framework без конкретной потребности. Повторное решение GO/NARROW/STOP после такого опыта, без автоматического M5.

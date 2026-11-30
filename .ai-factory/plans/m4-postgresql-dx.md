@@ -209,3 +209,5 @@ Research Active Summary относится к M0 DI/HTTP и не перенос�
 - Tasks 19–20 accepted technically. Docs synchronized, frozen examples/tasks/README.md deliberately unchanged, no logging/global DB changes, no commit. Milestone A unchecked, human DX not measured. Recommendation narrow, M5 not started.
 
 - 30.11.2026: user approved final M4 commit; M4 closed at this checkpoint, 20/20. Milestone A remains separate, M5 not started.
+
+- Milestone A (30.11.2026): explicit user decision NARROW, provisional until personal application experience. M4 commit 53efe09, no subjective DX claim, no M5 work. See implementation-plan.md §7.2 and research/evaluation.md.

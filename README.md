@@ -2,7 +2,7 @@
 
 Экспериментальный модульный PHP-first фреймворк: явная композиция приложения, серверные маршруты и нативные типы HTTP. Vue и Nuxt UI работают как опциональный frontend, а не обязательные зависимости ядра.
 
-**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A требует отдельного решения. Не production-ready, не опубликованный пакет.
+**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Не production-ready, не опубликованный пакет.
 
 ## Что уже работает
 
@@ -45,6 +45,10 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 ## Vue/Nuxt UI example
 
 [examples/tasks](examples/tasks/README.md) — PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. PostgreSQL хранит задачи, сессия только flash/CSRF. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite.
+
+## Новое приложение
+
+[Создание отдельного локального проекта](docs/new-project.md): копия проверенного Tasks, локальные Composer path repositories, PostgreSQL и два dev-процесса. Отдельный scaffold CLI и публикация пакетов пока не реализованы.
 
 ## Проверка
 
