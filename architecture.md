@@ -393,4 +393,4 @@ M0 содержит только изолированные Composer fixtures; �
 
 Flash delivery additionally snapshots nonempty response content and compares it after prepare, preventing consumption when middleware mutates the same Response in place. Tasks consumer Validator constraint ^8.2, unchanged locked packages. Full strict verification PASS including all four online security audits. Review PASS.
 
-M2: standalone Vue/Nuxt UI/Inertia example, no duplicate routing, optional Session. Отдельные consumers Core/HTTP/Frontend-only/Tasks (5/21/22/29 runtime packages). Проверка полного M2: python3 tooling/verify-m2.py; API и ограничения в [docs/m2-runtime.md](docs/m2-runtime.md). M3 и deployment не начаты.
+M2: standalone Vue/Nuxt UI/Inertia example, no duplicate routing, optional Session. Отдельные consumers Core/HTTP/Frontend-only/Tasks (5/21/22/29 runtime packages). Проверка полного M2: python3 tooling/verify-m2.py; API и ограничения в [docs/m2-runtime.md](docs/m2-runtime.md). M3: исследовательский checkpoint Tasks 1–4 реализован, review fixes внесены, re-review ожидается. Production generator и deployment не реализованы.

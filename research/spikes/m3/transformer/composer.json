@@ -1,0 +1,17 @@
+{
+    "name": "pepperfm/m3-transformer-spike",
+    "description": "Isolated standalone TypeScript transformer spike",
+    "type": "project",
+    "require": {
+        "php": "^8.5",
+        "spatie/typescript-transformer": "^3.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "2.3.7"
+    },
+    "config": {
+        "platform": {"php": "8.5.0"},
+        "sort-packages": true
+    },
+    "license": "proprietary"
+}
