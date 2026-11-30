@@ -129,25 +129,25 @@ Research Active Summary относится к M0 DI/HTTP и не перенос�
 
 ### Фаза 4 — Равноправные контрольные приложения
 
-- [ ] Task 13: Reproducible control scaffolds and common acceptance harness. (depends on 1,12)
+- [x] Task 13: Reproducible control scaffolds and common acceptance harness. (depends on 1,12)
   - Files: research/profile-a/{README.md,manifest.*,fixtures/,acceptance/}, research/controls/{laravel,nuxt}/.
   - Use Task1 frozen protocol, finalize compatible dependency versions before any control timing; validate shared exact Nuxt UI against existing pinned example, same UI affordances/visible content not pixel-identical implementation. If no compatible intersection, record blocker and request explicit scope decision before comparison; no unilateral downgrades. Freeze exact tool versions, same PostgreSQL/runtime hardware, deterministic fixtures/schema, browser viewport and tasks semantics. Native starter/generator choices documented from actual stable docs; isolated vendor/node_modules/locks. Shared black-box acceptance and stack-specific adapters only for protocol/setup, not fake uniform API. Measure commands, manual/generated files, app-owned vs framework-owned glue, time (install/pause separately), diagnosis, maintenance and upgrade tests. Baselines immutable by commit or source digest/manifest; no branches. A1 scaffold/first run measured prospectively, existing framework development sunk cost reported separately; same operator/order, no speed claims from LOC. Записывать operator/agent/model и число попыток, единый способ учёта tool latency; один проход не позволяет делать статистический вывод о скорости. Не вводить обязательную ручную работу пользователя как условие завершения M4.
   - Logging: none.
   - Приёмка: same acceptance spec/executable fixtures, reproducible starting points/record format, fair native tooling enabled before measurements.
 
-- [ ] Task 14: Laravel + Inertia + Nuxt UI control A1/A2. (depends on 13)
+- [x] Task 14: Laravel + Inertia + Nuxt UI control A1/A2. (depends on 13)
   - Files: research/controls/laravel/ (actual manifests/locks, migrations, routes/pages, tests, instructions).
   - Latest compatible stable Laravel/Inertia and Nuxt UI with native starter/helpers, Eloquent/query builder/validation/migrations, current official route/props generators when applicable (prove capability, no manual imitation). Same schema/20 fixtures/list/show/create/complete, normalization/CSRF/404/rollback/restart, parameterized queries, error retention and safe serialization. No auth/queue/SSR. Disable exposure of debug/stack traces in actual served acceptance profile without stripping native diagnostic tooling. Verify real DB constraint and session-backed CSRF, not test-mode middleware bypass. Record native command sequence A1→A2, generated vs manual files, version/audit. No changes to user projects. При использовании штатного scaffold не создавать nested .git/worktrees, не переносить starter secrets, personal git settings, installer side effects или неиспользуемые auth/queue features в сравнение.
   - Logging: none.
   - Приёмка: clean standalone start, all shared functional/security gates pass, A1/A2 evidence and baseline captured.
 
-- [ ] Task 15: Nuxt/Nitro + Nuxt UI control A1/A2. (depends on 13)
+- [x] Task 15: Nuxt/Nitro + Nuxt UI control A1/A2. (depends on 13)
   - Files: research/controls/nuxt/ (actual manifests/locks, migrations, server/routes/pages, tests, instructions).
   - Latest compatible stable Nuxt/Nitro native file/server routing, inference, recommended DB/migration/validation/form modules (choose after actual probe). Same schema/fixtures/operations; cookie-based writes CSRF protected by suitable upstream mechanism, server-side validation, parameterized queries, safe redirects/XSS/errors. No second REST layer for symmetry, no forced manual DTO/route definitions; native typed routes/data tools enabled when available. Use Nuxt SPA client + Nitro server (SSR disabled as comparison scope, not disable Nitro); ensure typed route/data tooling actually enabled in this mode. If native route identifier is path/file name, record equivalent identifier, no artificial route-name API; native typed routes/data guarantees may be absent, measure honestly. No auth/queue/SSR experiment. Record exact commands, Bun/Node runtime, generated/manual counts, audit and native limits.
   - Logging: none.
   - Приёмка: clean standalone start, equivalent shared functional/security gates, recorded A1/A2 and baseline.
 
-- [ ] Task 16: Equivalence gate and baseline readiness. (depends on 12,14,15)
+- [x] Task 16: Equivalence gate and baseline readiness. (depends on 12,14,15)
   - Files: tooling/verify-profile-a.py, research/profile-a/acceptance/.
   - All three independent DBs, same seed/schema/acceptance; compare logical outcomes not protocol identity. Fresh frozen installs/builds/typechecks/audits, mandatory browser scenarios; no skipped tests, real rollback/restart, cross-session CSRF and error privacy, DB failure. Intentionally broken control proves harness rejects invalid data, missing action or disabled mandatory test. Общий harness проверяет schema semantic equality (тип/диапазон/nullable/default/constraints, не идентичный SQL DDL; служебные migration/session tables не сравнивать) и ordered fixture digest по реальным DB rows, не только seed file; одинаковые начальные записи и содержимое страниц. Успех каждого варианта — реально выполненный сценарий с проверкой ожидаемого статуса/данных в БД/браузере, не exit 0 пустого test script. Браузерные адаптеры stack-specific лишь для transport/селекторов, все assertions общие. Freeze mandatory scenario IDs до реализации. Capture baseline/digests for A3–A5. If one fails, invalid comparison, repair via native tools; do not lower requirements.
   - Logging: none.
