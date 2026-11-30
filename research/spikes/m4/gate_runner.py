@@ -18,6 +18,32 @@ def confirm_report(stderr):
         raise RunnerShutdownUnconfirmed("Nested gate reported unconfirmed PostgreSQL shutdown")
 
 
+def failure_summary(result):
+    """Bounded diagnostic without copying child output or private endpoints."""
+    import re
+    combined = result.stdout + "\n" + result.stderr
+    if re.search(r"curl error|could not be fully loaded|may be out of date|Could not resolve host|connection timed out|failed to download", combined, re.I):
+        category = "registry/network failure"
+    elif "No space left on device" in combined:
+        category = "disk space"
+    elif re.search(r"security vulnerabilit(?:y|ies)|security advisor(?:y|ies)", combined, re.I) and not re.search(r"No security vulnerability advisories found", combined):
+        category = "security audit failure"
+    else:
+        category = "child failure"
+    commands = re.findall(r"^.*? \| (composer (?:--no-cache )?(?:validate|install|check-platform-reqs|audit)|bun (?:install|audit|run (?:build|typecheck))|php bin/types-generate)(?: [^\n]*?)? \| exit ([1-9]\d*)$", combined, re.M)
+    final = result.stderr.rstrip().splitlines()[-1:] or [""]
+    spike = re.fullmatch(r"RuntimeError: (composer (?:validate|install|check-platform-reqs|audit)(?: [a-z-]+)?)(?: exited |: exit )(\d+), expected (\d+)", final[0])
+    nested = re.fullmatch(r"RuntimeError: (Identity mutant not rejected as intended|Early failure mutant not rejected as intended): (registry/network failure|disk space|security audit failure|child failure)(; composer (?:validate|install|check-platform-reqs|audit)(?: [a-z-]+)? exit [0-9]+, expected [0-9]+)?", final[0])
+    if nested:
+        return nested[1] + ": " + nested[2] + (nested[3] or "")
+    if spike:
+        return f"{category}; {spike[1]} exit {spike[2]}, expected {spike[3]}"
+    if commands:
+        command, code = commands[-1]
+        return f"{category}; last failing command {command}, exit {code}"
+    return category
+
+
 def run_gate(argv, *, timeout=120, grace=60):
     signals = (signal.SIGTERM, signal.SIGINT)
     previous = {sig: signal.getsignal(sig) for sig in signals}

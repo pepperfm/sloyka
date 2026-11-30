@@ -1,6 +1,6 @@
 # ADR 0006 — PostgreSQL, DBAL и lifecycle
 
-Дата: 30.11.2026. Статус: решение M4 research, до review и реализации пакета.
+Дата: 30.11.2026. Статус: принято и реализовано в M4; техническая приёмка M4: два strict PASS 30.11.2026; решение Milestone A отдельно.
 
 ## Решение
 
@@ -23,3 +23,7 @@ Historical M3 gate: tracked snapshot 5ae2ea43fa067db0c54055d19de2d52f7df28aed, f
 ## Альтернативы и ограничения
 
 PDO напрямую меньше зависимостей, но savepoints, типовые ошибки и интеграция миграций потребуют своего кода. DBAL оправдан SQL-пробами; не дублировать его возможности. ORM и generic migration runner не нужны. Не заявляем production, SSR, auth, persistent workers и профиль B. PHP 8.6 показывает upstream deprecation Spatie TypeScript Transformer; M3 версии не меняем.
+
+## Реализация M4
+
+Финальный solved runtime graph: Core/HTTP/Frontend/Database/Tasks = 5/21/22/10/33, root dev 104, Tasks dev 26. Migrations и transformer не входят в Tasks runtime. Реальный lifecycle, nested rollback, native rollback failure, safe errors и migrated prebuilt consumer проверены; graph/no-DB versions исторического M3 сохранены. [API и gates](../m4-database.md). A2 и A3–A5 выполнены на трёх независимых приложениях; [evidence](../../research/evaluation.md). Рекомендация narrow: не расширять framework автоматически, пока личная польза PHP-first DX не подтверждена.

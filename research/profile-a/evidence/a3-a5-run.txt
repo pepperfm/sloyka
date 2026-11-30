@@ -1,0 +1,178 @@
+Frozen starter and A1/A2 source digests PASS
+Frozen tool versions PASS
+A2 digest framework bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321
+tasks | composer validate --strict --no-interaction | exit 0
+tasks | composer install --no-interaction --no-plugins --no-scripts --no-progress --prefer-dist | exit 0
+tasks | composer check-platform-reqs | exit 0
+tasks | composer --no-cache audit --locked --no-interaction | exit 0
+No security vulnerability advisories found.
+tasks | php bin/types-generate --check | exit 0
+tasks | bun install --frozen-lockfile | exit 0
+tasks | bun run build | exit 0
+tasks | bun run typecheck | exit 0
+tasks | bun audit | exit 0
+Frozen versions and lock digests PASS
+EVIDENCE {"finishDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321", "generatedFiles": [], "manualFiles": [], "replaySeconds": 9.431, "stage": "prepare", "startDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321", "variant": "framework"}
+tasks | php bin/migrate migrations:sync-metadata-storage --no-interaction | exit 0
+tasks | php bin/migrate migrations:migrate latest --no-interaction | exit 0
+tasks | php bin/migrate migrations:migrate latest --no-interaction | exit 0
+tasks | php bin/migrate migrations:migrate prev --no-interaction | exit 0
+tasks | php bin/migrate migrations:migrate latest --no-interaction | exit 0
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+tasks | bun run build | exit 0
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+A3 page static PASS 2 $ vue-tsc --noEmit
+src/Pages/Tasks/Show.vue(24,52): error TS2339: Property 'trim' does not exist on type 'number'.
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+A3 form static PASS 2 $ vue-tsc --noEmit
+src/Pages/Tasks/Index.vue(9,33): error TS2345: Argument of type '{ title: string; }' is not assignable to parameter of type 'FormState | (() => FormState)'.
+  Property 'priority' is missing in type '{ title: string; }' but required in type 'FormState'.
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+tasks | bun run build | exit 0
+tasks | node <repo>/research/profile-a/experiments/browser.mjs <copy>/project/examples/tasks http://127.0.0.1:45180 a3 | exit 0
+PASS a3 browser
+PASS A3 HTTP legacy/required/invalid/create/complete/restart
+PASS A3 schema/migration/rollback
+EVIDENCE {"finishDigest": "51130d304666bbc61362ba566fa46da5a523c1d3fd42daf7a9fb5119a9c59093", "generatedFiles": ["src/generated/contracts.ts"], "manualFiles": ["migrations/Version20261130000200.php", "src/CreateTaskInput.php", "src/IndexProps.php", "src/Pages/Tasks/Index.vue", "src/Pages/Tasks/Show.vue", "src/ShowProps.php", "src/TaskController.php", "src/TaskData.php", "src/TaskStore.php"], "replaySeconds": 12.348, "stage": "a3", "startDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321", "variant": "framework"}
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+A4 stale route static PASS 2 $ vue-tsc --noEmit
+src/Pages/Tasks/Index.vue(40,31): error TS2345: Argument of type '["tasks.show", { id: number; }]' is not assignable to parameter of type 'RouteCall'.
+  Type '["tasks.show", { id: number; }]' is not assignable to type '[name: "tasks.complete", params: Params<"tasks.complete">] | [name: "work.show", params: Params<"work.show">]'.
+    Type '["tasks.show", { id: number; }]' is not assignable to type '[name: "work.show", params: Params<"work.show">]'.
+      Type at position 0 in source is not compatible with type at position 0 in target.
+        Type '"tasks.show"' is not assignable to type '"work.show"'.
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+tasks | bun run build | exit 0
+A4 missing parameter static PASS 2 $ vue-tsc --noEmit
+src/Pages/Tasks/Index.vue(40,31): error TS2345: Argument of type '["work.show"]' is not assignable to parameter of type 'RouteCall'.
+  Type '["work.show"]' is not assignable to type '[name: "work.show", params: Params<"work.show">]'.
+    Source has 1 element(s) but target requires 2.
+tasks | php bin/types-generate | exit 0
+tasks | php bin/types-generate --check | exit 0
+tasks | bun run build | exit 0
+tasks | node <repo>/research/profile-a/experiments/browser.mjs <copy>/project/examples/tasks http://127.0.0.1:45180 a4 | exit 0
+PASS a4 browser
+tasks | node <repo>/research/profile-a/experiments/browser.mjs <copy>/project/examples/tasks http://127.0.0.1:45180 a4-restart | exit 0
+PASS a4-restart browser
+PASS A4 rename/redirect/old 404/restart
+EVIDENCE {"finishDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189", "generatedFiles": ["src/generated/routes.ts"], "manualFiles": ["routes.php", "src/Pages/Tasks/Index.vue", "src/TaskController.php", "src/TaskPageRenderer.php", "type-exports.php"], "replaySeconds": 12.468, "stage": "a4", "startDigest": "51130d304666bbc61362ba566fa46da5a523c1d3fd42daf7a9fb5119a9c59093", "variant": "framework"}
+A5 CLI php bin/migrate migrations:status --no-interaction before=0 failed=1 after=0 endpoint=ENOENT restore=TASKS_DB_SOCKET
+PASS A5 validation/missing/diagnosis/repair
+EVIDENCE {"finishDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189", "generatedFiles": [], "manualFiles": [], "replaySeconds": 1.114, "stage": "a5", "startDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189", "variant": "framework"}
+A5 framework PASS; replay elapsed 38.251 s (not feature development time)
+Frozen tool versions PASS
+A2 digest laravel d838eed8bbc4c126e88ac4cb5dae8019f894e9fe556598a044e160bb00d2e70b
+laravel | composer validate --strict --no-interaction | exit 0
+laravel | composer install --no-scripts --no-plugins --no-progress --no-interaction | exit 0
+laravel | php artisan package:discover | exit 0
+laravel | composer --no-cache audit --locked --no-interaction | exit 0
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+laravel | bun install --frozen-lockfile | exit 0
+laravel | bun run build | exit 0
+laravel | bun run typecheck | exit 0
+laravel | bun audit | exit 0
+Frozen versions and lock digests PASS
+EVIDENCE {"finishDigest": "8f8a32e03f1475b1b45b35d36048831dd84753388f8544dfaaea6d4f50d13a9f", "generatedFiles": ["resources/js/actions/App/Http/Controllers/TaskController.ts", "resources/js/routes/tasks/index.ts"], "manualFiles": [], "replaySeconds": 9.838, "stage": "prepare", "startDigest": "d838eed8bbc4c126e88ac4cb5dae8019f894e9fe556598a044e160bb00d2e70b", "variant": "laravel"}
+laravel | php tests/profile-probe.php identity | exit 0
+laravel | php artisan migrate --force --no-interaction | exit 0
+laravel | php artisan migrate --force --no-interaction | exit 0
+laravel | php artisan migrate:rollback --step=1 --force --no-interaction | exit 0
+laravel | php artisan migrate --force --no-interaction | exit 0
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+laravel | bun run build | exit 0
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+A3 page static FAIL (exit 0); runtime mismatch detected: priority=42
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+A3 form static PASS 2 $ vue-tsc --noEmit
+resources/js/Pages/Tasks/Index.vue(6,59): error TS2345: Argument of type '{ title: string; }' is not assignable to parameter of type '{ title: string; priority: string; } | (() => { title: string; priority: string; })'.
+  Property 'priority' is missing in type '{ title: string; }' but required in type '{ title: string; priority: string; }'.
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+laravel | bun run build | exit 0
+laravel | node <repo>/research/profile-a/experiments/browser.mjs <copy>/laravel http://127.0.0.1:45180 a3 | exit 0
+PASS a3 browser
+PASS A3 HTTP legacy/required/invalid/create/complete/restart
+PASS A3 schema/migration/rollback
+EVIDENCE {"finishDigest": "9f56389a3071967f07fff765a82c43315fe008f01f19069f276b5a3df933c0a9", "generatedFiles": ["components.d.ts", "resources/js/actions/App/Http/Controllers/TaskController.ts", "resources/js/routes/tasks/index.ts"], "manualFiles": ["app/Http/Controllers/TaskController.php", "database/migrations/2026_11_30_000002_add_priority.php", "resources/js/Pages/Tasks/Index.vue", "resources/js/Pages/Tasks/Show.vue", "resources/js/types.ts"], "replaySeconds": 13.847, "stage": "a3", "startDigest": "8f8a32e03f1475b1b45b35d36048831dd84753388f8544dfaaea6d4f50d13a9f", "variant": "laravel"}
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+A4 stale route static PASS 2 $ vue-tsc --noEmit
+resources/js/Pages/Tasks/Index.vue(4,10): error TS2614: Module '"../../routes/tasks"' has no exported member 'show'. Did you mean to use 'import show from "../../routes/tasks"' instead?
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+laravel | bun run build | exit 0
+laravel | bun run build | exit 0
+laravel | node <repo>/research/profile-a/experiments/browser.mjs <copy>/laravel http://127.0.0.1:45180 a4-missing laravel | exit 0
+Expected runtime diagnostic: undefined.toString in Wayfinder
+PASS a4-missing browser
+A4 missing parameter static FAIL (exit 0); runtime diagnostic PASS
+laravel | php artisan wayfinder:generate --skip-database | exit 0
+laravel | bun run build | exit 0
+laravel | node <repo>/research/profile-a/experiments/browser.mjs <copy>/laravel http://127.0.0.1:45180 a4 | exit 0
+PASS a4 browser
+laravel | node <repo>/research/profile-a/experiments/browser.mjs <copy>/laravel http://127.0.0.1:45180 a4-restart | exit 0
+PASS a4-restart browser
+PASS A4 rename/redirect/old 404/restart
+EVIDENCE {"finishDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b", "generatedFiles": ["resources/js/actions/App/Http/Controllers/TaskController.ts", "resources/js/routes/tasks/index.ts", "resources/js/routes/work/index.ts"], "manualFiles": ["app/Http/Controllers/TaskController.php", "resources/js/Pages/Tasks/Index.vue", "routes/web.php"], "replaySeconds": 20.419, "stage": "a4", "startDigest": "9f56389a3071967f07fff765a82c43315fe008f01f19069f276b5a3df933c0a9", "variant": "laravel"}
+A5 CLI php artisan migrate:status --no-interaction before=0 failed=1 after=0 endpoint=ENOENT restore=DB_HOST
+laravel | php tests/profile-probe.php identity | exit 0
+PASS A5 validation/missing/diagnosis/repair
+EVIDENCE {"finishDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b", "generatedFiles": [], "manualFiles": [], "replaySeconds": 1.664, "stage": "a5", "startDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b", "variant": "laravel"}
+A5 laravel PASS; replay elapsed 50.201 s (not feature development time)
+Frozen tool versions PASS
+A2 digest nuxt b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a
+nuxt | bun install --frozen-lockfile | exit 0
+nuxt | bun run build | exit 0
+nuxt | bun run typecheck | exit 0
+nuxt | bun audit | exit 0
+Frozen versions and lock digests PASS
+EVIDENCE {"finishDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a", "generatedFiles": [], "manualFiles": [], "replaySeconds": 11.829, "stage": "prepare", "startDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a", "variant": "nuxt"}
+nuxt | node tests/profile-probe.mjs identity | exit 0
+nuxt | node bin/migrate.mjs up | exit 0
+nuxt | node bin/migrate.mjs up | exit 0
+nuxt | node bin/migrate.mjs down | exit 0
+nuxt | node bin/migrate.mjs up | exit 0
+nuxt | bun run build | exit 0
+A3 page static PASS 2 $ nuxt typecheck
+ℹ Nuxt Icon server bundle mode is set to local
+app/pages/tasks/[id].vue(28,52): error TS2339: Property 'trim' does not exist on type 'number'.
+A3 form static PASS 2 $ nuxt typecheck
+ℹ Nuxt Icon server bundle mode is set to local
+app/pages/tasks/index.vue(4,61): error TS2345: Argument of type '{ title: string; }' is not assignable to parameter of type '{ title: string; priority: string; }'.
+  Property 'priority' is missing in type '{ title: string; }' but required in type '{ title: string; priority: string; }'.
+nuxt | bun run build | exit 0
+nuxt | node <repo>/research/profile-a/experiments/browser.mjs <copy>/nuxt http://127.0.0.1:45180 a3 | exit 0
+PASS a3 browser
+PASS A3 HTTP legacy/required/invalid/create/complete/restart
+PASS A3 schema/migration/rollback
+EVIDENCE {"finishDigest": "4cff8d862a63765b0250fc16e16061dc85610c07a0fe38cfa17dae2b0b8914ca", "generatedFiles": [], "manualFiles": ["app/pages/tasks/[id].vue", "app/pages/tasks/index.vue", "migrations/202611300002_add_priority.js", "server/api/tasks/index.post.ts", "server/utils/database.ts", "server/utils/title.ts"], "replaySeconds": 22.557, "stage": "a3", "startDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a", "variant": "nuxt"}
+A4 stale route static PASS 2 $ nuxt typecheck
+ℹ Nuxt Icon server bundle mode is set to local
+app/pages/tasks/index.vue(16,22): error TS2345: Argument of type '{ name: "tasks-id"; params: { id: number; }; }' is not assignable to parameter of type 'RouteLocationRaw | null | undefined'.
+  Types of property 'name' are incompatible.
+    Type '"tasks-id"' is not assignable to type '"tasks" | "work-id" | undefined'.
+app/pages/tasks/index.vue(46,19): error TS2322: Type '{ name: "tasks-id"; params: { id: number; }; }' is not assignable to type 'RouteLocationRaw | undefined'.
+  Types of property 'name' are incompatible.
+    Type '"tasks-id"' is not assignable to type '"tasks" | "work-id" | undefined'.
+nuxt | bun run build | exit 0
+A4 missing parameter static PASS 2 $ nuxt typecheck
+ℹ Nuxt Icon server bundle mode is set to local
+app/pages/tasks/index.vue(46,19): error TS2322: Type '{ name: "work-id"; params: {}; }' is not assignable to type 'RouteLocationRaw | undefined'.
+  Types of property 'params' are incompatible.
+    Property 'id' is missing in type '{}' but required in type '{ id: string | number; }'.
+nuxt | bun run build | exit 0
+nuxt | node <repo>/research/profile-a/experiments/browser.mjs <copy>/nuxt http://127.0.0.1:45180 a4 | exit 0
+PASS a4 browser
+nuxt | node <repo>/research/profile-a/experiments/browser.mjs <copy>/nuxt http://127.0.0.1:45180 a4-restart | exit 0
+PASS a4-restart browser
+PASS A4 rename/redirect/old 404/restart
+EVIDENCE {"finishDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7", "generatedFiles": [], "manualFiles": ["app/pages/tasks/[id].vue", "app/pages/tasks/index.vue", "app/pages/work/[id].vue", "server/middleware/02-retired-task-page.ts"], "replaySeconds": 22.14, "stage": "a4", "startDigest": "4cff8d862a63765b0250fc16e16061dc85610c07a0fe38cfa17dae2b0b8914ca", "variant": "nuxt"}
+A5 CLI node bin/migrate.mjs up before=0 failed=1 after=0 endpoint=ENOENT restore=PROFILE_DB_HOST
+nuxt | node tests/profile-probe.mjs identity | exit 0
+PASS A5 validation/missing/diagnosis/repair
+EVIDENCE {"finishDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7", "generatedFiles": [], "manualFiles": [], "replaySeconds": 1.146, "stage": "a5", "startDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7", "variant": "nuxt"}
+A5 nuxt PASS; replay elapsed 60.471 s (not feature development time)
+Frozen starter and A1/A2 source digests PASS

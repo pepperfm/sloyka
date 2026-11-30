@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from gate_runner import run_gate, RunnerShutdownUnconfirmed
+from gate_runner import run_gate, RunnerShutdownUnconfirmed, failure_summary
 
 
 CHILD = """
@@ -80,6 +80,13 @@ class GateRunnerTest(unittest.TestCase):
         message = "RuntimeError: Postgres shutdown not confirmed; retained owned directory: example"
         with self.assertRaises(RunnerShutdownUnconfirmed):
             run_gate([sys.executable, "-c", "import sys; print(sys.argv[1], file=sys.stderr); sys.exit(1)", message])
+
+    def test_failure_summary_never_copies_private_output(self):
+        result = subprocess.CompletedProcess([], 1, "tasks | composer --no-cache audit --locked | exit 100\ncurl error 28 private-value", "Traceback secret-value")
+        self.assertEqual(failure_summary(result), "registry/network failure; last failing command composer --no-cache audit, exit 100")
+        self.assertNotIn("private-value", failure_summary(result))
+        result = subprocess.CompletedProcess([], 1, "", "RuntimeError: composer audit exited 100, expected 0")
+        self.assertEqual(failure_summary(result), "child failure; composer audit exit 100, expected 0")
 
     def test_normal_exit_preserves_captured_result(self):
         result = run_gate([sys.executable, "-c", "import sys; print('out'); print('err', file=sys.stderr); sys.exit(3)"])

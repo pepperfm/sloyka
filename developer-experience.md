@@ -590,4 +590,12 @@ public function test_user_can_create_task(): void
 
 ### Evidence границы M3 / M4
 
-Change-driven tests доказывают, что после regeneration добавленное обязательное поле ломает form initializer, rename — route caller, изменение scalar — аргумент route(), удаление поля — Vue template. Мутации ID и completed изолируют compile-time проверку: не доказывают полную работоспособность изменённого PHP приложения. Не считать repair TS-потребителя завершённой бизнес-фичей при будущем сравнении M4. Nullable/optional отвергаются до записи, serializer-only drift выявляется actual JSON/TS fixture. Manual и generated files учитываются отдельно; no framework logging, M4 пока не начат.
+Change-driven tests доказывают, что после regeneration добавленное обязательное поле ломает form initializer, rename — route caller, изменение scalar — аргумент route(), удаление поля — Vue template. Мутации ID и completed изолируют compile-time проверку: не доказывают полную работоспособность изменённого PHP приложения. Не считать repair TS-потребителя завершённой бизнес-фичей при будущем сравнении M4. Nullable/optional отвергаются до записи, serializer-only drift выявляется actual JSON/TS fixture. Manual и generated files учитываются отдельно; no framework logging. M4 проверяет эти гарантии на полном изменении приложения.
+
+### Реализованный M4 DX
+
+PHP сохраняет контроль над HTTP/DI, native DBAL используется без обязательных Model/Repository. Config читается лениво, миграции отдельно под owner role, типы генерируются без подключения к БД. В A3 framework обнаружил server→page drift и missing form initializer; A4 обнаружил stale route и missing parameter. Laravel + Inertia/Wayfinder в проверенной конфигурации не поймал page scalar drift и missing route parameter статикой; оба выявлены runtime. Nuxt/Nitro поймал все эти негативные сценарии штатными TS tools, но для реального HTTP 404 старой SPA страницы нужен дополнительный middleware. Manual route string в framework TaskPageRenderer также был пойман браузером, не typecheck.
+
+Файлы, декларации, exact diagnostics, ограничения и текущий вывод: [evaluation](research/evaluation.md). Нет доказательства выигрыша по времени разработки: replay timings включают install/build/test, интервалы A1/A2 пересекались, активное время и pauses не измерены. Предварительная рекомендация narrow; личный DX оценивается пользователем через [walkthrough](research/profile-a/walkthrough.md), решение Milestone A отдельное.
+
+Техническая приёмка M4: два независимых strict M4 PASS 30.11.2026. Субъективный DX не измерялся; дальнейшее решение остаётся отдельной задачей Milestone A.

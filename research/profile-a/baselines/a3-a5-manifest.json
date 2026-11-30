@@ -1,0 +1,157 @@
+{
+  "framework": {
+    "a3": {
+      "finishDigest": "51130d304666bbc61362ba566fa46da5a523c1d3fd42daf7a9fb5119a9c59093",
+      "generatedFiles": [
+        "src/generated/contracts.ts"
+      ],
+      "manualFiles": [
+        "migrations/Version20261130000200.php",
+        "src/CreateTaskInput.php",
+        "src/IndexProps.php",
+        "src/Pages/Tasks/Index.vue",
+        "src/Pages/Tasks/Show.vue",
+        "src/ShowProps.php",
+        "src/TaskController.php",
+        "src/TaskData.php",
+        "src/TaskStore.php"
+      ],
+      "stage": "a3",
+      "startDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321",
+      "variant": "framework"
+    },
+    "a4": {
+      "finishDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189",
+      "generatedFiles": [
+        "src/generated/routes.ts"
+      ],
+      "manualFiles": [
+        "routes.php",
+        "src/Pages/Tasks/Index.vue",
+        "src/TaskController.php",
+        "src/TaskPageRenderer.php",
+        "type-exports.php"
+      ],
+      "stage": "a4",
+      "startDigest": "51130d304666bbc61362ba566fa46da5a523c1d3fd42daf7a9fb5119a9c59093",
+      "variant": "framework"
+    },
+    "a5": {
+      "finishDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189",
+      "generatedFiles": [],
+      "manualFiles": [],
+      "stage": "a5",
+      "startDigest": "9173208a1f300dad5fde92e4a1accd95d1fd22efde3d1f1ec65e1efac6989189",
+      "variant": "framework"
+    },
+    "prepare": {
+      "finishDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321",
+      "generatedFiles": [],
+      "manualFiles": [],
+      "stage": "prepare",
+      "startDigest": "bf98d99736a0db67461296d4bcce111fa7c48e4e1bdfb2007e11f2e9e6da8321",
+      "variant": "framework"
+    }
+  },
+  "laravel": {
+    "a3": {
+      "finishDigest": "9f56389a3071967f07fff765a82c43315fe008f01f19069f276b5a3df933c0a9",
+      "generatedFiles": [
+        "components.d.ts",
+        "resources/js/actions/App/Http/Controllers/TaskController.ts",
+        "resources/js/routes/tasks/index.ts"
+      ],
+      "manualFiles": [
+        "app/Http/Controllers/TaskController.php",
+        "database/migrations/2026_11_30_000002_add_priority.php",
+        "resources/js/Pages/Tasks/Index.vue",
+        "resources/js/Pages/Tasks/Show.vue",
+        "resources/js/types.ts"
+      ],
+      "stage": "a3",
+      "startDigest": "8f8a32e03f1475b1b45b35d36048831dd84753388f8544dfaaea6d4f50d13a9f",
+      "variant": "laravel"
+    },
+    "a4": {
+      "finishDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b",
+      "generatedFiles": [
+        "resources/js/actions/App/Http/Controllers/TaskController.ts",
+        "resources/js/routes/tasks/index.ts",
+        "resources/js/routes/work/index.ts"
+      ],
+      "manualFiles": [
+        "app/Http/Controllers/TaskController.php",
+        "resources/js/Pages/Tasks/Index.vue",
+        "routes/web.php"
+      ],
+      "stage": "a4",
+      "startDigest": "9f56389a3071967f07fff765a82c43315fe008f01f19069f276b5a3df933c0a9",
+      "variant": "laravel"
+    },
+    "a5": {
+      "finishDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b",
+      "generatedFiles": [],
+      "manualFiles": [],
+      "stage": "a5",
+      "startDigest": "7a55894a1f0e2d82e7c653e606ad3889ce1527d4e4e86819f51a2152d20cb52b",
+      "variant": "laravel"
+    },
+    "prepare": {
+      "finishDigest": "8f8a32e03f1475b1b45b35d36048831dd84753388f8544dfaaea6d4f50d13a9f",
+      "generatedFiles": [
+        "resources/js/actions/App/Http/Controllers/TaskController.ts",
+        "resources/js/routes/tasks/index.ts"
+      ],
+      "manualFiles": [],
+      "stage": "prepare",
+      "startDigest": "d838eed8bbc4c126e88ac4cb5dae8019f894e9fe556598a044e160bb00d2e70b",
+      "variant": "laravel"
+    }
+  },
+  "nuxt": {
+    "a3": {
+      "finishDigest": "4cff8d862a63765b0250fc16e16061dc85610c07a0fe38cfa17dae2b0b8914ca",
+      "generatedFiles": [],
+      "manualFiles": [
+        "app/pages/tasks/[id].vue",
+        "app/pages/tasks/index.vue",
+        "migrations/202611300002_add_priority.js",
+        "server/api/tasks/index.post.ts",
+        "server/utils/database.ts",
+        "server/utils/title.ts"
+      ],
+      "stage": "a3",
+      "startDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a",
+      "variant": "nuxt"
+    },
+    "a4": {
+      "finishDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7",
+      "generatedFiles": [],
+      "manualFiles": [
+        "app/pages/tasks/[id].vue",
+        "app/pages/tasks/index.vue",
+        "app/pages/work/[id].vue",
+        "server/middleware/02-retired-task-page.ts"
+      ],
+      "stage": "a4",
+      "startDigest": "4cff8d862a63765b0250fc16e16061dc85610c07a0fe38cfa17dae2b0b8914ca",
+      "variant": "nuxt"
+    },
+    "a5": {
+      "finishDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7",
+      "generatedFiles": [],
+      "manualFiles": [],
+      "stage": "a5",
+      "startDigest": "dbd326fd2d4cbb4d9875b6d39409b55b913aff7af35f5babbb08b06cac6e43e7",
+      "variant": "nuxt"
+    },
+    "prepare": {
+      "finishDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a",
+      "generatedFiles": [],
+      "manualFiles": [],
+      "stage": "prepare",
+      "startDigest": "b1457f440ccb86f643c039d86de3cb49ca4677f5d5cc07c813b309244789103a",
+      "variant": "nuxt"
+    }
+  }
+}

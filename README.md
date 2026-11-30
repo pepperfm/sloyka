@@ -2,7 +2,7 @@
 
 Экспериментальный модульный PHP-first фреймворк: явная композиция приложения, серверные маршруты и нативные типы HTTP. Vue и Nuxt UI работают как опциональный frontend, а не обязательные зависимости ядра.
 
-**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. Не production-ready, не опубликованный пакет.
+**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A требует отдельного решения. Не production-ready, не опубликованный пакет.
 
 ## Что уже работает
 
@@ -12,6 +12,7 @@
 - **Minimal HTTP:** самостоятельный Composer-проект без БД, frontend и dev-зависимостей.
 
 - **Frontend/Session:** optional Inertia page renderer, Vite assets, native files session/CSRF, Vue/Nuxt UI tasks example.
+- **Database:** опциональный native Doctrine DBAL Connection с явным lifecycle, PostgreSQL и Doctrine Migrations (dev/CLI); Tasks сохраняет данные между запросами и перезапусками.
 - **Types (dev-only):** явные PHP DTO, generated PageMap и named routes; фактические Vue-страницы используют generated TS, production не загружает генератор.
 
 ## Быстрый старт
@@ -43,7 +44,7 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 
 ## Vue/Nuxt UI example
 
-[examples/tasks](examples/tasks/README.md) — PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite.
+[examples/tasks](examples/tasks/README.md) — PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. PostgreSQL хранит задачи, сессия только flash/CSRF. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite.
 
 ## Проверка
 
@@ -63,7 +64,7 @@ Core-only содержит 5 runtime-пакетов, HTTP — 21; оба без 
 python3 tooling/verify-m2.py
 ```
 
-Проверяет strict M1, clean Frontend-only (22 пакета, без Session/Validator) и Tasks (29), build/typecheck/audit, отдельный prebuilt runtime и production/dev Chromium. Требуются свободные loopback порты 45173/45174, доступ к package registries/audits, Python 3 и Bash/POSIX. Браузер обязателен. Локальные build/vendor/node_modules не используются.
+Проверяет strict M1, clean Frontend-only (22 пакета, без Session/Validator) и Tasks (33 с M4; исторический M2 — 29), build/typecheck/audit, отдельный prebuilt runtime и production/dev Chromium. Требуются свободные loopback порты 45173/45174, доступ к package registries/audits, Python 3 и Bash/POSIX. Браузер обязателен. Локальные build/vendor/node_modules не используются.
 
 ## Typed contracts (M3)
 
@@ -81,19 +82,35 @@ bun run typecheck
 
 PHP задаёт DTO, page registry и named routes. Генератор работает только в dev, читает frozen declarations без runtime container и сохраняет три TS-файла в `src/generated`. Generated TS коммитится. Для deployment собрать assets в dev/build окружении, а PHP runtime установить отдельно с `composer install --no-dev`. Не копировать dev vendor. Поддерживаемый профиль, примеры и ограничения: [M3 typed contracts](docs/m3-types.md).
 
-Полный strict M3 из корня (те же prerequisites, что M2; для PHP-CS-Fixer на PHP 8.6 использовать совместимый PHP 8.5 через `PHP_CS_FIXER_PHP_DIR`):
+Исторический strict M3 из неизменяемого архива (runner сам извлекает commit) (те же prerequisites, что M2; для PHP-CS-Fixer на PHP 8.6 использовать совместимый PHP 8.5 через `PHP_CS_FIXER_PHP_DIR`):
 
 ```sh
-python3 -B tooling/verify-m3.py
+python3 -B tooling/verify-historical-m3.py
 ```
 
 Проверяет committed generated output до регенерации, две независимые dev-установки, frozen runtime/dev graphs, negative controls, actual PHP/TS JSON и route parity, mutation tests и весь strict M2 с браузером. Исходные locks/generated TS не изменяются.
+
+## PostgreSQL и профиль A (M4)
+
+Опциональный [DatabaseModule](docs/m4-database.md) предоставляет native DBAL Connection, ленивую конфигурацию и явное завершение lifecycle. Миграции выполняются отдельно под owner role, HTTP под runtime role. Cold PHP→TS generation не требует БД. Для приложения см. [Tasks](examples/tasks/README.md).
+
+Полная проверка из корня:
+
+```sh
+python3 -B tooling/verify-m4.py
+```
+
+Нужны PostgreSQL 17.12 CLI (initdb/postgres/pg_ctl/psql), PHP 8.6.0 и совместимый PHP для CS Fixer, Composer 2.11.1, Bun 1.4.5, Node 24.22.1, Chromium и доступ к fresh audits. Точные версии Profile A: [manifest](research/profile-a/manifest.json). Указать `PLAYWRIGHT_BROWSERS_PATH` при использовании существующего Chromium cache; для текущей среды `PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin`. Runner создаёт свои private Unix socket clusters и loopback servers; global DB не используется. Порты 45173/45174/45180 должны быть свободны. Никаких skip при отсутствии prerequisites.
+
+M4 объединяет DB-only, актуальные no-DB/Tasks consumers, types, M1/M2 browser/prebuilt, неизменяемый исторический M3, сравнение трёх A2 приложений и replay A3–A5. [Сравнение и ограничения](research/evaluation.md), [ручная оценка DX](research/profile-a/walkthrough.md). Профиль A не включает полноценную auth/ownership, SSR и очереди; он не доказывает пригодность для production.
 
 ## Документация
 
 | Документ | Назначение |
 | --- | --- |
 | [Рабочий API M1](docs/m1-runtime.md) | Модули, routes, middleware, ошибки и диагностика |
+| [DatabaseModule M4](docs/m4-database.md) | PostgreSQL, native DBAL, миграции и lifecycle |
+| [Profile A evaluation](research/evaluation.md) | Framework / Laravel / Nuxt, evidence и ограничения |
 | [Typed contracts M3](docs/m3-types.md) | Dev-only генератор, PHP/Vue contracts и строгий gate |
 | [Рабочий API M2](docs/m2-runtime.md) | Frontend, Session, form/CSRF, протокол и проверка |
 | [Tasks example](examples/tasks/README.md) | Vue, Nuxt UI, Vite dev/build |
@@ -107,6 +124,6 @@ python3 -B tooling/verify-m3.py
 
 ## Текущие границы
 
-M2 реализует ограниченный Inertia-протокол и native files session/CSRF. M3 поддерживает только доказанный профиль PHP→TS, не произвольный PHP/PHPDoc, не автоматическую валидацию и авторизацию. Не реализованы auth, ORM/DB, CLI/Queue, SSR, subrequests, streaming и persistent workers. Trusted proxies и HTTP method override не поддерживаются. Проверен PHP cli-server, не Linux/PHP-FPM deployment. Встроенного логирования нет.
+M2 реализует ограниченный Inertia-протокол и native files session/CSRF. M3 поддерживает только доказанный профиль PHP→TS, не произвольный PHP/PHPDoc, не автоматическую валидацию и авторизацию. M4 реализует optional DBAL/PostgreSQL, не ORM. Не реализованы auth, общий CLI/Queue, SSR, subrequests, streaming и persistent workers. Trusted proxies и HTTP method override не поддерживаются. Проверен PHP cli-server, не Linux/PHP-FPM deployment. Встроенного логирования нет.
 
 Пакетные имена, версия 0.1.0 и Composer license proprietary пока технические локальные значения. Публикация, окончательная лицензия и обещание стабильного API не согласованы.
