@@ -51,20 +51,20 @@ Research Active Summary относится к M0 DI/HTTP и не перенос�
   - Logging: none.
   - Приёмка: безопасный воспроизводимый setup/cleanup, immutable acceptance spec до реализации контролей.
 
-- [ ] Task 2: Standalone DBAL 4 + PDO PostgreSQL spike. (depends on 1)
+- [x] Task 2: Standalone DBAL 4 + PDO PostgreSQL spike. (depends on 1)
   - Files: research/spikes/m4/dbal/{composer.json,composer.lock,probe.php,verify.*}.
   - Проверить актуальные стабильные upstream docs/releases/API, clean install/platform/audit, PHP ^8.5/8.6 и pdo_pgsql. Actual driver bool, bigint safe/unsafe, numeric precision, timestamps/timezone, null, parameter binding/types, injection-like literal. Commit/rollback on exception, nested savepoints, SQLSTATE constraint violations, failed transaction recovery, close/reconnect, no credential leakage. Native API, без обёртки над драйвером.
   - Logging: none.
   - Приёмка: реальные SQL assertions и negative tests, exact versions/graphs/types, platform/audit без bypass.
 
-- [ ] Task 3: Doctrine Migrations standalone spike. (depends on 2)
+- [x] Task 3: Doctrine Migrations standalone spike. (depends on 2)
   - Files: research/spikes/m4/migrations/{composer.json,composer.lock,fixtures,verify.*}.
   - Latest compatible stable, совместимость DBAL и lock graph. Native configuration/DependencyFactory или штатный CLI без полного Symfony/Laravel; explicit paths, isolated metadata table. Up/down/up, status, повторный migrate, empty DB, rollback failed DDL/data migration, constraint checks. Runtime/CLI split, migrations не нужны no-dev app. Проверить exit codes и cleanup только owned DB.
   - Logging: none.
   - Приёмка: реальные миграции, reverse/failure behavior, обоснованное opt-in подключение.
 
-- [ ] Task 4: Lifecycle seam, regression baseline и ADR 0006. (depends on 2,3)
-  - Files: research/spikes/m4/README.md, docs/adr/0006-database.md, tests/Fixtures/Database/.
+- [x] Task 4: Lifecycle seam, regression baseline и ADR 0006. (depends on 2,3)
+  - Files: research/spikes/m4/README.md, docs/adr/0006-database.md, research/spikes/m4/lifecycle/ (standalone proof до появления root DBAL; постоянные tests/Fixtures/Database/ — после Task 5).
   - Actual ApplicationBuilder::declare/build/get, lazy DI factory Connection, отсутствие DSN/password в metadata/debug/error, независимость two applications, close в explicit entrypoint finally без изменения Core/HTTP API, failed connect/transaction/error behavior. Проверить HttpEntrypoint::serve/handle и единственную aroundPreparedResponse closure: соединение не разрешается ради cleanup при host reject/CSRF reject/static asset, закрывается только если создано, незавершённая транзакция rollback до close, ошибки cleanup остаются внутри safe error boundary. Не добавлять глобальный application singleton или mandatory request scope. router.php сейчас bootstrap-ит приложение ради HostPolicy: доказать отсутствие DB I/O на static assets и сохранить безопасный fallback. Минимальный owner packages/database с Core/DBAL/ext-pdo_pgsql; migrations отдельный opt-in dev/CLI, не mandatory dependency. Измерить graph delta, определить migration ownership и cold generation seam с config отсутствующей в dev CLI, без второго registry. Проверить TaskApplication::configure($root)->declare() из bin/types-generate и tests/Fixtures/Types/Fixture.php; runtime и CLI одинаковые page/route metadata, не подставлять рабочий DSN, не записывать connection config в frozen metadata. Проверить throwing sentinel на Connection, controller/store, и отсутствующий env/недоступную БД; не вводить вторую композицию. Зафиксировать historical M3 gate и current M4 regression coverage. Если DBAL/lifecycle не доказаны — остановить checkpoint.
   - Logging: none.
   - Приёмка: ADR содержит proved profile, lifecycle и dependency boundaries; все spike gates PASS, M3 baseline неизменён.

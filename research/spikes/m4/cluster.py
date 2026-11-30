@@ -15,7 +15,7 @@ VARIANTS = ("framework", "laravel", "nuxt")
 
 def clean_env():
     return {k: v for k, v in os.environ.items()
-            if not k.startswith(("PG", "M4_DB_")) and k not in
+            if not k.startswith(("PG", "M4_DB_", "M4_OTHER_", "M4_FAIL_MIGRATION")) and k not in
             ("DATABASE_URL", "DB_URL", "DB_HOST", "DB_PORT", "DB_DATABASE", "DB_USERNAME", "DB_PASSWORD")}
 
 
