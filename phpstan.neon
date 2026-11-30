@@ -15,8 +15,12 @@ parameters:
         - examples/tasks/router.php
         - examples/tasks/type-exports.php
         - examples/tasks/bin/types-generate
+        - examples/tasks/bin/migrate
+        - examples/tasks/migrations
+        - examples/tasks/config
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)
             - tests/Fixtures/Distribution/frontend-only/vendor (?)
+            - tests/Fixtures/Distribution/database-only/vendor (?)
     tmpDir: .phpstan.cache

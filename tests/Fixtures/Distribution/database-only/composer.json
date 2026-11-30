@@ -1,0 +1,40 @@
+{
+    "name": "pepperfm/framework-database-only-fixture",
+    "description": "Isolated PostgreSQL consumer contract",
+    "type": "project",
+    "require": {
+        "php": "^8.5",
+        "pepperfm/framework-database": "0.1.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../../../packages/core",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-core": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../../../packages/database",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-database": "0.1.0"
+                }
+            }
+        }
+    ],
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "license": "proprietary"
+}

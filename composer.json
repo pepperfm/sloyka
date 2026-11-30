@@ -3,8 +3,10 @@
     "description": "Framework development harness",
     "type": "project",
     "require-dev": {
+        "doctrine/migrations": "^3.10",
         "friendsofphp/php-cs-fixer": "^3.95",
         "pepperfm/framework-core": "0.1.0",
+        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-frontend": "0.1.0",
         "pepperfm/framework-http": "0.1.0",
         "pepperfm/framework-routing": "0.1.0",
@@ -78,6 +80,17 @@
                 "reference": "config",
                 "versions": {
                     "pepperfm/framework-types": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/database",
+            "options": {
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-database": "0.1.0"
                 }
             }
         }

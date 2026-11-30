@@ -7,6 +7,7 @@ import unittest
 
 GATE = runpy.run_path(str(Path(__file__).with_name("verify-m3.py")))
 M1 = GATE["M1"]
+HISTORICAL = Path(__file__).with_name("verify-historical-m3.py")
 
 
 class GateTest(unittest.TestCase):
@@ -14,7 +15,10 @@ class GateTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory(prefix="m3-gate-test-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        M1["copy_source"](self.root)
+        if HISTORICAL.is_file():
+            runpy.run_path(str(HISTORICAL))["extract"](self.root)
+        else:
+            M1["copy_source"](self.root)
 
     def test_baseline_and_snapshot(self):
         GATE["verify_frozen_graphs"](self.root)

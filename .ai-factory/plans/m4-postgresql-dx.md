@@ -73,25 +73,25 @@ Research Active Summary относится к M0 DI/HTTP и не перенос�
 
 ### Фаза 2 — DatabaseModule и миграции
 
-- [ ] Task 5: Database package / explicit configuration. (depends on 4)
+- [x] Task 5: Database package / explicit configuration. (depends on 4)
   - Files: packages/database/composer.json, src/DatabaseConfig.php, src/DatabaseModule.php (имена по ADR), root composer manifests/locks, tests/Contract/Database/.
   - Native DBAL Connection DI binding; readonly validated config, explicit driver/host/socket/port/database/user/password without ambiguous URL parsing, sensitive params redacted, no env reads/network during register/declare. No global state/facade/ORM/Repository base. Module depends on Core only, binding provenance/override policy per Core rules; invalid config fails clearly. Secret config runtime only, no metadata export; явные __debugInfo/redaction и sensitive parameters там, где это требуется. Проверить var_dump, exception text из CLI и HTTP, invalid port/host/socket combinations, отсутствие секретов в definition inspection; не обещать sandbox доверенного PHP. Update architecture guard, allowed path repos, dev harness lint/style/PHPStan. Keep previous versions unless proven conflict.
   - Logging: none.
   - Приёмка: DI tests, no-DB declaration sentinel, bad config and duplicate/override checks; no changes to no-DB runtime graph.
 
-- [ ] Task 6: Connection lifecycle and DB-only consumer. (depends on 5)
+- [x] Task 6: Connection lifecycle and DB-only consumer. (depends on 5)
   - Files: packages/database/src/, tests/Fixtures/Distribution/database-only/, tests/Contract/Database/, tooling/verify-m1.py or shared helpers.
   - Native Connection directly, prove lazy creation, one per application graph, independent config, explicit close on success/throw, no unfinished transaction across operation; no persistent worker claim. Native exception handling at HTTP boundary, safe 500 and no leaked credentials/SQL values. Consumer own mirrored vendor/no root fallback; require ext only for DB consumer; frozen install/validate/platform/audit, exact runtime graph. Actual DB and rollback, no connection in Core-only. Unit suite остаётся исполнимой без DB credentials; отдельный обязательный integration suite/runner с explicit owned endpoint, отсутствие БД = fail этой стадии, не skip. Root phpunit.xml не должен автоматически обнаруживать standalone control tests; PHPStan/fixer/lint анализируют owned Database/CLI/test paths, не vendor чужих стеков.
   - Logging: none.
   - Приёмка: DB-only independent install and tests, failure cleanup, preserved 5/21/22 Core/HTTP/Frontend-only graphs.
 
-- [ ] Task 7: Optional migrations entrypoint and schema. (depends on 3,5,6)
+- [x] Task 7: Optional migrations entrypoint and schema. (depends on 3,5,6)
   - Files: examples/tasks/migrations/, migration config and bin/migrate or upstream CLI, composer require-dev as needed, tests/Integration/Database/.
   - Schema id identity positive JS-safe wire mapping, title 1–120, completed default false, created_at timestamptz/UTC; deterministic fixtures 20, explicit seed/reset only test tooling. Same connection config/native API, no duplicate secrets or root vendor. До миграции Tasks в Task9 добавить самостоятельный CLI config/fixture, не менять прежний runtime bootstrap; dev stage готовит schema в отдельной БД, runtime --no-dev её только использует, не запускает миграции. Не копировать migrations/config/env в prebuilt HTTP consumer; при отсутствии schema безопасный отказ, никаких auto-create. Validate up/down/up and failed migration rollback with metadata; no destructive normal startup; no dev migration package in runtime. No generic runner if upstream sufficient.
   - Logging: none.
   - Приёмка: fresh schema/fixture/constraint tests, migration rollback, no auto schema side effects, exact CLI errors.
 
-- [ ] Task 8: Current graph and regression infrastructure. (depends on 5–7)
+- [x] Task 8: Current graph and regression infrastructure. (depends on 5–7)
   - Files: tooling/verify-*.py, tooling/test-*.py, tests/Fixtures/Distribution/m4-graphs.json.
   - Preserve frozen M3 at 5ae2ea4; explicit M4 graph manifest root/DB-only/Tasks planned delta, separate dev/runtime (migration and generator only dev), exact versions/historical comparison. No silent baseline rewrite. Audit all hard-coded PACKAGES/TASKS_GRAPH/expected counts, copy_source allowlists, verify_architecture, verify_manifest_paths, verify_sapi, verify-m2.py prebuilt_sapi/report_contract and verify-types.py independent installs. Include database-only and migrations sources, exclude actual DB state/credentials/cache. В Task8 Tasks ещё session-backed: сохранить его текущий graph до Task9, root dev delta уже проверить, затем в Task9 одновременно обновить Tasks graph и все зависимые проверки (не оставлять checkpoint со сломанным runner). Historical M3 проверять архивный tracked tree по полному commit ID, проверять archive contents/digest и read-only source; current gates не должны требовать сравнения изменившегося root lock с историческим. Reusable disposable cluster helper from Task1, ownership negative tests, ports/timeouts/cancellation; same PostgreSQL version for all variants. Current M1/M2 checks for unchanged modules still run; historical M3 runner executes immutable snapshot with explicit browser cache and compatible toolchain, no root vendor/nested process leak. Document historical vs current-code gates, no duplicate runner.
   - Logging: none.

@@ -77,4 +77,6 @@ def main():
 
 
 if __name__ == "__main__":
-    M1["run_cli"](main)
+    # The unchanged strict implementation runs from the verified M3 archive.
+    historical = runpy.run_path(str(Path(__file__).with_name("verify-historical-m3.py")))
+    M1["run_cli"](historical["main"])

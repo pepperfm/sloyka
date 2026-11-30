@@ -78,6 +78,17 @@
                     "pepperfm/framework-types": "0.1.0"
                 }
             }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/database",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-database": "0.1.0"
+                }
+            }
         }
     ],
     "autoload": {
@@ -93,6 +104,8 @@
     },
     "license": "proprietary",
     "require-dev": {
+        "doctrine/migrations": "^3.10",
+        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-types": "0.1.0"
     }
 }

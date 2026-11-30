@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
 TASKS = Path("examples/tasks")
-PACKAGES = ("core", "http", "routing", "frontend", "session", "types")
+PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database")
 CORE_GRAPH = {
     "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
@@ -243,7 +243,7 @@ def verify_manifest_paths(cwd, root):
             check(package.get(field) == source.get(field),
                   f"{name}: local manifest drift ({field}) in {cwd}; refresh lock explicitly")
     runtime = {p["name"] for p in lock["packages"]}
-    check("pepperfm/framework-types" not in runtime and "spatie/typescript-transformer" not in runtime,
+    check(not {"pepperfm/framework-types", "spatie/typescript-transformer", "doctrine/migrations"} & runtime,
           f"Dev-only types in runtime lock: {cwd}")
     check(local == set(repositories), f"Missing locked local packages in {cwd}: {set(repositories) - local}")
 
@@ -252,13 +252,14 @@ def verify_no_dev_autoload(cwd, env):
     code = r"""
 require 'vendor/autoload.php';
 foreach ([Framework\Types\ContractGenerator::class,
-          Spatie\TypeScriptTransformer\TypeScriptTransformer::class] as $class) {
+          Spatie\TypeScriptTransformer\TypeScriptTransformer::class,
+          Doctrine\Migrations\DependencyFactory::class] as $class) {
     if (class_exists($class)) {
         fwrite(STDERR, 'Dev generator autoloadable: ' . $class . PHP_EOL);
         exit(1);
     }
 }
-foreach (['pepperfm/framework-types', 'spatie/typescript-transformer'] as $name) {
+foreach (['pepperfm/framework-types', 'spatie/typescript-transformer', 'doctrine/migrations'] as $name) {
     if (Composer\InstalledVersions::isInstalled($name)) {
         fwrite(STDERR, 'Dev generator installed: ' . $name . PHP_EOL);
         exit(1);
@@ -266,6 +267,17 @@ foreach (['pepperfm/framework-types', 'spatie/typescript-transformer'] as $name)
 }
 """
     run(cwd, ["php", "-r", code], env)
+
+
+def verify_consumer_versions(root_graph, *consumers):
+    for consumer in consumers:
+        check(all(root_graph.get(k) == v for k, v in consumer.items()), "Consumer/root version drift")
+
+
+def verify_audit_output(output):
+    unavailable = re.search(r"(?i)could not be fully loaded|may be out of date|loaded from the local cache|curl error|network (?:is )?disabled|failed to (?:download|fetch)|could not (?:download|fetch)|advisory[^\n]*unavailable", output)
+    check(not unavailable and "No security vulnerability advisories found." in output,
+          "Cannot confirm fresh Composer audit")
 
 
 def install(cwd, env, root, expected=None):
@@ -278,7 +290,8 @@ def install(cwd, env, root, expected=None):
     run(cwd, ["composer", "install", *flags, "--no-interaction", "--no-plugins",
               "--no-scripts", "--no-progress", "--prefer-dist"], env)
     run(cwd, ["composer", "check-platform-reqs", *flags], env)
-    run(cwd, ["composer", "audit", "--locked", *flags, "--no-interaction"], env, verbose=True)
+    audit = run(cwd, ["composer", "--no-cache", "audit", "--locked", *flags, "--no-interaction"], env, verbose=True)
+    verify_audit_output(audit)
     check(digest(lock) == before, f"{cwd}: lock changed during install")
     graph = verify_installed_graph(cwd, expected)
     installed = json.loads((cwd / "vendor/composer/installed.json").read_text())
@@ -305,6 +318,7 @@ def verify_architecture(root):
         "frontend": ("Core", "Http", "Routing", "Frontend"),
         "session": ("Core", "Http", "Session"),
         "types": ("Core", "Frontend", "Types"),
+        "database": ("Core", "Database"),
     }
     # Reject imports of the unqualified Framework root (including alias/group
     # forms), and any qualified Framework namespace outside allowed directions.
@@ -317,6 +331,10 @@ def verify_architecture(root):
             check("spatie/typescript-transformer" not in requires, f"Dev transformer in runtime package: {package}")
         if package == "core":
             check(set(requires) == {"php", "php-di/php-di"}, "Core direct dependency boundary")
+        if package == "database":
+            check(set(requires) == {"php", "ext-pdo_pgsql", "doctrine/dbal", "pepperfm/framework-core", "php-di/php-di"}, "Database direct dependency boundary")
+        else:
+            check(not {"doctrine/dbal", "ext-pdo_pgsql", "doctrine/migrations"} & set(requires), f"Database dependency leaked: {package}")
         framework_requires = {name for name in requires if name.startswith("pepperfm/framework-")}
         allowed_requires = {"pepperfm/framework-" + name.lower() for name in allowed[package] if name.lower() != package}
         check(framework_requires <= allowed_requires, f"Forbidden package dependency: {package}")
@@ -469,6 +487,7 @@ def main():
                 if "vendor" not in source.relative_to(root).parts:
                     run(root, ["php", "-l", str(source.relative_to(root))], env)
         run(root, ["php", "-l", "examples/tasks/bin/types-generate"], env)
+        run(root, ["php", "-l", "examples/tasks/bin/migrate"], env)
         run(root, ["composer", "test"], env, verbose=True)
         run(root, ["composer", "analyse"], env, verbose=True)
         style_env = env.copy()

@@ -44,7 +44,7 @@ foreach ([Application::class, HttpEntrypoint::class, RoutingModule::class, Inert
         throw new RuntimeException('Unexpected autoload source: ' . $class);
     }
 }
-foreach (['Framework\Session\SessionModule', 'Symfony\Component\Validator\Validation', 'Symfony\Component\Security\Csrf\CsrfTokenManager', 'PHPUnit\Framework\TestCase'] as $class) {
+foreach (['Framework\Session\SessionModule', 'Symfony\Component\Validator\Validation', 'Symfony\Component\Security\Csrf\CsrfTokenManager', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Framework\Database\DatabaseModule'] as $class) {
     if (class_exists($class)) {
         throw new RuntimeException('Unexpected optional class: ' . $class);
     }

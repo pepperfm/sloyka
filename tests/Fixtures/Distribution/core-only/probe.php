@@ -54,7 +54,7 @@ if (!$entry instanceof CoreConsumer
     throw new RuntimeException('Core consumer contract failed.');
 }
 
-foreach (['Framework\Http\HttpModule', 'Framework\Routing\RoutingModule', 'Symfony\Component\HttpFoundation\Request', 'PHPUnit\Framework\TestCase'] as $class) {
+foreach (['Framework\Http\HttpModule', 'Framework\Routing\RoutingModule', 'Symfony\Component\HttpFoundation\Request', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Framework\Database\DatabaseModule'] as $class) {
     if (class_exists($class)) {
         throw new RuntimeException('Unexpected optional class: ' . $class);
     }
