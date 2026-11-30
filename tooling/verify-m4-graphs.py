@@ -17,7 +17,7 @@ def verify(root):
     current = json.loads((root / GRAPH).read_text())
     baseline = json.loads((root / BASE).read_text())
     check(current["historical_commit"] == "5ae2ea43fa067db0c54055d19de2d52f7df28aed", "Wrong historical provenance")
-    check(current["stage"] == "tasks-5-8-session-runtime", "Wrong M4 checkpoint")
+    check(current["stage"] == "tasks-9-12-postgresql-runtime", "Wrong M4 checkpoint")
     check(set(current["locks"]) == set(baseline["locks"]) | {DB}, "Incomplete M4 graphs")
     for path, groups in current["locks"].items():
         lock = json.loads((root / path).read_text())
@@ -29,9 +29,9 @@ def verify(root):
                 check(all(actual.get(k) == v for k,v in historical.items()), f"M3 version drift: {path}")
         check(not set(groups["runtime"]) & set(groups["dev"]), "Duplicate runtime/dev names")
         check("doctrine/migrations" not in groups["runtime"], "Migration runtime leak")
-        if path != DB:
-            check(not {"pepperfm/framework-database", "doctrine/dbal"} & set(groups["runtime"]), "Premature DB runtime leak")
-    expected = {"composer.lock": (0,104), TASKS: (29,30), DB: (10,0),
+        if path not in (DB, TASKS):
+            check(not {"pepperfm/framework-database", "doctrine/dbal"} & set(groups["runtime"]), "Unexpected DB runtime leak")
+    expected = {"composer.lock": (0,104), TASKS: (33,26), DB: (10,0),
                 "examples/minimal-http/composer.lock": (21,0),
                 "tests/Fixtures/Distribution/core-only/composer.lock": (5,0),
                 "tests/Fixtures/Distribution/frontend-only/composer.lock": (22,0)}
@@ -43,8 +43,9 @@ def verify(root):
         M1["verify_consumer_versions"](root_graph, groups["runtime"], groups["dev"])
     core = baseline["locks"]["tests/Fixtures/Distribution/core-only/composer.lock"]["runtime"]
     check(set(current["locks"][DB]["runtime"]) == set(core) | DATABASE, "DB-only dependency boundary")
+    check(set(current["locks"][TASKS]["runtime"]) == M1["TASKS_GRAPH"], "Tasks runtime graph drift")
     check("doctrine/migrations" in current["locks"][TASKS]["dev"], "Missing migration dev dependency")
-    print("M4 graphs: 5/21/22/10/29 runtime; root dev 104, Tasks dev 30 PASS", flush=True)
+    print("M4 graphs: 5/21/22/10/33 runtime; root dev 104, Tasks dev 26 PASS", flush=True)
 
 
 if __name__ == "__main__":

@@ -35,6 +35,7 @@ function submit() {
         <ul v-else class="space-y-3">
           <li v-for="task in tasks" :key="task.id">
             <ULink :to="route('tasks.show', { id: task.id })" class="break-words">{{ task.title }}</ULink>
+            <UBadge color="neutral" variant="subtle" class="ml-2">{{ task.completed ? 'Completed' : 'Open' }}</UBadge>
           </li>
         </ul>
       </UCard>

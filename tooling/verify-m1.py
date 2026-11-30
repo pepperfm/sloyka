@@ -33,6 +33,7 @@ HTTP_GRAPH = CORE_GRAPH | {
     "symfony/polyfill-mbstring", "symfony/polyfill-php85", "psr/event-dispatcher", "psr/log",
 }
 TASKS_GRAPH = HTTP_GRAPH | {
+    "pepperfm/framework-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache",
     "pepperfm/framework-frontend", "pepperfm/framework-session",
     "symfony/password-hasher", "symfony/security-core", "symfony/security-csrf",
     "symfony/service-contracts", "symfony/translation-contracts", "symfony/validator",
@@ -172,6 +173,10 @@ def copy_source(destination):
         shutil.copy2(source, destination / name)
     for name in ("packages", "tests", "examples/minimal-http", "examples/tasks"):
         shutil.copytree(ROOT / name, destination / name, ignore=ignore)
+    profile = destination / "research/profile-a"
+    profile.mkdir(parents=True)
+    for name in ("validation-cases.json", "schema.sql", "fixtures.sql"):
+        shutil.copy2(ROOT / "research/profile-a" / name, profile / name)
     check(not any(p.is_symlink() for p in destination.rglob("*")), "Source copy contains symlinks")
 
 
@@ -474,7 +479,22 @@ def main():
         run(root / CORE, ["php", "probe.php"], env, verbose=True)
         verify_http_autoload(root / HTTP, env)
         verify_sapi(root, env)
-        run(root, [sys.executable, "-B", str(root / "tests/Integration/Tasks/verify.py"), str(root / TASKS)], env, verbose=True)
+        db_context = __import__("runpy").run_path(str(ROOT / "tooling/tasks-db.py"))["tasks_database"]
+        with db_context(env) as (cluster, db_env):
+            script = str(root / "tests/Integration/Tasks/verify.py")
+            for flags in ([], ["-O"]):
+                try:
+                    run(root, [sys.executable, *flags, "-B", script, str(root / TASKS)],
+                        dict(db_env, TASKS_DB_MARKER="0" * 32), cleanup_grace=20)
+                except subprocess.CalledProcessError as error:
+                    check(error.returncode == 1 and error.output.rstrip().endswith("AssertionError: Expected owned Tasks DB"),
+                          "Ownership negative control failed for unrelated reason")
+                else:
+                    raise AssertionError("Wrong Tasks database marker accepted")
+                check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "0",
+                      "Rejected Tasks endpoint mutated data")
+            run(root, [sys.executable, "-O", "-B", script, str(root / TASKS)], db_env, verbose=True, cleanup_grace=20)
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "2", "SAPI writes drift")
         check(not (root / "vendor").exists(), "Root vendor participated in consumer execution")
         graphs.append(install(root, env, root))
         for graph in graphs[:-1]:

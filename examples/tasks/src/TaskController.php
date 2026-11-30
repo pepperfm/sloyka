@@ -23,14 +23,14 @@ final readonly class TaskController
     ) {
     }
 
-    public function index(Request $request): PageResult
+    public function index(): PageResult
     {
-        return Page::render('Tasks/Index', new IndexProps($this->store->all($request->getSession())));
+        return Page::render('Tasks/Index', new IndexProps($this->store->all()));
     }
 
-    public function show(Request $request, int $id): PageResult|Response
+    public function show(int $id): PageResult|Response
     {
-        $task = $this->store->find($request->getSession(), $id);
+        $task = $this->store->find($id);
 
         return $task === null ? ErrorMapper::response(404) : Page::render('Tasks/Show', new ShowProps($task));
     }
@@ -45,11 +45,18 @@ final readonly class TaskController
         if (is_array($input)) {
             $this->errors->put($request, 'tasks.index', $input);
         } else {
-            $this->store->create($request->getSession(), $input);
+            $this->store->create($input);
             $this->errors->clear($request, 'tasks.index');
         }
 
         return $this->redirect->toRoute('tasks.index');
+    }
+
+    public function complete(int $id): Response
+    {
+        return $this->store->complete($id)
+            ? $this->redirect->toRoute('tasks.show', ['id' => $id])
+            : ErrorMapper::response(404);
     }
 
     /** @return array<array-key, mixed>|Response Unknown fields are ignored, never merged with query. */

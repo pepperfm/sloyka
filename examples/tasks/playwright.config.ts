@@ -21,6 +21,15 @@ if (dirname(work) !== realpathSync(tmpdir())
   throw new Error('Expected private session storage in the runner-owned temporary copy')
 }
 
+// Shape guard here; verify-m2.py checks the real application's connection
+// identity before launching any browser scenario.
+if (process.env.TASKS_DB_NAME !== 'framework'
+  || process.env.TASKS_DB_USER !== 'framework_runtime'
+  || !/^\/(?:private\/)?tmp\/m4-pg-[a-zA-Z0-9_-]+\/sock$/.test(process.env.TASKS_DB_SOCKET ?? '')
+  || !/^[a-f0-9]{32}$/.test(process.env.TASKS_DB_MARKER ?? '')) {
+  throw new Error('Expected runner-owned PostgreSQL target')
+}
+
 export default defineConfig({
   testDir: './tests',
   testMatch: dev ? 'hmr.spec.ts' : 'tasks.spec.ts',

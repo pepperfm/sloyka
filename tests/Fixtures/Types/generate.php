@@ -55,6 +55,7 @@ foreach ([
     ['tasks.index', [], 'GET'],
     ['tasks.store', [], 'POST'],
     ['tasks.show', ['id' => 1], 'GET'],
+    ['tasks.complete', ['id' => 1], 'POST'],
     ['tasks.show', ['id' => 9007199254740991], 'GET'],
     ['probe.slug', ['slug' => 'A_z-09'], 'GET'],
 ] as [$name, $params, $method]) {
@@ -90,7 +91,7 @@ foreach ([
 $transport = new RequestTransport();
 $renderer = new InertiaRenderer($app->get(PageRegistry::class), new ViteResolver(new ViteConfig($root . '/missing', devOrigin: 'http://127.0.0.1:45173')), $transport);
 $request = Request::create('/tasks', server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev']);
-$task = new TaskData(9007199254740991, 'Задача');
+$task = new TaskData(9007199254740991, 'Задача', '2026-01-01T00:00:00Z');
 
 /** @param array<string,string> $errors */
 function props(InertiaRenderer $renderer, Request $request, PageResult $result, array $errors = [], ?string $csrf = null): string
@@ -109,7 +110,7 @@ $transport->enter($request);
 try {
     $index = props($renderer, $request, new PageResult('Tasks/Index', new IndexProps([$task])), [], 'fixture');
     $empty = props($renderer, $request, new PageResult('Tasks/Index', new IndexProps([])), ['title' => 'Required'], 'fixture');
-    $show = props($renderer, $request, new PageResult('Tasks/Show', new ShowProps($task)));
+    $show = props($renderer, $request, new PageResult('Tasks/Show', new ShowProps($task)), [], 'fixture');
 } finally {
     $transport->leave($request);
 }

@@ -4,5 +4,5 @@ import type { IndexProps, ShowProps } from './contracts';
 export type ProtocolProps = { readonly errors: Partial<Record<string, string>> };
 export type PageMap = {
   "Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string };
-  "Tasks/Show": ShowProps & ProtocolProps;
+  "Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };
 };

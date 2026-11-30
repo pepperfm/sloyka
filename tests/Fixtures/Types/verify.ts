@@ -39,8 +39,11 @@ function compileOnly(name: 'tasks.index' | 'tasks.show', call: RouteCall, errors
   route('tasks.show', { id: 1, extra: 2 })
   // @ts-expect-error no-parameter route
   route('tasks.store', {})
-  // @ts-expect-error no csrf in show props
-  const wrong: PageMap['Tasks/Show'] = { ...show, csrf: 'x' }
+  // @ts-expect-error required csrf absent on show
+  const wrong: PageMap['Tasks/Show'] = { task: show.task, errors: {} }
+  route('tasks.complete', { id: 1 })
+  // @ts-expect-error required completion id
+  route('tasks.complete')
   // @ts-expect-error required csrf absent
   const missing: PageMap['Tasks/Index'] = { tasks: [], errors: {} }
   // @ts-expect-error literal page deliberately excluded

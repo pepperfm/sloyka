@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final readonly class TaskCsrf implements Middleware
 {
-    public const string ACTION = 'tasks.create';
+    public const string ACTION = 'tasks.mutations';
 
     public function __construct(private CsrfTokens $csrf)
     {

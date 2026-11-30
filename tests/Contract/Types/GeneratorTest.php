@@ -52,7 +52,7 @@ final class GeneratorTest extends TestCase
         self::assertStringContainsString('readonly tasks: TaskData[]', $files['contracts']);
         self::assertStringNotContainsString('internal', $files['contracts']);
         self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
-        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps;', $files['pages']);
+        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
         self::assertStringNotContainsString('Literal', $files['pages']);
         self::assertStringContainsString('"probe.slug"', $files['routes']);
         self::assertStringNotContainsString('probe.closure', $files['routes']);
@@ -76,7 +76,7 @@ final class GeneratorTest extends TestCase
         $snapshot = TaskApplication::configure($root)->declare();
         $files = (new ContractGenerator())->generate($snapshot, $selection);
         self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
-        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps;', $files['pages']);
+        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
         self::assertStringNotContainsString('backUrl', $files['contracts']);
         self::assertStringNotContainsString('action:', $files['contracts']);
         $literal = Fixture::builder($this->root)->declare();

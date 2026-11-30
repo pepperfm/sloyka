@@ -117,10 +117,20 @@ def main():
             check(cluster.sql("SELECT count(*) FROM consumer_probe;", "framework", "framework_runtime").stdout.strip() == "0", "DB-only rollback failed")
             check(not (root / "vendor").exists(), "Root vendor participated in DB-only execution")
             migrations(root, cluster, env)
-        shutil.rmtree(root / TASKS / "vendor")
-        runtime = M1["install"](root / TASKS, env, root, M1["TASKS_GRAPH"])
-        php(root / TASKS, ["bin/migrate", "migrations:status", "--no-interaction"], env, 1, "Migrations require the dev dependencies.")
-        check("doctrine/dbal" not in runtime, "Session-backed runtime got DBAL prematurely")
+            # Dev migrations prepare this exact schema. Reset only the owned
+            # fixtures/sequence after negative cases, then remove dev vendor.
+            cluster.sql("TRUNCATE tasks RESTART IDENTITY;", "framework", "framework_owner")
+            cluster.sql((ROOT / "research/profile-a/fixtures.sql").read_text(), "framework", "framework_owner")
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "20", "Seed reset mismatch")
+            shutil.rmtree(root / TASKS / "vendor")
+            runtime = M1["install"](root / TASKS, env, root, M1["TASKS_GRAPH"])
+            php(root / TASKS, ["bin/migrate", "migrations:status", "--no-interaction"], env, 1, "Migrations require the dev dependencies.")
+            check("doctrine/dbal" in runtime and "doctrine/migrations" not in runtime, "Incorrect PostgreSQL runtime graph")
+            endpoint = migration_env(cluster, "framework_runtime", env)
+            endpoint["TASKS_DB_MARKER"] = cluster.marker
+            php(root, ["tests/Integration/Tasks/probe.php", str(root / TASKS)], endpoint)
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "23", "Profile A DB writes drift")
+            check(not (root / "vendor").exists(), "Root vendor participated in Tasks runtime")
         root_graph = M1["install"](root, env, root)
         M1["verify_consumer_versions"](root_graph, graph, dev)
         routes = Path(directory) / "routes"

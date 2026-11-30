@@ -138,8 +138,6 @@
     },
     "examples/tasks/composer.lock": {
       "dev": {
-        "doctrine/dbal": "4.6.0",
-        "doctrine/deprecations": "1.2.0",
         "doctrine/event-manager": "2.1.1",
         "doctrine/migrations": "3.10.0",
         "illuminate/collections": "v13.44.1",
@@ -148,10 +146,8 @@
         "illuminate/macroable": "v13.44.1",
         "jetbrains/phpstorm-stubs": "v2026.2",
         "nikic/php-parser": "v5.10.0",
-        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-types": "0.1.0",
         "phpstan/phpdoc-parser": "2.5.1",
-        "psr/cache": "3.0.0",
         "psr/simple-cache": "3.0.0",
         "roave/better-reflection": "6.75.0",
         "spatie/file-system-watcher": "1.2.1",
@@ -170,14 +166,18 @@
         "symfony/var-exporter": "v8.2.0"
       },
       "runtime": {
+        "doctrine/dbal": "4.6.0",
+        "doctrine/deprecations": "1.2.0",
         "laravel/serializable-closure": "v2.2.0",
         "pepperfm/framework-core": "0.1.0",
+        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-frontend": "0.1.0",
         "pepperfm/framework-http": "0.1.0",
         "pepperfm/framework-routing": "0.1.0",
         "pepperfm/framework-session": "0.1.0",
         "php-di/invoker": "2.3.7",
         "php-di/php-di": "7.1.1",
+        "psr/cache": "3.0.0",
         "psr/container": "2.0.2",
         "psr/event-dispatcher": "1.0.0",
         "psr/log": "3.0.2",
@@ -254,5 +254,5 @@
       }
     }
   },
-  "stage": "tasks-5-8-session-runtime"
+  "stage": "tasks-9-12-postgresql-runtime"
 }

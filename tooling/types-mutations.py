@@ -1,5 +1,9 @@
 from contextlib import contextmanager
 import subprocess
+from pathlib import Path
+import runpy
+
+tasks_database = runpy.run_path(str(Path(__file__).with_name('tasks-db.py')))['tasks_database']
 
 
 def verify_changes(root, app, env, run, check, files, failure, cli):
@@ -47,9 +51,10 @@ def verify_changes(root, app, env, run, check, files, failure, cli):
                     diagnostics.append(line)
                 elif diagnostics and line.startswith((" ", "\t")):
                     diagnostics[-1] += "\n" + line
-            check(any(filename in d and any("TS" + code + ":" in d for code in codes)
-                      and symbol in d for d in diagnostics), "Unexpected diagnostic for " + name)
-            check(diagnostics and all(filename in d.splitlines()[0] for d in diagnostics),
+            names = (filename,) if isinstance(filename, str) else filename
+            check(all(any(name in d and any("TS" + code + ":" in d for code in codes)
+                      and symbol in d for d in diagnostics) for name in names), "Unexpected diagnostic for " + name)
+            check(diagnostics and all(any(name in d.splitlines()[0] for name in names) for d in diagnostics),
                   "Unrelated TS failure: " + name)
         else:
             raise AssertionError("Mutation accepted: " + name)
@@ -63,7 +68,8 @@ def verify_changes(root, app, env, run, check, files, failure, cli):
         check(files(app) != generated, "Mutation did not change generated output")
 
     def actual_wire():
-        source = run(root, ["php", "tests/Fixtures/Types/actual.php", str(app)], env)
+        with tasks_database(env) as (cluster, db_env):
+            source = run(root, ["php", "tests/Fixtures/Types/actual.php", str(app)], db_env)
         check(source.startswith("import type { PageMap }"), "Actual PHP oracle output contaminated")
         actual.write_text(source)
 
@@ -84,7 +90,7 @@ def verify_changes(root, app, env, run, check, files, failure, cli):
 
     with mutation():
         replace(wire, "public string $title)", "public string $title, public string $note)")
-        replace(wire, "new self(trim($raw))", "new self(trim($raw), '')")
+        replace(wire, "new self($title)", "new self($title, '')")
         stale()
         rejected("required form field", "Index.vue", ("2345", "2741"), "note")
         replace(index, "useForm<FormState>({ title: '' })", "useForm<FormState>({ title: '', note: '' })")
@@ -101,16 +107,20 @@ def verify_changes(root, app, env, run, check, files, failure, cli):
     with mutation():
         replace(task, "public int $id", "public string $id")
         stale()
-        rejected("scalar type", "Index.vue", ("2322", "2345"), "string")
+        rejected("scalar type", ("Index.vue", "Show.vue"), ("2322", "2345"), "string")
         replace(index, "id: task.id", "id: Number(task.id)")
+        replace(show, "id: props.task.id", "id: Number(props.task.id)")
         typecheck()
 
     with mutation():
         replace(task, ", public bool $completed = false", "")
         replace(task, ", 'completed' => $this->completed", "")
         stale()
-        rejected("removed field", "Show.vue", ("2339",), "completed")
+        rejected("removed field", ("Index.vue", "Show.vue"), ("2339",), "completed")
         replace(show, "{{ task.completed ? 'Completed' : 'Open' }}", "Open")
+        replace(index, "{{ task.completed ? 'Completed' : 'Open' }}", "Open")
+        replace(show, " || props.task.completed", "")
+        replace(show, 'v-if="!task.completed" ', "")
         typecheck()
 
     # Nullable and optional are intentionally outside M3's proved profile.

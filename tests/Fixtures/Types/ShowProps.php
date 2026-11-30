@@ -13,7 +13,7 @@ final readonly class ShowProps implements PageProps
     {
     }
 
-    /** @return array{task: array{id: int, title: string, completed: bool}} */
+    /** @return array{task: array{id: int, title: string, created_at: string, completed: bool}} */
     public function toArray(): array
     {
         if ($this->internal === '') {

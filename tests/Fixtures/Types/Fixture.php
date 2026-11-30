@@ -50,10 +50,10 @@ final class Fixture
                 ['class' => IndexProps::class, 'name' => 'IndexProps'],
                 ['class' => ShowProps::class, 'name' => 'ShowProps'],
             ],
-            routes: ['tasks.index', 'tasks.show', 'tasks.store', 'probe.slug'],
+            routes: ['tasks.index', 'tasks.show', 'tasks.store', 'tasks.complete', 'probe.slug'],
             pages: [
                 ['component' => 'Tasks/Index', 'csrf' => true],
-                ['component' => 'Tasks/Show', 'csrf' => false],
+                ['component' => 'Tasks/Show', 'csrf' => true],
             ],
         );
     }

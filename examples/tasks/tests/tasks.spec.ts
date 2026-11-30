@@ -49,7 +49,7 @@ test('form, SPA navigation, history, private data and production assets', async 
       sent.push(request.postDataJSON())
     }
   })
-  const invalid = 'x'.repeat(201)
+  const invalid = 'x'.repeat(121)
   await field(page).fill(invalid)
   let release = () => {}
   const gate = new Promise<void>(resolve => { release = resolve })
@@ -61,7 +61,7 @@ test('form, SPA navigation, history, private data and production assets', async 
     await save(page).click()
     await expect(save(page)).toBeDisabled()
   } finally { release() }
-  await expect(page.getByText('Use at most 200 characters.')).toBeVisible()
+  await expect(page.getByText('Use at most 120 characters.')).toBeVisible()
   await expect(field(page)).toHaveValue(invalid)
   expect(posts).toEqual([303])
   await page.unroute('**/tasks')
@@ -85,8 +85,12 @@ test('form, SPA navigation, history, private data and production assets', async 
   await page.goForward()
   await expect(page.getByRole('heading', { name: 'First task' })).toBeVisible()
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(start)
+  await page.getByRole('button', { name: 'Complete' }).click()
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Complete' })).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'First task' })).toBeVisible()
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back to tasks' })).toHaveAttribute('href', '/tasks')
   await page.getByRole('link', { name: 'Back to tasks' }).click()
   await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible()
@@ -94,8 +98,9 @@ test('form, SPA navigation, history, private data and production assets', async 
   try {
     const second = await other.newPage()
     await open(second)
-    await expect(second.getByText('No tasks yet.')).toBeVisible()
-    await expect(second.getByText('Use at most 200 characters.')).toHaveCount(0)
+    await expect(second.getByRole('link', { name: 'First task' })).toBeVisible()
+    await expect(second.getByText('Completed', { exact: true })).toBeVisible()
+    await expect(second.getByText('Use at most 120 characters.')).toHaveCount(0)
   } finally { await other.close() }
   expect(errors).toEqual([])
 })
@@ -123,7 +128,7 @@ for (const invalid of [false, true]) {
     const changed = original + '\n'
     const posts: number[] = []
     page.on('response', r => { if (r.request().method() === 'POST') posts.push(r.status()) })
-    await field(page).fill(invalid ? 'x'.repeat(201) : 'Exactly once')
+    await field(page).fill(invalid ? 'x'.repeat(121) : 'Exactly once')
     try {
       await writeFile(manifest, changed)
       const conflict = page.waitForResponse(r => r.status() === 409)
@@ -133,7 +138,7 @@ for (const invalid of [false, true]) {
       expect(response.headers()['x-inertia-location']).toBe('http://127.0.0.1:45174/tasks')
       expect(response.headers()['x-inertia-version']).toBe(version(changed))
       expect(response.headers()['x-inertia']).toBeUndefined()
-      if (invalid) await expect(page.getByText('Use at most 200 characters.')).toBeVisible()
+      if (invalid) await expect(page.getByText('Use at most 120 characters.')).toBeVisible()
       else await expect(page.getByRole('link', { name: 'Exactly once' })).toHaveCount(1)
       expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(start)
       expect(posts).toEqual([303])
@@ -241,10 +246,15 @@ test('replaced session rejects old CSRF and upstream handles non-Inertia 404', a
     document.body.dataset.invalidResponse = 'yes'
   }))
   const missing = page.waitForResponse(r => r.status() === 404)
+  // Navigate to an actually missing record through the normal Inertia link.
+  await page.route('**/tasks/1', async route => {
+    await route.continue({ url: new URL('/tasks/999', route.request().url()).href })
+  })
   await page.getByRole('link', { name: 'Vanishing task' }).click()
   expect((await missing).headers()['x-inertia']).toBeUndefined()
   await expect(page.locator('body')).toHaveAttribute('data-invalid-response', 'yes')
   expect((await page.request.post('/tasks', { headers: { ...h, 'X-CSRF-Token': csrf }, data: { title: 'No' }, maxRedirects: 0 })).status()).toBe(403)
+  await page.unroute('**/tasks/1')
   await page.reload()
-  await expect(page.getByText('No tasks yet.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Vanishing task' })).toBeVisible()
 })

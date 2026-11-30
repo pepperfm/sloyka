@@ -15,9 +15,9 @@ return new ExportSelection(
         ['class' => TaskData::class, 'name' => 'TaskData'],
         ['class' => CreateTaskInput::class, 'name' => 'CreateTaskWire'],
     ],
-    routes: ['tasks.index', 'tasks.show', 'tasks.store'],
+    routes: ['tasks.index', 'tasks.show', 'tasks.store', 'tasks.complete'],
     pages: [
         ['component' => 'Tasks/Index', 'csrf' => true],
-        ['component' => 'Tasks/Show', 'csrf' => false],
+        ['component' => 'Tasks/Show', 'csrf' => true],
     ],
 );

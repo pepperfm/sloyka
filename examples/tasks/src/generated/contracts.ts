@@ -11,5 +11,6 @@ readonly task: TaskData,
 export type TaskData = {
 readonly id: number,
 readonly title: string,
+readonly created_at: string,
 readonly completed: boolean,
 };

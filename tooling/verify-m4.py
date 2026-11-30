@@ -21,8 +21,10 @@ def main():
         print(f"{script}: PASS", flush=True)
     runpy.run_path(str(HERE / "verify-m4-graphs.py"))["verify"](M1["ROOT"])
     runpy.run_path(str(HERE / "verify-database.py"))["main"]()
-    M1["run"](M1["ROOT"], [sys.executable, "-B", str(HERE / "verify-types.py")],
-              os.environ.copy(), timeout=300, verbose=True, cleanup_grace=30)
+    types = run_gate([sys.executable, "-B", str(HERE / "verify-types.py")], timeout=360, grace=120)
+    if types.returncode:
+        raise RuntimeError(f"Current types gate failed (exit {types.returncode})")
+    print(types.stdout.strip(), flush=True)
     runpy.run_path(str(HERE / "verify-m2.py"))["verify_m2"]()
     runpy.run_path(str(HERE / "verify-historical-m3.py"))["main"]()
     runpy.run_path(str(HERE / "verify-m4-graphs.py"))["verify"](M1["ROOT"])

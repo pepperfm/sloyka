@@ -1,9 +1,11 @@
 {
     "name": "pepperfm/framework-example-tasks",
-    "description": "Session-backed Inertia tasks example",
+    "description": "PostgreSQL-backed Inertia tasks example",
     "type": "project",
     "require": {
+        "doctrine/dbal": "^4.6",
         "pepperfm/framework-core": "0.1.0",
+        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-frontend": "0.1.0",
         "pepperfm/framework-http": "0.1.0",
         "pepperfm/framework-routing": "0.1.0",
@@ -105,7 +107,6 @@
     "license": "proprietary",
     "require-dev": {
         "doctrine/migrations": "^3.10",
-        "pepperfm/framework-database": "0.1.0",
         "pepperfm/framework-types": "0.1.0"
     }
 }

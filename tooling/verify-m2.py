@@ -18,6 +18,9 @@ from http.cookies import SimpleCookie
 
 M1 = runpy.run_path(str(Path(__file__).with_name("verify-m1.py")))
 ROOT, TASKS = M1["ROOT"], M1["TASKS"]
+DB = runpy.run_path(str(Path(__file__).with_name("tasks-db.py")))
+tasks_database, verify_tasks_target = DB["tasks_database"], DB["verify_tasks_target"]
+from gate_runner import run_gate
 FRONTEND = Path("tests/Fixtures/Distribution/frontend-only")
 FRONTEND_GRAPH = M1["HTTP_GRAPH"] | {"pepperfm/framework-frontend"}
 check, digest, run = (M1[k] for k in ("check", "digest", "run"))
@@ -138,21 +141,34 @@ def report_contract(report, expected, failure=False):
 
 
 def browser(app, env, report, dev=False, negative=False):
-    local = dict(env, M2_DEV="1" if dev else "0", PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
-    if dev:
-        local["TASKS_VITE_ORIGIN"] = f"http://127.0.0.1:{VITE_PORT}"
-    else:
-        local.pop("TASKS_VITE_ORIGIN", None)
-    args = ["bun", "run", "test", "--reporter=json"]
-    if negative:
-        args += ["--grep", NEGATIVE]
-    with ExitStack() as stack:
-        if dev:
-            stack.enter_context(server(app, ["bun", "run", "dev"], local, VITE_PORT, "/build/@vite/client"))
-        stack.enter_context(server(app, ["php", "-S", f"127.0.0.1:{PHP_PORT}", "-t", "public", "router.php"],
-                                   local, PHP_PORT, "/tasks"))
-        run(app, args, local, timeout=180)
-    report_contract(report, DEV if dev else PRODUCTION)
+    # Every browser test owns a fresh empty database, independent of order.
+    names = {NEGATIVE} if negative else DEV if dev else PRODUCTION
+    completed = set()
+    for name in sorted(names):
+        with tasks_database(env) as (cluster, endpoint):
+            local = dict(endpoint, M2_DEV="1" if dev else "0", PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
+            if dev:
+                local["TASKS_VITE_ORIGIN"] = f"http://127.0.0.1:{VITE_PORT}"
+            else:
+                local.pop("TASKS_VITE_ORIGIN", None)
+            verify_tasks_target(app, local, ROOT / "tests/Fixtures/Database/owned-tasks.php")
+            args = ["bun", "run", "test", "--reporter=json", "--grep", re.escape(name) + "$"]
+            with ExitStack() as stack:
+                if dev:
+                    stack.enter_context(server(app, ["bun", "run", "dev"], local, VITE_PORT, "/build/@vite/client"))
+                stack.enter_context(server(app, ["php", "-S", f"127.0.0.1:{PHP_PORT}", "-t", "public", "router.php"],
+                                           local, PHP_PORT, "/tasks"))
+                run(app, args, local, timeout=180)
+            report_contract(report, {name})
+            completed.add(name)
+            if name in {"form, SPA navigation, history, private data and production assets", "stale POST mutates once then GET reloads", "XSS remains literal in navigation and initial HTML", "replaced session rejects old CSRF and upstream handles non-Inertia 404"}:
+                count = "1"
+            else:
+                count = "0"
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == count, "Browser DB writes drift: " + name)
+            if name == "form, SPA navigation, history, private data and production assets":
+                check(cluster.sql("SELECT completed FROM tasks;", "framework", "framework_runtime").stdout.strip() == "t", "Browser completion not persisted")
+    check(completed == names, "Missing browser cases")
 
 
 def prebuilt_sapi(runtime, env, expected):
@@ -179,10 +195,11 @@ def prebuilt_sapi(runtime, env, expected):
         check(status == 303 and headers["location"] == "/tasks", "Prebuilt form redirect")
         status, _, body = http(PHP_PORT, "/tasks", headers=h)
         check(status == 200 and len(json.loads(body)["props"]["tasks"]) == 1, "Prebuilt mutation")
-        row = {"id": 1, "title": "Prebuilt only", "completed": False}
-        check(json.loads(body)["props"]["tasks"] == [row], "Prebuilt typed task shape")
+        row = json.loads(body)["props"]["tasks"][0]
+        check(set(row) == {"id", "title", "completed", "created_at"} and row["id"] == 1 and row["title"] == "Prebuilt only" and row["completed"] is False, "Prebuilt typed task shape")
         status, _, body = http(PHP_PORT, "/tasks/1", headers=h)
-        check(status == 200 and json.loads(body)["props"] == {"task": row, "errors": {}}, "Prebuilt typed show shape")
+        props = json.loads(body)["props"]
+        check(status == 200 and set(props) == {"task", "errors", "csrf"} and props["task"] == row and props["errors"] == {} and props["csrf"], "Prebuilt typed show shape")
         for name, hashed in expected.items():
             if name == ".vite/manifest.json":
                 continue
@@ -220,7 +237,10 @@ def verify_m2(browser_only=False):
     before = {path: digest(ROOT / path) for path in lockfiles}
     if not browser_only:
         run(ROOT, [sys.executable, "-B", str(ROOT / "tooling/test-verify-m2.py")], os.environ.copy(), verbose=True, cleanup_grace=30)
-        run(ROOT, [sys.executable, "-B", str(ROOT / "tooling/verify-m1.py")], os.environ.copy(), timeout=300, verbose=True, cleanup_grace=20)
+        m1 = run_gate([sys.executable, "-B", str(ROOT / "tooling/verify-m1.py")], timeout=360, grace=120)
+        if m1.returncode:
+            raise RuntimeError(f"Current M1 gate failed (exit {m1.returncode})")
+        print(m1.stdout.strip(), flush=True)
     for port in (PHP_PORT, VITE_PORT):
         port_free(port)
     with tempfile.TemporaryDirectory(prefix="framework-m2.") as directory:
@@ -234,9 +254,9 @@ def verify_m2(browser_only=False):
               and not (app / "vendor").exists() and not (work / "vendor").exists(), "Dirty consumer source")
         M1["verify_architecture"](work)
         root_graph = M1["lock_graph"](work)
-        tasks_graph = M1["install"](app, env, work, M1["TASKS_GRAPH"])
+        tasks_dev_graph = M1["install"](app, env, work)
         frontend_graph = M1["install"](work / FRONTEND, env, work, FRONTEND_GRAPH)
-        for graph in (tasks_graph, frontend_graph):
+        for graph in (tasks_dev_graph, frontend_graph):
             check(all(root_graph.get(k) == v for k, v in graph.items()), "Consumer/root version drift")
         run(app, ["bun", "--version"], env, verbose=True)
         run(app, ["bun", "install", "--frozen-lockfile"], env, timeout=120)
@@ -248,18 +268,35 @@ def verify_m2(browser_only=False):
         verify_public(app, expected)
         run(work / FRONTEND, ["php", "probe.php", str(build)], env, verbose=True)
         check(not (work / "vendor").exists(), "Root vendor participated in consumers")
-        runtime = work / "prebuilt"
-        runtime.mkdir()
-        for name in ("bootstrap.php", "routes.php", "pages.php", "router.php", "vendor", "public"):
-            source = app / name
-            if source.is_dir():
-                shutil.copytree(source, runtime / name)
+        with tasks_database(env, migration_app=app) as (cluster, db_env):
+            shutil.rmtree(app / "vendor")
+            tasks_graph = M1["install"](app, env, work, M1["TASKS_GRAPH"])
+            M1["verify_consumer_versions"](root_graph, tasks_graph)
+            runtime = work / "prebuilt"
+            runtime.mkdir()
+            for name in ("bootstrap.php", "routes.php", "pages.php", "router.php", "vendor", "public"):
+                source = app / name
+                if source.is_dir():
+                    shutil.copytree(source, runtime / name)
+                else:
+                    shutil.copy2(source, runtime / name)
+            (runtime / "src").mkdir()
+            for source in (app / "src").glob("*.php"):
+                shutil.copy2(source, runtime / "src" / source.name)
+            (runtime / "config").mkdir()
+            shutil.copy2(app / "config/database.php", runtime / "config/database.php")
+            guard = ROOT / "tests/Fixtures/Database/owned-tasks.php"
+            try:
+                verify_tasks_target(runtime, dict(db_env, TASKS_DB_MARKER="0" * 32), guard)
+            except AssertionError as error:
+                check(str(error) == "Expected owned Tasks DB", "Wrong marker rejected for unrelated reason")
             else:
-                shutil.copy2(source, runtime / name)
-        (runtime / "src").mkdir()
-        for source in (app / "src").glob("*.php"):
-            shutil.copy2(source, runtime / "src" / source.name)
-        prebuilt_sapi(runtime, env, expected)
+                raise AssertionError("Prebuilt accepted wrong database marker")
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "0",
+                  "Rejected prebuilt target mutated data")
+            verify_tasks_target(runtime, db_env, guard)
+            prebuilt_sapi(runtime, db_env, expected)
+            check(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip() == "1", "Prebuilt mutation drift")
         verify_browser_source(app)
         wrong = work / "wrong-sessions"
         wrong.mkdir(mode=0o700)
@@ -296,7 +333,7 @@ def verify_m2(browser_only=False):
             check(digest(work / path) == hashed and digest(ROOT / path) == hashed, f"Lock drift: {path}")
         check(not (work / "vendor").exists(), "Root vendor participated in M2")
     check(not work.exists(), "Temporary workspace not removed")
-    print("PASS M2: frontend 22 / tasks 29 runtime packages, prebuilt-only SAPI, 7 production + 2 dev Chromium, negative browser failure and cleanup, locks unchanged", flush=True)
+    print("PASS M2: frontend 22 / tasks 33 runtime packages, prebuilt-only SAPI, 7 production + 2 dev Chromium, negative browser failure and cleanup, locks unchanged", flush=True)
 
 
 if __name__ == "__main__":

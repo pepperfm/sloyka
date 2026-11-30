@@ -91,9 +91,9 @@ def negative_typecheck_inclusion(app, env, required):
 def negative_route_cli(app, env, original):
     path = app / "routes.php"
     source = path.read_text()
-    check(source.count("'[1-9][0-9]*'") == 1, "Route mutation target drift")
+    check(source.count("'[1-9][0-9]*'") == 2, "Route mutation target drift")
     try:
-        path.write_text(source.replace("'[1-9][0-9]*'", "'[0-9]+'"))
+        path.write_text(source.replace("'[1-9][0-9]*'", "'[0-9]+'", 1))
         for args in (["--check"], []):
             failure(app, env, ["php", "bin/types-generate", *args], "Unsupported constraint/type: tasks.show:id")
             check(files(app) == original, "Unsupported route wrote generated files")
