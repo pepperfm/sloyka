@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Strict local acceptance of committed Sloyka dist artifacts; no publication."""
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+V = runpy.run_path(str(ROOT / "tooling/verify-sloyka-installer.py"))
+D = V["DIST"]
+DB = V["DB"]
+PACK = runpy.run_path(str(ROOT / "tooling/sloyka-installer-dist.py"))
+require = V["require"]
+run = V["run"]
+
+
+def registry(work, commit):
+    fixtures = work / "fixtures"
+    D["extract_fixtures"](ROOT, commit, fixtures,
+        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer"])
+    path = D["prepare_registry"](work, commit, fixtures)
+    index = json.loads((path / "packages.json").read_text())
+    source = fixtures / "installer"
+    manifest = json.loads((source / "composer.json").read_text())
+    archive = path / "installer.zip"
+    entries = PACK["build"](source, archive)
+    second = work / "repeat-installer.zip"
+    PACK["build"](source, second)
+    require(archive.read_bytes() == second.read_bytes(), "Installer ZIP not reproducible")
+    with zipfile.ZipFile(archive) as z:
+        require(sorted(z.namelist()) == entries, "Installer dist allowlist drift")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    manifest.update(version="0.1.0", dist={"type": "zip", "url": archive.as_uri(),
+        "shasum": hashlib.sha1(archive.read_bytes()).hexdigest()})
+    index["packages"][manifest["name"]] = {"0.1.0": manifest}
+    for item in json.loads((source / "composer.lock").read_text())["packages"]:
+        index["packages"].setdefault(item["name"], {})[item["version"]] = item
+    (path / "packages.json").write_text(json.dumps(index))
+    print("Committed installer snapshot", commit, "SHA256", digest, flush=True)
+    return path, fixtures
+
+
+@contextmanager
+def serve(app, env, php):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    origin = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen([php, "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"],
+                            cwd=app, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        until = time.monotonic() + 10
+        while time.monotonic() < until:
+            if proc.poll() is not None:
+                raise RuntimeError("Owned PHP server exited")
+            try:
+                with urllib.request.urlopen(origin + "/tasks", timeout=1) as response:
+                    require(response.status == 200, "Unexpected starter HTTP status")
+                break
+            except ConnectionError:
+                time.sleep(.1)
+            except urllib.error.URLError as error:
+                if isinstance(error, urllib.error.HTTPError):
+                    raise RuntimeError(f"Starter status {error.code}") from None
+                time.sleep(.1)
+        else:
+            raise RuntimeError("Starter did not start")
+        yield origin
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+
+
+def audit(app, env, composer):
+    # Resolve advisory data from public Packagist, never the offline fixture registry.
+    # This is upstream package auditing only: the experimental Sloyka names
+    # are not yet published or covered by an advisory index.
+    with tempfile.TemporaryDirectory(prefix="sloyka-audit-") as directory:
+        home = Path(directory)
+        (home / "config.json").write_text(json.dumps({"config":{"allow-plugins":False}}))
+        online = {k:v for k,v in env.items() if not k.startswith("COMPOSER")}
+        online["COMPOSER_HOME"] = str(home)
+        output = run([composer, "audit", "--locked", "--format=json", "--no-interaction", "--no-cache"], app, online, timeout=60)
+        data = json.loads(output)
+        require(not data.get("advisories") and not data.get("abandoned"), "Composer audit findings")
+    print("Public upstream Composer audit PASS", app.name, flush=True)
+
+
+def no_dev(app, env, composer, lock):
+    shutil.rmtree(app / "vendor")
+    run([composer, "install", "--no-dev", "--no-interaction", "--no-plugins", "--no-scripts", "--prefer-dist"], app, env)
+    installed = json.loads((app / "vendor/composer/installed.json").read_text())["packages"]
+    actual = {p["name"]:p["version"] for p in installed}
+    require(actual == D["graph"](lock, "packages"), "No-dev graph differs")
+    for package in installed:
+        if package["name"].startswith("pepperfm/sloyka-"):
+            require(package.get("dist", {}).get("type") == "zip", "Framework not installed from ZIP")
+    require("pepperfm/sloyka-types" not in actual and "doctrine/migrations" not in actual
+            and "laravel/prompts" not in actual, "Dev or installer leaked into runtime")
+    return actual
+
+
+def main():
+    commit = D["DIST"]["snapshot"](ROOT)
+    with tempfile.TemporaryDirectory(prefix="sloyka-strict-") as directory:
+        work = Path(directory).resolve()
+        repo, fixtures = registry(work, commit)
+        env = runpy.run_path(str(ROOT / "tooling/sloyka-composer-env.py"))["isolated_composer"](ROOT, work / "home")
+        config = Path(env["COMPOSER_HOME"]) / "config.json"
+        data = json.loads(config.read_text())
+        data["repositories"] = [{"type":"composer", "url":repo.as_uri()}, {"packagist.org":False}]
+        config.write_text(json.dumps(data))
+        # Test tooling stays outside the generated project.
+        browser = work / "browser"
+        browser.mkdir()
+        for name in ("package.json", "bun.lock"):
+            shutil.copyfile(fixtures / "examples/tasks" / name, browser / name)
+        shutil.copyfile(ROOT / "tooling/sloyka-browser.mjs", browser / "scenario.mjs")
+        run(["bun","install","--frozen-lockfile"], browser, env, timeout=120)
+        browser_cache = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ROOT / "examples/tasks/.cache/playwright")).resolve()
+        require(browser_cache.is_dir(), "Explicit Chromium cache required")
+        env["PLAYWRIGHT_BROWSERS_PATH"] = str(browser_cache)
+        php85 = os.environ.get("SLOYKA_PHP85", "/opt/homebrew/opt/php@8.5/bin/php")
+        php86 = shutil.which("php")
+        require(Path(php85).is_file() and php86 is not None, "PHP 8.5/8.6 required")
+        for version, php in (("85",php85),("86",php86)):
+            require(run([php,"-r","echo PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;"],work,env) == "8."+version[-1], "Wrong PHP version")
+            local = dict(env, PATH=str(Path(php).parent)+os.pathsep+env["PATH"])
+            composer = shutil.which("composer", path=local["PATH"])
+            require(composer is not None, "Composer missing")
+            run([composer,"global","require","pepperfm/sloyka-installer:0.1.0","--no-plugins","--no-scripts","--no-interaction","--no-audit"],work,local)
+            binary = Path(local["COMPOSER_HOME"]) / "vendor/bin/sloyka"
+            require(binary.is_file(),"Composer proxy missing")
+            for preset in ("http","vue"):
+                name = preset+"-"+version
+                run([php,str(binary),"new",name,"--preset="+preset,"--yes","--no-interaction"],work,local,timeout=240)
+                app=work/name
+                require("repositories" not in json.loads((app/"composer.json").read_text()),"Local repository leaked into manifest")
+                lock=json.loads((app/"composer.lock").read_text())
+                expected=json.loads((fixtures/D["GRAPH"]).read_text())["locks"][D["PROFILES"]["tasks" if preset=="vue" else "http"]+"/composer.lock"]
+                for key, section in (("packages","runtime"),("packages-dev","dev")):
+                    require(D["graph"](lock,key)=={D["DIST"]["branded"](n):v for n,v in expected[section].items()},"Version graph drift")
+                audit(app, local, composer)
+                if preset=="http":
+                    actual=no_dev(app,local,composer,lock)
+                    # Explicit binary via PATH; no DB or frontend packages.
+                    V["http"](app,local,"/",lambda body:json.loads(body)["app"]=="Sloyka")
+                    require("doctrine/dbal" not in actual and not (app/"node_modules").exists(),"HTTP dependency leak")
+                else:
+                    run([php,"bin/types-generate","--check"],app,local)
+                    run(["bun","audit"],app,{k:v for k,v in local.items() if k!="COMPOSER_DISABLE_NETWORK"},timeout=60)
+                    with DB["tasks_database"](local,migration_app=app) as (cluster, db_env):
+                        DB["verify_tasks_target"](app,db_env,ROOT/"tests/Fixtures/Database/owned-tasks.php")
+                        no_dev(app,local,composer,lock)
+                        # Runtime clone contains only PHP and prebuilt assets.
+                        runtime=work/("runtime-"+version)
+                        runtime.mkdir()
+                        for n in ("bootstrap.php","routes.php","pages.php","router.php","vendor","public","src"):
+                            src=app/n
+                            if src.is_dir():
+                                if n=="src":
+                                    (runtime/n).mkdir()
+                                    for f in src.glob("*.php"):
+                                        shutil.copy2(f,runtime/n/f.name)
+                                else:
+                                    shutil.copytree(src,runtime/n)
+                            else:
+                                shutil.copy2(src,runtime/n)
+                        (runtime/"config").mkdir()
+                        shutil.copy2(app/"config/database.php",runtime/"config/database.php")
+                        (runtime/"storage").mkdir(mode=0o700)
+                        (runtime/"storage/sessions").mkdir(mode=0o700)
+                        clean={k:v for k,v in db_env.items() if k not in ("TASKS_VITE_ORIGIN","TASKS_SESSION_DIR")}
+                        require(not (runtime/"node_modules").exists() and not (runtime/"bin").exists(),"Dev artifacts leaked")
+                        DB["verify_tasks_target"](runtime,clean,ROOT/"tests/Fixtures/Database/owned-tasks.php")
+                        for mode in ("create","restart"):
+                            with serve(runtime,clean,php) as origin:
+                                run(["bun","run","scenario.mjs",origin,mode,str(runtime/"public/build/.vite/manifest.json")],browser,clean,timeout=60)
+                            print("PHP",version,"browser",mode,"PASS",flush=True)
+                        require(cluster.sql("SELECT count(*) FROM tasks WHERE completed;", "framework", "framework_runtime").stdout.strip()=="1","Browser persistence mismatch")
+                        require(cluster.sql("SELECT count(*) FROM tasks;", "framework", "framework_runtime").stdout.strip()=="1","Unexpected browser mutations")
+                print("PHP",version,preset,"ZIP/no-dev/audit PASS",flush=True)
+        print("Strict local installed application matrix PASS; local registry only.",flush=True)
+
+
+if __name__=="__main__":
+    main()

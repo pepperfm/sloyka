@@ -27,3 +27,11 @@ CLI с Laravel Prompts 0.3.28 на PHP 8.5; на PHP 8.6 используетс�
 Локальные PTY PHP 8.5/8.6 и отмена установки с деревом процессов проверены. Composer и Git project path overrides не наследуются; Composer auth/cache/registry settings сохраняются. При наличии composer.lock запускается install, без него update создаёт локальный lock. Пока публичных package URLs нет, шаблоны не содержат переносимых release-lockfiles; их подготовка и проверка остаются обязательным release gate. Реальный Packagist, licenses, строгий M4 historical gate и release workflows не завершены.
 
 Distribution: installer/distribution.json is the explicit allowlist for ZIP and template copying. Migration CLI requires a complete explicit owner environment; no fallback to local runtime configuration.
+
+## Strict local acceptance
+
+```bash
+python3 -B tooling/verify-sloyka-release.py
+```
+
+Проверяет committed Git snapshot, deterministic installer ZIP, PHP 8.5/8.6 × HTTP/Vue, Composer upstream advisory audit с публичным registry и Bun audit, no-dev graph, отдельный prebuilt runtime и браузерные create/validation/CSRF/complete/restart на временной PostgreSQL. Chromium из явно заданного PLAYWRIGHT_BROWSERS_PATH или примера Tasks; установщик не поставляет тестовые браузеры. Локальный fixture registry используется только для установки; публичная дистрибуция, portable lockfiles, собственная лицензия и реальное индексирование остаются отдельным release gate.
