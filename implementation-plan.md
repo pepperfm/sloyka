@@ -1,6 +1,6 @@
 # Implementation Plan — PHP-first Fullstack Framework
 
-**Статус:** M0 завершён; M1 завершён 29.11.2026, финальные review и strict verify PASS. M2 завершён 30.11.2026, final review и strict verify PASS; M3: Tasks 1–4 закрыты (00b97b9), Tasks 5–8 закрыты (e2c34ad), Tasks 9–12 typed Tasks UI реализован, review/commit ожидаются; Tasks 13–16 и M4–M7 не начаты.
+**Статус:** M0 завершён; M1 завершён 29.11.2026, финальные review и strict verify PASS. M2 завершён 30.11.2026, final review и strict verify PASS; M3: Tasks 1–4 закрыты (00b97b9), Tasks 5–8 закрыты (e2c34ad), Tasks 9–12 закрыты (50255ca), Tasks 13–16 реализованы; M3 закрыт 30.11.2026: 16/16, final review WARN без блокеров, замечание исправлено, финальный strict verify PASS (exit 0). M4–M7 не начаты.
 
 **Версия:** 0.2 (после критического ревью R1–R9).
 

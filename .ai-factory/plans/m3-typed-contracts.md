@@ -164,35 +164,59 @@ M2: Core/HTTP/Routing/Frontend/Session, Symfony native matcher/generator, frozen
 - Manual application changes: 8 files (2 new DTOs, controller, registry, export selection, 2 Vue pages, removed manual TS interface); 2 of 3 generated artifacts changed, routes.ts unchanged. No dependency or lock updates. No new runtime package/logging.
 - Actual controller/adapter JSON emitted as TS literal with satisfies PageMap, fixture session only, CSRF replaced with fixture marker. SAPI/prebuilt assert exact index/show shapes. Chromium verifies exact real POST payload, generated hrefs, back link, history, validation, XSS, stale version, CSRF and isolation.
 - tooling/types-mutations.py in verify-types.py: disposable real PHP required field, route rename, scalar type and removed field -> non-mutating --check stale -> generate -> intended real Vue caller TS diagnostic -> caller repair passes; nullable/optional rejected before writes; serializer-only mismatch leaves --check green but actual JSON literal fails TS2353, repair passes. Baseline restored byte-identically after each mutation; unaffected fixture controls retained. Multiline diagnostic parser preserves actual filename/code/symbol.
-- verify-types.py PASS with mutations, strict M2 PASS (7 production + 2 dev Chromium, mandatory negative, clean consumer graphs, SAPI/prebuilt, audits, lock hashes). Root PHPUnit 225 / 788 assertions (1 known upstream PHP 8.6 deprecation), PHPStan 8, PHP-CS-Fixer via 8.5, git diff --check PASS. Review/commit required before Task 13. Full M3 strict gate not yet assembled.
+- verify-types.py PASS with mutations, strict M2 PASS (7 production + 2 dev Chromium, mandatory negative, clean consumer graphs, SAPI/prebuilt, audits, lock hashes). Root PHPUnit 225 / 788 assertions (1 known upstream PHP 8.6 deprecation), PHPStan 8, PHP-CS-Fixer via 8.5, git diff --check PASS. Review WARN without blockers; commit 50255ca. Compile-time mutation limitation recorded for M4.
 
 <!-- Commit checkpoint: tasks 9-12 -->
 
 ### Фаза 4 — Независимые installs, полный gate и приёмка
 
-- [ ] Task 13: Dev/runtime isolation and dependency graphs. (depends on 8, 12)
+- [x] Task 13: Dev/runtime isolation and dependency graphs. (depends on 8, 12)
   - Files: root/dev and example manifests/locks as needed, tooling/verify-m1.py, tooling/verify-m2.py, tests/Fixtures/Distribution/.
   - Preserve exact Core/HTTP/Frontend/Tasks runtime graphs 5/21/22/29 and dev=0, new dev graph exact and justified. Final consolidation of graph/copy/analysis changes already introduced with Task 5–8/9 (not deferred until now). Split lock packages vs packages-dev, compare both independent installs to their own expected name/version graphs, validate/audit dev and runtime separately; metadata-only lock changes allowed for newly required dev package, existing runtime versions unchanged. Build tool absent in all --no-dev installs (class reflection/installed graph, no root vendor fallback), prebuilt generated JS assets sufficient. No generator/Spatie imports in production packages; expand architecture guard only for new real dev code. Full PHP suite/lint/PHPStan/style includes owned dev code. Preserve historical M0/M1/M2 evidence and previous runtime lock versions. M2 gate uses separate disposable dev build and --no-dev runtime installs, or preserves existing no-dev + committed generated TS build where valid. No copying dev vendor into prebuilt consumer. Preserve all old browser scenario assertions, even if intentional URL props changes require updated expected shape; document these changes. Runtime bootstrap and nested DTO PHP paths copied explicitly, no dev artifacts.
   - Logging: none.
   - Приёмка: frozen installs, validate/platform/audit and graph checks PASS; no generator in production; shared runtime versions unchanged.
 
-- [ ] Task 14: Complete M3 strict gate. (depends on 13)
+- [x] Task 14: Complete M3 strict gate. (depends on 13)
   - Files: tooling/verify-m3.py, tooling/test-verify-m3.py as needed; reuse M1/M2 functions, no duplicate runner.
   - One documented command: strict M2 regression, isolated dev install, generator --check BEFORE any regeneration, independent fresh output compare, PHP/TS checks and serialization/route parity, Task 12 mutation tests, production build → vue-tsc and actual Chromium/HMR, prebuilt-only execution, audits, lock/artifact hashes. Reuse actual M2 browser suite rather than rerunning unchanged identical scenarios solely for counting; exact mandatory scenario reports and no skipped controls. Preserve frozen builds and runtime isolation, no skipping previous tests. Negative controls: stale generated output, unsupported type/route, PHP vs TS parity mismatch, missing required browser/typecheck test, production generator leak. Assert intended failures; no fake PASS, no changes to source locks/generated files, no secrets. Reuse bounded owned_group/timeout/cancellation and temporary workspaces.
   - Logging: none.
   - Приёмка: full clean gate exit 0; each intentionally broken temporary fixture exits nonzero for expected reason; unchanged source hashes.
 
-- [ ] Task 15: Документация рабочего API и ограничений. (depends on 14)
+- [x] Task 15: Документация рабочего API и ограничений. (depends on 14)
   - Files: README.md, docs/m3-runtime.md if needed, examples/tasks/README.md, architecture.md, developer-experience.md, implementation-plan.md, AGENTS.md, .ai-factory/DESCRIPTION.md/ROADMAP.md, ADR 0005.
   - Actual generation/check commands, supported type matrix, form/wire/validated DTO, route subset/unsupported constraints, typed vs literal pages, generated file policy, dev-only setup, PHP 8.6 runtime / ^8.5 baseline, prebuilt production. No arbitrary PHP inference, automatic validation/auth, full Inertia, SSR or DB readiness. Synchronize canonical statuses only by evidence; preserve M0–M2 history.
   - Logging: none.
   - Приёмка: commands/links/examples verified, limitations and clean install match code, M4 not started.
 
-- [ ] Task 16: Подготовка финальной приёмки M3. (depends on 14, 15)
+- [x] Task 16: Подготовка финальной приёмки M3. (depends on 14, 15)
   - Files: this plan/evidence, canonical docs after agreed closure.
   - Repeat clean gate independently, inspect diff vs M2 final commit, runtime/API/security boundaries, no logging, no unplanned deps, no duplicated contracts/route registries, no hidden skips. Record date, versions, commands, actual counts, graphs, audits, hashes, deviations and limitations. Task 16 completion ≠ milestone closure: separate final review/fix/re-review, strict verify and agreed commit required; M4 separate plan.
   - Logging: none.
   - Приёмка: Tasks 1–16 implemented with evidence, mandatory checks PASS; ready for review/strict verify/commit.
+
+## Evidence checkpoint 13–16 (30.11.2026)
+
+- Runtime lock name/version baseline from M2 final afbf7a0; dev graph baseline from M3 checkpoint 50255ca. Exact graphs in tests/Fixtures/Distribution/m3-graphs.json. Core/HTTP/Frontend/Tasks 5/21/22/29 runtime packages, dev=0; root harness 97 dev; Tasks standalone 18 dev + 29 runtime = 47. 14 additions to root and 18 to standalone dev graph over M2, no prior version changes. All existing composer/bun locks and generated TS unchanged at Tasks 13–16.
+- tooling/verify-m1.py checks actual no-dev autoload and Composer InstalledVersions for framework-types and Spatie in every runtime install. Existing M2 prebuilt allowlist carries runtime PHP, no-dev vendor and compiled public assets; no dev toolchain. Core/HTTP/Routing/Session unchanged from M2; Frontend runtime change only canonical PageRegistry class name (previous checkpoint). No new runtime dependency, framework logging or production deployment claim.
+- tooling/verify-m3.py orchestrates existing verify-types and strict M2 (including strict M1), no duplicate browser suite. Frozen lock graphs, source artifact hashes checked before/after; two independent dev installs check committed TS before regeneration and fresh generation equality. Negative CLI unsupported route, existing unsupported types/stale/missing/extra, semantic PHP/TS route mismatch with valid TS, excluded mandatory typecheck source, actual dev autoload leak, frozen graph and artifact drift controls. Existing mandatory browser report and failed assertion/cleanup controls retained.
+- First full command and independent repeat: PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin python3 -B tooling/verify-m3.py; both exit 0 (30.11.2026). macOS arm64, PHP 8.6.0, PHP-CS-Fixer via PHP 8.5.13, Composer 2.11.1, Bun 1.4.5, Python 3.15.2; Spatie 3.3.1, PHP platform 8.5.0. PHPUnit 225 / 788 assertions (known upstream spl_object_hash deprecation), PHPStan 8, style, lint, 11 M1 + 12 M2 + 6 M3 runner tests, 7 production + 2 dev Chromium, PHP SAPI/prebuilt, frozen install/platform/online audits, lock/artifact equality. PHP/TS oracle 5 accepted / 32 rejected, four route variants, actual JSON and mutation suite. No skipped required gate.
+- README, Tasks README, docs/m3-types.md, DX, ADR and canonical status synchronized. Compile-time mutation repair is not business-feature completion; unsupported nullable/optional/etc remain fail-closed. PHP-FPM/Nginx, full Inertia, SSR/DB/auth not claimed. Source hashes (SHA256):
+  - composer.lock: d95b9ce5d056712c816022429a920c8926b980a2eaa6ed019e53ef9fa990912b
+  - tests/Fixtures/Distribution/core-only/composer.lock: e6f4b8d27e1518678199b29dc55f02d6d1e098c22e99dc25fb8d0d3b6ab6ecae
+  - examples/minimal-http/composer.lock: 7e2b3a8740360dbb8d1a463f29192882b5cccb1a8790dc8b469317737797c62b
+  - tests/Fixtures/Distribution/frontend-only/composer.lock: 9dc62394bd45be0b414abbed3402ee47421767583d788a7a34c50c92f722ab2e
+  - examples/tasks/composer.lock: ed6316f68b7d4e9309bb268322de1d9724b8ae4913c87d1acaff7c5e77377c6f
+  - examples/tasks/bun.lock: 90ab323b1e63c21e02989fa6a2e71416947985d87fd5197ee5903b223b08e1eb
+  - examples/tasks/src/generated/contracts.ts: 4084e5c36775c5a85d06a392dbc74725edef2b5c0728964e5ea3f595dafc6452
+  - examples/tasks/src/generated/pages.ts: e120c18488ddea77ffea17bc3e88e9cd594f30c29f28ea8d09160309e3b94324
+  - examples/tasks/src/generated/routes.ts: f0ebb56a6043825aa91ee0ee9c7f253fe5a28a5fe2975b8364fa4565099a1ae4
+  - tests/Fixtures/Distribution/m3-graphs.json: 5f3b6f2e9e5667c84625d702c3e60fe766178a0cd13d8b474cec19daf7f7b091
+
+## Final acceptance (30.11.2026)
+
+- Final review WARN: zero code blockers, one trailing whitespace finding fixed; no runtime changes. Initial final strict verify attempts blocked by Packagist API timeout (Composer audit exit 100, curl error 28); no offline mode or audit bypass.
+- After network recovery, standalone composer audit --locked --no-interaction exit 0, no security vulnerability advisories found. Final full strict M3 command above exit 0, execution completed 30.11.2026. All ten recorded source SHA256 match; git diff --check PASS. Third successful full gate including the two implementation runs.
+- User approved closure and local commit. M3 complete 16/16. M4 not started. Known upstream PHP 8.6 deprecation and documented supported-profile/deployment limits remain.
 
 <!-- Commit checkpoint: tasks 13-16 -->
 

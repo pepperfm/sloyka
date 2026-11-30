@@ -27,6 +27,33 @@ Tasks/Index и Tasks/Show используют реальные readonly IndexPr
 
 Routes: frozen named GET/POST metadata и native class-method reflection. Root / или ASCII segments [A-Za-z0-9_-]+, обязательные placeholders, positive JS-safe int с [1-9][0-9]* или ASCII slug с [A-Za-z0-9_-]+. Closure, host/base path/query, arbitrary constraints, dot/percent/encoded separators вне профиля. Discriminated union кортежей сохраняет связь имени и параметров; exact own keys и runtime scalar guard защищают JS callers и структурно типизированные variables. PHP UrlGenerator, native matcher и argument resolver остаются oracle. Helper не заменяет authorization. Публичные RouteName, RouteCall и route() одинаково доступны для пустого, статического, динамического и смешанного наборов. PHP matcher сохраняет порядок декларации: если маршруты пересекаются, URL по имени не гарантирует выбор этого обработчика при наличии более раннего совпадения. Helper не является вторым matcher.
 
+## Рабочие примеры
+
+`examples/tasks/src/IndexProps.php` задаёт public readonly array tasks с PHPDoc list<TaskData>, а явный toArray() экспортирует список скалярных maps. `pages.php` связывает компонент Tasks/Index с IndexProps::class; `type-exports.php` включает DTO и page с csrf: true. Vue:
+
+```ts
+import { useForm } from '@inertiajs/vue3'
+import type { CreateTaskWire } from '../../generated/contracts'
+import type { PageMap } from '../../generated/pages'
+import { route } from '../../generated/routes'
+
+const props = defineProps<PageMap['Tasks/Index']>()
+type FormState = { -readonly [K in keyof CreateTaskWire]: CreateTaskWire[K] }
+const form = useForm<FormState>({ title: '' })
+```
+
+В реальной странице form.post(route('tasks.store'), options) передаёт серверный CSRF header. route('tasks.show', { id: task.id }) и route('tasks.index') строят root-relative href. PHP UrlGenerator остаётся для редиректов. FormState — редактируемое состояние формы, CreateTaskWire — структура транспорта, CreateTaskInput — валидированный серверный DTO. TypeScript number не гарантирует integer или range: серверный serializer и runtime route guard проверяют JS-safe диапазон, route id дополнительно положительный.
+
+| PHP declaration | Generated / wire | Граница |
+| --- | --- | --- |
+| string / bool | string / boolean | UTF-8 проверяет serializer |
+| int | number | JS-safe, integer |
+| array + list<T> | T[] | dense list, пустой [] |
+| явно экспортированный nested DTO | named type | явный toArray(), не reflection serializer |
+| private properties | не экспортируются | public secrets запрещены вручную |
+| nullable / optional / map / float / enum / union / raw | отказ генератора | не входят в M3 profile |
+| literal page map | без PageMap entry | runtime поддерживается |
+
 ## Запись файлов
 
 `GeneratedFiles` владеет только src/generated/{contracts.ts,pages.ts,routes.ts}. Другие entries, symlinks, hardlinks и файлы без generated header отклоняются. Project root передаётся как канонический абсолютный путь (realpath); завершающие разделители допустимы только для реального пути. Относительные пути, dot segments и пути через symlink, включая alias/, отклоняются. CLI получает root из собственного __DIR__. Все три результата вычисляются и валидируются до записи, затем изменённые файлы полностью staging-ятся в той же директории и заменяются rename. Атомарность только per-file, **не транзакция трёх файлов**. Если rename прервался после первого файла, исправить причину и повторить generation; --check обнаружит неполный набор. При аварийном завершении процесса возможны .types-* staging leftovers; после инспекции удалить только собственные временные файлы и повторить. Не запускать одновременно несколько writers, директория проекта считается доверенной (не обещаем защиту от конкурентной подмены filesystem другим процессом).
@@ -37,4 +64,8 @@ Routes: frozen named GET/POST metadata и native class-method reflection. Root /
 - `vendor/bin/phpunit tests/Contract/Types`: cold composition, metadata equality, explicit opt-in, unsupported shapes, path ownership и symlink/hardlink protections.
 - `PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin python3 -B tooling/verify-m2.py`: старые runtime/browser regressions.
 
-PHP 8.6: upstream Spatie spl_object_hash() deprecation известен, generation работает; предупреждение не подавляется. Production graph не содержит generator/Spatie/Illuminate. Полный strict M3 относится к Tasks 13–16.
+Полный gate: из корня `python3 -B tooling/verify-m3.py` (Python 3/POSIX, Composer, PHP ^8.5, Bun, Chromium, доступ к registries/audits, свободные 45173/45174). При PHP 8.6 style-check выполняется с PHP 8.5, если используемый PHP-CS-Fixer требует его: `PHP_CS_FIXER_PHP_DIR=/absolute/path/to/php85/bin python3 -B tooling/verify-m3.py`. Chromium устанавливается по [M2 instructions](m2-runtime.md). Gate сначала проверяет committed TS в двух независимых dev consumers, затем все предыдущие M2 regressions. Не использует локальные vendor, node_modules или build; ошибки установки, audit, браузера и обязательных проверок блокируют gate. Frozen name/version graphs: 5/21/22/29 runtime packages, root dev harness 97, Tasks dev 18 (47 total); baseline и provenance в `tests/Fixtures/Distribution/m3-graphs.json`. Изменение dependency graph требует осознанного обновления baseline, а не автоматического refresh в gate. Standalone dev graph содержит 18 добавленных пакетов: собственный framework-types, Spatie transformer и его reflection/discovery/watcher, PHPDoc parser, PHP parser/stubs, четыре компонента Illuminate и вспомогательные PSR/Symfony зависимости; root harness уже имел четыре из этих пакетов, поэтому прирост 14. Точный список имён и версий зафиксирован в baseline; это не runtime Laravel dependency.
+
+Для prebuilt PHP runtime отдельный composer install --no-dev, compiled public/build и явные runtime PHP entrypoints/src/*.php. Генератор, export selection, TS и JS toolchain не нужны; классы генератора проверяются через реальный production autoload. Это проверенный cli-server fixture, не deployment для PHP-FPM/Nginx.
+
+PHP 8.6: upstream Spatie spl_object_hash() deprecation известен, generation работает; предупреждение не подавляется. Production graph не содержит generator/Spatie/Illuminate. Не заявлены произвольный inference, full Inertia, SSR, DB, auth и persistent workers. M4 — отдельная фаза.

@@ -248,6 +248,26 @@ def verify_manifest_paths(cwd, root):
     check(local == set(repositories), f"Missing locked local packages in {cwd}: {set(repositories) - local}")
 
 
+def verify_no_dev_autoload(cwd, env):
+    code = r"""
+require 'vendor/autoload.php';
+foreach ([Framework\Types\ContractGenerator::class,
+          Spatie\TypeScriptTransformer\TypeScriptTransformer::class] as $class) {
+    if (class_exists($class)) {
+        fwrite(STDERR, 'Dev generator autoloadable: ' . $class . PHP_EOL);
+        exit(1);
+    }
+}
+foreach (['pepperfm/framework-types', 'spatie/typescript-transformer'] as $name) {
+    if (Composer\InstalledVersions::isInstalled($name)) {
+        fwrite(STDERR, 'Dev generator installed: ' . $name . PHP_EOL);
+        exit(1);
+    }
+}
+"""
+    run(cwd, ["php", "-r", code], env)
+
+
 def install(cwd, env, root, expected=None):
     verify_manifest_paths(cwd, root)
     lock = cwd / "composer.lock"
@@ -272,6 +292,7 @@ def install(cwd, env, root, expected=None):
                 name = package["name"].removeprefix("pepperfm/framework-")
                 source = next(p for p in (cwd / "vendor/pepperfm" / f"framework-{name}" / "src").glob("*.php"))
                 check(source.is_file(), f"Missing mirrored source: {name}")
+        verify_no_dev_autoload(cwd, env)
         print(f"{cwd.name}: {len(graph)} runtime packages, dev=0, mirror PASS", flush=True)
     return graph
 

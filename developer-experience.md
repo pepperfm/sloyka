@@ -586,4 +586,8 @@ public function test_user_can_create_task(): void
 
 Важный критерий: разработчик должен чаще читать код приложения, чем разбираться с тем, как устроен сам фреймворк.
 
-Рабочий M2 DX: PHP page/route registry, явные props и action/href, upstream useForm + Nuxt UI, dev/HMR и prebuilt build. Не требуется второй router или Nuxt server. [API/запуск](docs/m2-runtime.md), [пример](examples/tasks/README.md). Генерация типов и route contracts — следующий отдельный M3, не реализована.
+Рабочий M2 DX: PHP page/route registry, явные props и action/href, upstream useForm + Nuxt UI, dev/HMR и prebuilt build. Не требуется второй router или Nuxt server. [API/запуск](docs/m2-runtime.md), [пример](examples/tasks/README.md). M3: реальный Tasks UI использует generated PageMap, CreateTaskWire и route() вместо ручных TS declarations и URL props. Команды, ограниченный профиль и strict gate: [docs/m3-types.md](docs/m3-types.md).
+
+### Evidence границы M3 / M4
+
+Change-driven tests доказывают, что после regeneration добавленное обязательное поле ломает form initializer, rename — route caller, изменение scalar — аргумент route(), удаление поля — Vue template. Мутации ID и completed изолируют compile-time проверку: не доказывают полную работоспособность изменённого PHP приложения. Не считать repair TS-потребителя завершённой бизнес-фичей при будущем сравнении M4. Nullable/optional отвергаются до записи, serializer-only drift выявляется actual JSON/TS fixture. Manual и generated files учитываются отдельно; no framework logging, M4 пока не начат.

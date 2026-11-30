@@ -63,8 +63,64 @@ def verify_cli(app, env):
     return original
 
 
+def typecheck_includes(app, env, required):
+    output = run(app, ["bun", "run", "typecheck", "--listFiles"], env)
+    listed = set(output.splitlines())
+    missing = [name for name in required if str((app / name).resolve()) not in listed]
+    check(not missing, "Missing mandatory typecheck source: " + ", ".join(missing))
+
+
+def negative_typecheck_inclusion(app, env, required):
+    config = app / "tsconfig.json"
+    original = config.read_text()
+    try:
+        data = json.loads(original)
+        data["exclude"] = ["src/typed-fixture/verify-variants.ts"]
+        config.write_text(json.dumps(data))
+        try:
+            typecheck_includes(app, env, required)
+        except AssertionError as error:
+            check(str(error) == "Missing mandatory typecheck source: src/typed-fixture/verify-variants.ts",
+                  "Unrelated missing typecheck failure")
+        else:
+            raise AssertionError("Missing mandatory typecheck accepted")
+    finally:
+        config.write_text(original)
+
+
+def negative_route_cli(app, env, original):
+    path = app / "routes.php"
+    source = path.read_text()
+    check(source.count("'[1-9][0-9]*'") == 1, "Route mutation target drift")
+    try:
+        path.write_text(source.replace("'[1-9][0-9]*'", "'[0-9]+'"))
+        for args in (["--check"], []):
+            failure(app, env, ["php", "bin/types-generate", *args], "Unsupported constraint/type: tasks.show:id")
+            check(files(app) == original, "Unsupported route wrote generated files")
+    finally:
+        path.write_text(source)
+    cli(app, env, True)
+
+
+def negative_parity(app, env):
+    path = app / "src/typed-fixture/generated/routes.ts"
+    original = path.read_text()
+    needle = '"path": "/tasks/{id}"'
+    check(original.count(needle) == 1, "Parity mutation target drift")
+    try:
+        path.write_text(original.replace(needle, '"path": "/wrong/{id}"'))
+        # Still valid TypeScript: the native oracle must catch the semantic mismatch.
+        run(app, ["bun", "run", "typecheck"], env)
+        failure(app, env, ["bun", "src/typed-fixture/verify.ts"], "PHP/TS route mismatch: tasks.show")
+    finally:
+        path.write_text(original)
+    run(app, ["bun", "src/typed-fixture/verify.ts"], env)
+
+
 def main():
-    before = {p: M1["digest"](ROOT / p) for p in (Path("composer.lock"), TASKS / "composer.lock", TASKS / "bun.lock")}
+    before = {p: M1["digest"](ROOT / p) for p in (Path("composer.lock"), TASKS / "composer.lock", TASKS / "bun.lock",
+              *(TASKS / "src/generated" / name for name in OWNED))}
+    original_source = files(ROOT / TASKS)
     with tempfile.TemporaryDirectory(prefix="framework-types-") as directory:
         base = Path(directory).resolve()
         env = {key: os.environ[key] for key in ("PATH", "HOME", "SSL_CERT_FILE", "SSL_CERT_DIR") if key in os.environ}
@@ -79,11 +135,22 @@ def main():
         other = M1["install"](second / TASKS, env, second)
         check(graph == other and "pepperfm/framework-types" in graph and "spatie/typescript-transformer" in graph, "Dev graph mismatch")
         check(not (first / "vendor").exists() and not (second / "vendor").exists(), "Root vendor participated")
-        original = verify_cli(first / TASKS, env)
+        # Both independent installations must accept committed output before any regeneration.
+        cli(first / TASKS, env, True)
         cli(second / TASKS, env, True)
+        original = verify_cli(first / TASKS, env)
+        check(original == original_source, "Committed artifact drift")
+        negative_route_cli(first / TASKS, env, original)
         shutil.rmtree(second / TASKS / "src/generated")
         cli(second / TASKS, env)
         check(files(second / TASKS) == original, "Independent absolute roots differ")
+        try:
+            M1["verify_no_dev_autoload"](first / TASKS, env)
+        except subprocess.CalledProcessError as error:
+            check(error.returncode == 1 and "Dev generator autoloadable: Framework" in error.output,
+                  "Dev leak control failed for unrelated reason")
+        else:
+            raise AssertionError("Dev generator leak accepted")
         print("Independent dev consumers, stale/missing/extra checks PASS", flush=True)
         M1["install"](runtime / TASKS, env, runtime, M1["TASKS_GRAPH"])
         failure(runtime / TASKS, env, ["php", "bin/types-generate", "--check"], "dev-only framework-types package is not installed")
@@ -104,9 +171,18 @@ def main():
         shutil.copy2(first / "tests/Fixtures/Types/Probe.vue", probe)
         run(app, ["bun", "install", "--frozen-lockfile"], env, timeout=120)
         run(app, ["bun", "run", "build"], env, timeout=120)
-        run(app, ["bun", "run", "typecheck"], env)
+        required = [
+            "src/app.ts", "src/Pages/Tasks/Index.vue", "src/Pages/Tasks/Show.vue", "src/Pages/Tasks/Probe.vue",
+            *("src/generated/" + name for name in OWNED),
+            *("src/typed-fixture/" + name for name in ("oracle.ts", "verify.ts", "verify-variants.ts",
+                "routes-empty.ts", "routes-static.ts", "routes-dynamic.ts", "routes-mixed.ts")),
+            *("src/typed-fixture/generated/" + name for name in OWNED),
+        ]
+        typecheck_includes(app, env, required)
+        negative_typecheck_inclusion(app, env, required)
         run(app, ["bun", "src/typed-fixture/verify.ts"], env, verbose=True)
         run(app, ["bun", "src/typed-fixture/verify-variants.ts"], env, verbose=True)
+        negative_parity(app, env)
         original_probe = probe.read_text()
         probe.write_text(probe.read_text().replace("{{ task.title }}", "{{ task.nonexistent }}"))
         try:
@@ -120,6 +196,7 @@ def main():
         probe.write_text(original_probe)
         mutations = runpy.run_path(str(Path(__file__).with_name("types-mutations.py")))
         mutations["verify_changes"](first, app, env, run, check, files, failure, cli)
+        typecheck_includes(app, env, required)
         for root in roots:
             for path, digest in before.items():
                 check(M1["digest"](root / path) == digest and M1["digest"](ROOT / path) == digest, f"Lock drift: {path}")
