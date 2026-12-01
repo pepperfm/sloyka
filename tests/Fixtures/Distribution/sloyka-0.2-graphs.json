@@ -208,7 +208,9 @@
         "pepperfm/sloyka-core": "0.2.12",
         "php-di/invoker": "2.3.7",
         "php-di/php-di": "7.1.1",
-        "psr/container": "2.0.2"
+        "psr/container": "2.0.2",
+        "symfony/polyfill-mbstring": "v1.43.3",
+        "symfony/var-dumper": "v8.2.0"
       }
     },
     "tests/Fixtures/Distribution/database-only/composer.lock": {
@@ -223,7 +225,9 @@
         "php-di/php-di": "7.1.1",
         "psr/cache": "3.0.0",
         "psr/container": "2.0.2",
-        "psr/log": "3.0.2"
+        "psr/log": "3.0.2",
+        "symfony/polyfill-mbstring": "v1.43.3",
+        "symfony/var-dumper": "v8.2.0"
       }
     },
     "tests/Fixtures/Distribution/frontend-only/composer.lock": {

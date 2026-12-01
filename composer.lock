@@ -891,11 +891,12 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-core",
-                "reference": "74a9c9475bece40b728ce0c9c082d200e206a96c"
+                "reference": "c8cd7ecba97b4b32e64c43bd3b9f0d83dd44cd84"
             },
             "require": {
                 "php": "^8.5",
-                "php-di/php-di": "^7.1"
+                "php-di/php-di": "^7.1",
+                "symfony/var-dumper": "^8.2"
             },
             "type": "library",
             "autoload": {

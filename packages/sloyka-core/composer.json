@@ -4,7 +4,8 @@
     "type": "library",
     "require": {
         "php": "^8.5",
-        "php-di/php-di": "^7.1"
+        "php-di/php-di": "^7.1",
+        "symfony/var-dumper": "^8.2"
     },
     "autoload": {
         "psr-4": {

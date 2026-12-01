@@ -23,6 +23,7 @@ PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database
 CORE_GRAPH = {
     "pepperfm/sloyka-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
+    "symfony/var-dumper", "symfony/polyfill-mbstring",
 }
 HTTP_GRAPH = CORE_GRAPH | {
     "pepperfm/sloyka-http", "pepperfm/sloyka-routing",

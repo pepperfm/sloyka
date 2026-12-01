@@ -46,7 +46,11 @@ def verify(root):
                 for name, version in graph.items()}
     projected = {current_path(path): {label: current_versions(graph) for label, graph in groups.items()}
                  for path, groups in historical_m4["locks"].items()}
-    check(current["locks"] == projected, "Current graph is not the exact M4 namespace/version projection")
+    # Core DX adds VarDumper to the two consumers without an existing HTTP graph.
+    core_dx = {"symfony/polyfill-mbstring": "v1.43.3", "symfony/var-dumper": "v8.2.0"}
+    for path in ("tests/Fixtures/Distribution/core-only/composer.lock", DB):
+        projected[path]["runtime"].update(core_dx)
+    check(current["locks"] == projected, "Current graph differs from M4 projection and approved Core DX additions")
     baseline["locks"] = {current_path(path): {label: current_versions(graph) for label, graph in groups.items()}
                          for path, groups in baseline["locks"].items()}
     check(current["historical_commit"] == "5ae2ea43fa067db0c54055d19de2d52f7df28aed", "Wrong historical provenance")
@@ -68,9 +72,9 @@ def verify(root):
         check("doctrine/migrations" not in groups["runtime"], "Migration runtime leak")
         if path not in (DB, TASKS):
             check(not {"pepperfm/sloyka-database", "doctrine/dbal"} & set(groups["runtime"]), "Unexpected DB runtime leak")
-    expected = {"composer.lock": (0,104), TASKS: (33,26), DB: (10,0),
+    expected = {"composer.lock": (0,104), TASKS: (33,26), DB: (12,0),
                 "examples/minimal-http/composer.lock": (21,0),
-                "tests/Fixtures/Distribution/core-only/composer.lock": (5,0),
+                "tests/Fixtures/Distribution/core-only/composer.lock": (7,0),
                 "tests/Fixtures/Distribution/frontend-only/composer.lock": (22,0)}
     for path,(runtime,dev) in expected.items():
         groups = current["locks"][path]
@@ -82,10 +86,10 @@ def verify(root):
         if path != "composer.lock":
             M1["verify_consumer_versions"](root_graph, groups["runtime"], groups["dev"])
     core = baseline["locks"]["tests/Fixtures/Distribution/core-only/composer.lock"]["runtime"]
-    check(set(current["locks"][DB]["runtime"]) == set(core) | DATABASE, "DB-only dependency boundary")
+    check(set(current["locks"][DB]["runtime"]) == set(core) | set(core_dx) | DATABASE, "DB-only dependency boundary")
     check(set(current["locks"][TASKS]["runtime"]) == M1["TASKS_GRAPH"], "Tasks runtime graph drift")
     check("doctrine/migrations" in current["locks"][TASKS]["dev"], "Missing migration dev dependency")
-    print("M4 graphs: 5/21/22/10/33 runtime; root dev 87 (auth opt-in dev only), Tasks dev 26 PASS", flush=True)
+    print("M4 graphs: 7/21/22/12/33 runtime; root dev 87 (auth opt-in dev only), Tasks dev 26 PASS", flush=True)
 
 
 if __name__ == "__main__":
