@@ -41,10 +41,12 @@ final readonly class HttpEntrypoint
         $method = 'GET';
         $entered = false;
         $flashScope = null;
+        $proxyScope = null;
         $original = null;
         try {
             $method = $request->getRealMethod();
             $original = clone $request;
+            $proxyScope = $this->hosts->enterProxyScope();
             $this->hosts->validate($request);
             /* M1 не поддерживает HTTP method override и не меняет глобальные настройки Symfony. */
             if ($request->headers->has('X-HTTP-METHOD-OVERRIDE') || $request->getMethod() !== $method) {
@@ -87,9 +89,13 @@ final readonly class HttpEntrypoint
             /* Error preparation не должна повторно разбирать некорректный method override. */
             return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
-            $flashScope?->leave();
-            if ($entered) {
-                $this->transport->leave($request);
+            try {
+                $flashScope?->leave();
+                if ($entered) {
+                    $this->transport->leave($request);
+                }
+            } finally {
+                $this->hosts->leaveProxyScope($proxyScope);
             }
         }
     }

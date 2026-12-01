@@ -390,9 +390,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/sloyka-session",
-                "reference": "077abbab123b052920e4c36be4630745c762e778"
+                "reference": "aefa09dbc60c024cc609a8392c5ef1430f5aa174"
             },
             "require": {
+                "ext-posix": "*",
                 "ext-session": "*",
                 "pepperfm/sloyka-core": "^0.2.12",
                 "pepperfm/sloyka-http": "^0.2.12",

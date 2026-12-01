@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "95ecd2ac8fda7957981812ba0dd99ed6",
+    "content-hash": "24d38835fc2f1b9cbfd17a656ccb2bc8",
     "packages": [],
     "packages-dev": [
         {
@@ -850,6 +850,42 @@
             "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
+            "name": "pepperfm/sloyka-auth",
+            "version": "0.2.14",
+            "dist": {
+                "type": "path",
+                "url": "packages/sloyka-auth",
+                "reference": "cdc86bbf6a238441fd29ebc38f65afd4dc5e0d60"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "ext-pdo_sqlite": "*",
+                "ext-posix": "*",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-http": "^0.2.12",
+                "pepperfm/sloyka-routing": "^0.2.12",
+                "pepperfm/sloyka-session": "^0.2.12",
+                "php": "^8.5",
+                "php-di/php-di": "^7.1",
+                "symfony/http-foundation": "^8.2",
+                "symfony/password-hasher": "^8.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Sloyka\\Auth\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Optional session-based authentication and authorization",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "pepperfm/sloyka-core",
             "version": "0.2.12",
             "dist": {
@@ -1014,9 +1050,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-session",
-                "reference": "a78c0f9c9ae9fc9bbfddcd71bb85fd605a4a9a72"
+                "reference": "cdebcbbdd7d124db35529cfe3b41ceb6c5b1fa23"
             },
             "require": {
+                "ext-posix": "*",
                 "ext-session": "*",
                 "pepperfm/sloyka-core": "^0.2.12",
                 "pepperfm/sloyka-http": "^0.2.12",

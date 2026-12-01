@@ -6,6 +6,7 @@
         "doctrine/migrations": "^3.10",
         "laravel/prompts": "0.3.28",
         "nikic/php-parser": "^5.10",
+        "pepperfm/sloyka-auth": "0.2.14",
         "pepperfm/sloyka-core": "0.2.12",
         "pepperfm/sloyka-database": "0.2.12",
         "pepperfm/sloyka-frontend": "0.2.12",
@@ -92,6 +93,17 @@
                 "reference": "config",
                 "versions": {
                     "pepperfm/sloyka-database": "0.2.12"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/sloyka-auth",
+            "options": {
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/sloyka-auth": "0.2.14"
                 }
             }
         }

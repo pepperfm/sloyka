@@ -21,7 +21,7 @@ return static function (Router $router): void {
     $router->get('/json', static fn(): JsonResponse => new JsonResponse(['normal' => true]))->name('json');
     $router->post('/tasks', static fn(PageRedirect $redirect): RedirectResponse => $redirect->toRoute('tasks'))->name('create');
     $router->post('/flash/back', static fn(): PageNavigation => page()->flash('message', 'Saved')->back('/tasks'))->name('flash.back');
-    $router->post('/flash/to-route', static fn(): PageNavigation => to_route('tasks')->flash('message', 'Saved'))->name('flash.route');
+    $router->post('/flash/to-route', static fn(): PageNavigation => toRoute('tasks')->flash('message', 'Saved'))->name('flash.route');
     $router->get('/flash/inline', static fn(): PageFlash => page('Tasks/Show')->flash('message', 'Inline'))->name('flash.inline');
     $router->post('/back', static fn(): PageNavigation => back('/tasks'))->name('back');
     $router->post('/flash/standalone', static function (): PageNavigation {

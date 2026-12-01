@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Frontend;
 
-final readonly class PageNavigation
+final readonly class PageNavigation implements HasFlashDataContract
 {
     /**
      * @var array<string, mixed>

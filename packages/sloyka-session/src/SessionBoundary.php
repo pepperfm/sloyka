@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Session;
 
 use Sloyka\Http\FlashData;
+use Sloyka\Http\FlashScope;
 use Sloyka\Http\RequestTransport;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +20,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
 final readonly class SessionBoundary
 {
     private const string LAST = '_framework.last_activity';
+
+    private const string REVOKED = '_framework.revoked';
 
     public function __construct(
         private SessionConfig $config,
@@ -86,11 +89,10 @@ final readonly class SessionBoundary
                 $now = time();
                 $last = $session->get(self::LAST);
                 if (
-                    is_int($last)
-                    && $last <= $now - $this->config->idleSeconds
-                    && !$session->invalidate()
+                    $session->has(self::REVOKED)
+                    || (is_int($last) && $last <= $now - $this->config->idleSeconds)
                 ) {
-                    throw new \RuntimeException('Session reset failed.');
+                    self::revokeAndRotate($session);
                 }
                 $session->set(self::LAST, $now);
 
@@ -168,6 +170,46 @@ final readonly class SessionBoundary
                 }
             }
         }
+    }
+
+    /*
+     * Отзывает предыдущую сессию при смене identity, включая старые CSRF и flash.
+     */
+    public function reset(Request $request): void
+    {
+        $this->transport->original($request);
+        if (
+            !$request->hasSession(true)
+            || !$request->getSession() instanceof Session
+            || !$request->getSession()->isStarted()
+            || self::status() !== PHP_SESSION_ACTIVE
+        ) {
+            throw new \LogicException('An active native session is required.');
+        }
+
+        $session = $request->getSession();
+        self::native(static fn() => self::revokeAndRotate($session));
+        $this->errors->forget($request);
+        $this->flash->forget($request);
+        FlashScope::clear($request);
+    }
+
+    /*
+     * Сначала записывает пустую отозванную сессию под старой блокировкой.
+     * Удаление файла через migrate(true) оставило бы ожидающим процессам старый inode с identity.
+     * Старый ID никогда не связывается с новым; tombstone удаляется штатным session GC.
+     */
+    private static function revokeAndRotate(Session $session): void
+    {
+        $session->clear();
+        $session->getFlashBag()->clear();
+        $session->set(self::REVOKED, true);
+        if (!$session->migrate(false)) {
+            throw new \RuntimeException('Session reset failed.');
+        }
+        $session->remove(self::REVOKED);
+        $session->getMetadataBag()->stampNew();
+        $session->set(self::LAST, time());
     }
 
     /**

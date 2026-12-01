@@ -23,7 +23,7 @@ function page(?string $component = null, array|PagePropsContract $props = []): P
 /**
  * @param array<string, mixed> $parameters
  */
-function to_route(string $name, array $parameters = []): PageNavigation
+function toRoute(string $name, array $parameters = []): PageNavigation
 {
     return new PageNavigation($name, $parameters);
 }

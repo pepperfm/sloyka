@@ -7,7 +7,7 @@ namespace Sloyka\Frontend;
 /*
  * Снимок экспортированных значений, не удерживает DTO или исходные references.
  */
-final readonly class PageResult
+final readonly class PageResult implements HasFlashDataContract
 {
     /**
      * @var array<string, mixed>

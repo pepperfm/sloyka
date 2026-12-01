@@ -25,6 +25,14 @@ FRONTEND = Path("tests/Fixtures/Distribution/frontend-only")
 FRONTEND_GRAPH = M1["HTTP_GRAPH"] | {"pepperfm/sloyka-frontend"}
 check, digest, run = (M1[k] for k in ("check", "digest", "run"))
 PHP_PORT, VITE_PORT = 45174, 45173
+
+
+def select_ports():
+    # Hold both sockets until the pair has been selected; only loopback is used.
+    with socket.socket() as php, socket.socket() as vite:
+        php.bind(("127.0.0.1", 0))
+        vite.bind(("127.0.0.1", 0))
+        return php.getsockname()[1], vite.getsockname()[1]
 PRODUCTION = {
     "case-sensitive PHP registry and Vue pages agree",
     "form, SPA navigation, history, private data and production assets",
@@ -221,6 +229,7 @@ def environment(work):
     browser_path = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / "examples/tasks/.cache/playwright"))).resolve()
     env.update(COMPOSER_HOME=str(work / "composer-home"), COMPOSER_CACHE_DIR=cache,
                PLAYWRIGHT_BROWSERS_PATH=str(browser_path), M2_DISPOSABLE="1",
+               M2_HTTP_PORT=str(PHP_PORT), M2_VITE_PORT=str(VITE_PORT),
                TASKS_SESSION_DIR=str(work / "sessions"))
     return env
 
@@ -232,6 +241,9 @@ def verify_browser_source(app):
 
 
 def verify_m2(browser_only=False):
+    global PHP_PORT, VITE_PORT
+    PHP_PORT, VITE_PORT = select_ports()
+    print(f"M2 loopback ports: PHP={PHP_PORT}, Vite={VITE_PORT}", flush=True)
     lockfiles = [Path("composer.lock"), M1["CORE"] / "composer.lock", M1["HTTP"] / "composer.lock",
                  FRONTEND / "composer.lock", TASKS / "composer.lock", TASKS / "bun.lock"]
     before = {path: digest(ROOT / path) for path in lockfiles}

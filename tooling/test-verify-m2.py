@@ -22,6 +22,16 @@ class GateTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
 
+    def test_runner_ports_are_distinct_and_not_already_bound(self):
+        with socket.socket() as occupied:
+            occupied.bind(("127.0.0.1", 0))
+            php, vite = GATE["select_ports"]()
+            self.assertNotEqual(php, vite)
+            self.assertNotIn(occupied.getsockname()[1], (php, vite))
+            for port in (php, vite):
+                self.assertGreater(port, 1023)
+                GATE["port_free"](port)
+
     def test_frontend_local_manifest_drift(self):
         M1["copy_source"](self.root)
         for consumer in (GATE["FRONTEND"], M1["TASKS"]):

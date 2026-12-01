@@ -53,6 +53,17 @@ final class FlashScope
     }
 
     /**
+     * @internal
+     */
+    public static function clear(Request $request): void
+    {
+        $scope = self::current();
+        if ($scope !== null && $scope->request === $request) {
+            $scope->data = [];
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function data(Request $request): array

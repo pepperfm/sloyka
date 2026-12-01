@@ -32,6 +32,7 @@ final readonly class SessionConfig
     /* Проверяется при начале запроса, не при сборке метаданных. */
     public function storagePath(): string
     {
+        clearstatcache(true);
         $path = realpath($this->storageDir);
         $public = realpath($this->publicDir);
         if (
@@ -40,12 +41,32 @@ final readonly class SessionConfig
             || !is_dir($path)
             || !is_dir($public)
             || $path === $public
-            || str_starts_with($path, $public . DIRECTORY_SEPARATOR)
+            || str_starts_with($path, rtrim($public, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
             || !is_readable($path)
             || !is_writable($path)
             || str_contains($path, ';')
         ) {
             throw new \LogicException('Invalid private session storage.');
+        }
+
+        $stat = stat($path);
+        $uid = posix_geteuid();
+        if ($stat === false || $stat['uid'] !== $uid || ($stat['mode'] & 0777) !== 0700) {
+            throw new \LogicException('Session directory must be owned by the runtime user and have mode 0700.');
+        }
+
+        for ($parent = dirname($path); $parent !== $path; $parent = dirname($parent)) {
+            $stat = stat($parent);
+            if (
+                $stat === false
+                || !in_array($stat['uid'], [0, $uid], true)
+                || (($stat['mode'] & 0022) !== 0 && ($stat['mode'] & 01000) === 0)
+            ) {
+                throw new \LogicException('Unsafe session directory ancestor.');
+            }
+            if ($parent === dirname($parent)) {
+                break;
+            }
         }
 
         return $path;

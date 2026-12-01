@@ -135,7 +135,7 @@ for (const invalid of [false, true]) {
       await save(page).click()
       const response = await conflict
       expect(response.request().method()).toBe('GET')
-      expect(response.headers()['x-inertia-location']).toBe('http://127.0.0.1:45174/tasks')
+      expect(response.headers()['x-inertia-location']).toBe(`http://127.0.0.1:${process.env.M2_HTTP_PORT}/tasks`)
       expect(response.headers()['x-inertia-version']).toBe(version(changed))
       expect(response.headers()['x-inertia']).toBeUndefined()
       if (invalid) await expect(page.getByText('Use at most 120 characters.')).toBeVisible()
@@ -157,7 +157,7 @@ test('HTTP flash, CSRF, invalid media and private asset boundaries', async ({ re
   expect(csrf).toBeTruthy()
   const other = await browser.newContext()
   try {
-    const foreign = await (await other.request.get('http://127.0.0.1:45174/tasks', { headers: h })).json()
+    const foreign = await (await other.request.get(`http://127.0.0.1:${process.env.M2_HTTP_PORT}/tasks`, { headers: h })).json()
     expect(foreign.props.csrf).not.toBe(csrf)
     for (const token of ['', 'bad', foreign.props.csrf]) {
       const bad = await request.post('/tasks', { headers: { ...h, 'X-CSRF-Token': token }, data: { title: 'Forbidden' }, maxRedirects: 0 })
@@ -231,7 +231,7 @@ test('replaced session rejects old CSRF and upstream handles non-Inertia 404', a
   expect(cookie?.value).toMatch(/^[a-zA-Z0-9,-]{22,250}$/)
   const other = await page.context().browser()!.newContext()
   try {
-    await other.request.get('http://127.0.0.1:45174/tasks')
+    await other.request.get(`http://127.0.0.1:${process.env.M2_HTTP_PORT}/tasks`)
     const foreign = (await other.cookies()).find(c => c.name === 'TASKSID')
     expect(foreign?.value).toMatch(/^[a-zA-Z0-9,-]{22,250}$/)
     expect(foreign!.value).not.toBe(cookie!.value)

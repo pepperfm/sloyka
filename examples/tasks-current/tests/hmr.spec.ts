@@ -26,7 +26,7 @@ test('dev server does not serve private PHP, storage or vendor files', async ({ 
     await symlink(new URL('storage/sessions/', root), new URL('src/review-link-dir', root))
     for (const file of ['src/review-link.txt', 'src/review-link-dir/sess_review_fixture', '%73torage/sessions/sess_review_fixture']) {
       for (const suffix of ['', '?raw', '?url']) {
-        const response = await request.get('http://127.0.0.1:45173/build/' + file + suffix)
+        const response = await request.get(`http://127.0.0.1:${process.env.M2_VITE_PORT}/build/` + file + suffix)
         expect(response.status(), file + suffix).toBeGreaterThanOrEqual(400)
         expect(await response.text()).not.toContain(content)
       }
@@ -34,7 +34,7 @@ test('dev server does not serve private PHP, storage or vendor files', async ({ 
     for (const file of [...files, 'bootstrap.php', 'composer.lock']) {
       const absolute = new URL(file, root).pathname
       for (const path of ['/build/' + file, '/build/@fs' + absolute, '/build/' + file + '?raw', '/build/' + file + '?url']) {
-        const response = await request.get('http://127.0.0.1:45173' + path)
+        const response = await request.get(`http://127.0.0.1:${process.env.M2_VITE_PORT}` + path)
         expect(response.status(), path).toBeGreaterThanOrEqual(400)
         expect(await response.text(), path).not.toContain(content)
       }

@@ -5,6 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.5",
+        "ext-posix": "*",
         "ext-session": "*",
         "pepperfm/sloyka-core": "^0.2.12",
         "pepperfm/sloyka-http": "^0.2.12",

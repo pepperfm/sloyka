@@ -114,7 +114,7 @@ final class AboutController
 Для навигации из Inertia-контроллера верните один из результатов:
 
 ~~~php
-return to_route('tasks.index')->flash('message', 'Task created.');
+return toRoute('tasks.index')->flash('message', 'Task created.');
 return page()->flash(['message' => 'Task saved.'])->back('/tasks');
 return page('Tasks/Show', $props)->flash('message', 'Task saved.');
 ~~~

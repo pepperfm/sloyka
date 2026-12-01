@@ -1,0 +1,24 @@
+{
+    "name": "pepperfm/sloyka-auth",
+    "description": "Optional session-based authentication and authorization",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "ext-pdo": "*",
+        "ext-pdo_sqlite": "*",
+        "ext-posix": "*",
+        "pepperfm/sloyka-core": "^0.2.12",
+        "pepperfm/sloyka-http": "^0.2.12",
+        "pepperfm/sloyka-routing": "^0.2.12",
+        "pepperfm/sloyka-session": "^0.2.12",
+        "php": "^8.5",
+        "php-di/php-di": "^7.1",
+        "symfony/http-foundation": "^8.2",
+        "symfony/password-hasher": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sloyka\\Auth\\": "src/"
+        }
+    }
+}

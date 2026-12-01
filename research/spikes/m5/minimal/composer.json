@@ -1,0 +1,20 @@
+{
+    "name": "pepperfm/sloyka-auth-spike-minimal",
+    "description": "Isolated M5 authentication component probe",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "ext-session": "*",
+        "php": "^8.5",
+        "php-di/php-di": "^7.1",
+        "symfony/http-foundation": "^8.2",
+        "symfony/password-hasher": "^8.2",
+        "symfony/rate-limiter": "^8.2"
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
 TASKS = Path("examples/tasks-current")
-PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database")
+PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database", "auth")
 CORE_GRAPH = {
     "pepperfm/sloyka-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
@@ -328,6 +328,7 @@ def verify_architecture(root):
         "session": ("Core", "Http", "Session"),
         "types": ("Core", "Frontend", "Types"),
         "database": ("Core", "Database"),
+        "auth": ("Core", "Http", "Routing", "Session", "Auth"),
     }
     # Reject imports of the unqualified Sloyka root (including alias/group
     # forms), and any qualified Sloyka namespace outside allowed directions.

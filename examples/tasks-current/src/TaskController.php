@@ -40,7 +40,7 @@ final readonly class TaskController
         $input = CreateTaskInput::validate($payload['title'] ?? null);
         if (is_array($input)) {
             $this->errors->put($request, 'tasks.index', $input);
-            return to_route('tasks.index');
+            return toRoute('tasks.index');
         }
 
         $this->store->create($input);
@@ -48,13 +48,13 @@ final readonly class TaskController
 
         flash('message', 'Task created.');
 
-        return to_route('tasks.index');
+        return toRoute('tasks.index');
     }
 
     public function complete(int $id): PageNavigation|Response
     {
         return $this->store->complete($id)
-            ? to_route('tasks.show', ['id' => $id])
+            ? toRoute('tasks.show', ['id' => $id])
             : ErrorMapper::response(404);
     }
 

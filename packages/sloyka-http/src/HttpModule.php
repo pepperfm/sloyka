@@ -19,11 +19,13 @@ final readonly class HttpModule implements ModuleContract
     /**
      * @param list<string> $allowedHosts
      * @param list<\Closure|string> $middleware
+     * @param list<string> $trustedProxies
      */
     public function __construct(
         private array $allowedHosts = ['localhost', '127.0.0.1', '[::1]'],
         private array $middleware = [],
         private DiagnosticPolicy $diagnostics = new DiagnosticPolicy(),
+        private array $trustedProxies = [],
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class HttpModule implements ModuleContract
     public function register(Registration $registration): void
     {
         $registration->define(DiagnosticPolicy::class, value($this->diagnostics), overridable: false);
-        $registration->define(HostPolicy::class, value(new HostPolicy($this->allowedHosts)), overridable: false);
+        $registration->define(HostPolicy::class, value(new HostPolicy($this->allowedHosts, $this->trustedProxies)), overridable: false);
         self::validateMiddleware($this->middleware);
         /* Копируем значения, не сохраняя PHP references элементов исходного массива. */
         $middleware = [];

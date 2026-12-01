@@ -43,14 +43,17 @@ function rejectSymlinkRequests(): Plugin {
   }
 }
 
+const vitePort = Number(process.env.M2_VITE_PORT ?? 45173)
+const httpPort = Number(process.env.M2_HTTP_PORT ?? 45174)
+
 export default defineConfig({
   base: '/build/',
   publicDir: false,
   plugins: [rejectSymlinkRequests(), vue(), ui({ router: 'inertia' })],
   server: {
-    host: '127.0.0.1', port: 45173, strictPort: true,
-    origin: 'http://127.0.0.1:45173',
-    cors: { origin: 'http://127.0.0.1:45174' },
+    host: '127.0.0.1', port: vitePort, strictPort: true,
+    origin: `http://127.0.0.1:${vitePort}`,
+    cors: { origin: `http://127.0.0.1:${httpPort}` },
     fs: {
       strict: true,
       allow: ['src', 'node_modules'],

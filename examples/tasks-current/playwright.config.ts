@@ -13,7 +13,7 @@ const work = dirname(dirname(project))
 const storage = process.env.TASKS_SESSION_DIR
 if (dirname(work) !== realpathSync(tmpdir())
   || !basename(work).startsWith('framework-m2.')
-  || project !== join(work, 'examples', 'tasks')
+  || project !== join(work, 'examples', 'tasks-current')
   || !statSync(join(work, '.m2-disposable')).isFile()
   || realpathSync(storage) !== join(work, 'sessions')
   || !statSync(storage).isDirectory()
@@ -30,10 +30,16 @@ if (process.env.TASKS_DB_NAME !== 'framework'
   throw new Error('Expected runner-owned PostgreSQL target')
 }
 
+const httpPort = Number(process.env.M2_HTTP_PORT)
+const vitePort = Number(process.env.M2_VITE_PORT)
+if (![httpPort, vitePort].every(port => Number.isInteger(port) && port > 1023 && port <= 65535) || httpPort === vitePort) {
+  throw new Error('Expected distinct runner-owned loopback ports')
+}
+
 export default defineConfig({
   testDir: './tests',
   testMatch: dev ? 'hmr.spec.ts' : 'tasks.spec.ts',
   workers: 1,
   timeout: 30000,
-  use: { baseURL: 'http://127.0.0.1:45174', browserName: 'chromium' }
+  use: { baseURL: `http://127.0.0.1:${httpPort}`, browserName: 'chromium' }
 })
