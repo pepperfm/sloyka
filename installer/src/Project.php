@@ -232,7 +232,11 @@ final class Project
                 $output->writeln('composer install');
             }
             if ($preset === 'vue') {
-                $output->writeln('Configure a dedicated PostgreSQL database and follow README.md.');
+                if (!$install) {
+                    $output->writeln('php bake types:generate');
+                    $output->writeln('bun install --frozen-lockfile');
+                }
+                $output->writeln('PostgreSQL is optional for the welcome page; configure it when needed using README.md.');
                 $output->writeln('php bake dev');
                 $output->writeln('http://127.0.0.1:45174/');
             } else {

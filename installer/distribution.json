@@ -19,10 +19,9 @@
             "public/index.php",
             "router.php",
             "routes/web.php",
-            "src/GreetingController.php",
-            "src/ResponseHeader.php",
             "LICENSE",
-            "bake"
+            "bake",
+            "app/Http/Controllers/HomeController.php"
         ],
         "vue": [
             ".gitignore",
@@ -37,24 +36,12 @@
             "config/frontend.php",
             "config/database.local.example.php",
             "config/database.php",
-            "migrations/Version20261130000100.php",
             "package.json",
             "routes/pages.php",
             "public/index.php",
             "router.php",
             "routes/web.php",
-            "src/CreateTaskInput.php",
-            "src/IndexProps.php",
             "resources/js/Pages/Welcome.vue",
-            "resources/js/Pages/Tasks/Index.vue",
-            "resources/js/Pages/Tasks/Show.vue",
-            "src/ShowProps.php",
-            "src/TaskController.php",
-            "src/TaskCsrf.php",
-            "src/TaskData.php",
-            "src/TaskId.php",
-            "src/TaskPageRenderer.php",
-            "src/TaskStore.php",
             "resources/js/app.ts",
             "resources/css/main.css",
             "resources/js/generated/contracts.ts",
@@ -64,7 +51,10 @@
             "type-exports.php",
             "vite.config.ts",
             "LICENSE",
-            "bake"
+            "bake",
+            "app/Http/Controllers/HomeController.php",
+            "database/migrations/.gitkeep",
+            "config/migrations.php"
         ]
     }
 }

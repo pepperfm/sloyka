@@ -1,0 +1,30 @@
+{
+  "Tasks": [
+    "app/CreateTaskInput.php",
+    "app/IndexProps.php",
+    "app/ShowProps.php",
+    "app/TaskController.php",
+    "app/TaskCsrf.php",
+    "app/TaskData.php",
+    "app/TaskId.php",
+    "app/TaskPageRenderer.php",
+    "app/TaskStore.php",
+    "bootstrap/app.php",
+    "database/migrations/Version20261130000100.php",
+    "resources/js/Pages/Tasks/Index.vue",
+    "resources/js/Pages/Tasks/Show.vue",
+    "resources/js/Pages/Welcome.vue",
+    "routes/pages.php",
+    "routes/web.php",
+    "type-exports.php"
+  ],
+  "TypedPage": [
+    "app/DTO/AboutProps.php",
+    "app/Http/Controllers/AboutController.php",
+    "resources/js/Pages/About.vue",
+    "resources/js/Pages/Welcome.vue",
+    "routes/pages.php",
+    "routes/web.php",
+    "type-exports.php"
+  ]
+}

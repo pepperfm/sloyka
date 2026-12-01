@@ -5,11 +5,9 @@ declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
-use Doctrine\Migrations\Configuration\Configuration;
 use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
 use Doctrine\Migrations\Configuration\Migration\ExistingConfiguration;
 use Doctrine\Migrations\DependencyFactory;
-use Doctrine\Migrations\Metadata\Storage\TableMetadataStorageConfiguration;
 use Doctrine\Migrations\Tools\Console\Command;
 use Framework\Core\Application;
 use Framework\Database\ConnectionLifecycle;
@@ -44,14 +42,9 @@ try {
     $app = Application::configure($root)->with(new DatabaseModule(static fn () => $config))->build();
     $lifecycle = $app->get(ConnectionLifecycle::class);
     $connection = $app->get(Connection::class);
-    $configuration = new Configuration();
-    $configuration->addMigrationsDirectory('App\\Migrations', $root . '/migrations');
-    $configuration->setAllOrNothing(true);
-    $metadata = new TableMetadataStorageConfiguration();
-    $metadata->setTableName('task_migrations.versions');
-    $configuration->setMetadataStorageConfiguration($metadata);
+    $configuration = require $root . '/config/migrations.php';
     $factory = DependencyFactory::fromConnection(new ExistingConfiguration($configuration), new ExistingConnection($connection));
-    $cli = new Console('Tasks migrations');
+    $cli = new Console('Sloyka migrations');
     $cli->setAutoExit(false);
     $cli->setCatchExceptions(false);
     $cli->addCommands([

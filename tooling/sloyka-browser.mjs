@@ -36,6 +36,30 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   if (mode === 'welcome-hmr') {
     await verifyWelcomeHmr(page, manifest)
+  } else if (mode === 'welcome' || mode === 'typed-navigation') {
+    const requested = []
+    page.on('request', request => requested.push(request.url()))
+    expect((await page.goto(origin + '/'))?.status()).toBe(200)
+    await expect(page.getByRole('heading', { name: 'Your application is ready.', exact: true })).toBeVisible()
+    expect(requested.some(url => url.startsWith(origin + '/build/assets/') && url.endsWith('.js'))).toBe(true)
+    expect(requested.every(url => url.startsWith(origin + '/'))).toBe(true)
+    expect(requested.some(url => url.includes('@vite/client'))).toBe(false)
+    if (mode === 'welcome') {
+      await expect(page.getByRole('link')).toHaveCount(0)
+      expect((await page.request.get(origin + '/tasks')).status()).toBe(404)
+    } else {
+      await page.evaluate(() => { window.__sloykaNavigationProbe = 'retained' })
+      await page.getByRole('link', { name: 'Open about page' }).click()
+      await expect(page).toHaveURL(origin + '/about/Ada')
+      await expect(page.getByRole('heading', { name: 'About Ada' })).toBeVisible()
+      expect(await page.evaluate(() => window.__sloykaNavigationProbe)).toBe('retained')
+      await page.getByRole('link', { name: 'Back home' }).click()
+      await expect(page).toHaveURL(origin + '/')
+      await expect(page.getByRole('heading', { name: 'Your application is ready.', exact: true })).toBeVisible()
+      expect(await page.evaluate(() => window.__sloykaNavigationProbe)).toBe('retained')
+      expect((await page.goto(origin + '/about/Grace'))?.status()).toBe(200)
+      await expect(page.getByRole('heading', { name: 'About Grace' })).toBeVisible()
+    }
   } else {
     const version = createHash('sha256').update(await readFile(manifest)).digest('hex')
     expect((await page.goto(origin + '/tasks'))?.status()).toBe(200)

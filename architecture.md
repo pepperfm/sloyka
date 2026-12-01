@@ -334,7 +334,7 @@ framework/
 
 ### 10.1. Прикладная архитектура M4.2
 
-[ADR 0008](docs/adr/0008-application-architecture.md) фиксирует consumer layout: App\\ → app/, app/Http/Controllers, опциональные Middleware/Models/Services/Repositories/DTO, bootstrap/app.php, config/, routes/web.php; Vue — resources/js/Pages и resources/css, явные routes/pages.php и typed exports. Это MVC-конвенция приложения, не переписывание packages/*/src. Не создавать пустые слои, ORM или автосканирование. HTTP остаётся PHP-only, Vue preset сохраняет DB/session capabilities без обязательной БД для Welcome. Реализация новых starters — последующие задачи M4.2.
+[ADR 0008](docs/adr/0008-application-architecture.md) фиксирует consumer layout: App\\ → app/, app/Http/Controllers, опциональные Middleware/Models/Services/Repositories/DTO, bootstrap/app.php, config/, routes/web.php; Vue — resources/js/Pages и resources/css, явные routes/pages.php и typed exports. Это MVC-конвенция приложения, не переписывание packages/*/src. Не создавать пустые слои, ORM или автосканирование. HTTP остаётся PHP-only, Vue preset сохраняет DB/session capabilities без обязательной БД для Welcome. Оба installer templates реализуют этот layout: HomeController и единственный root route; Vue использует InertiaRenderer напрямую, пустые explicit exports, database/migrations/.gitkeep и config/migrations.php (default metadata sloyka_migrations.versions в dedicated DB). Тестовые TypedPage и Tasks overlays находятся в tests/Fixtures/InstalledStarter, никогда не включаются в installer ZIP. Исторический examples/tasks не меняется.
 
 ## 11. Инструментарий и диагностика
 

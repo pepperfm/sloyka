@@ -46,7 +46,7 @@ class InstallerDistributionTest(unittest.TestCase):
 
     def test_ignored_files_never_package_or_copy(self):
         extras = ("config/database.local.php", ".env", "auth.json", "vendor/extra.php",
-                  "node_modules/extra.js", "public/build/extra.js", "src/Unexpected.php")
+                  "node_modules/extra.js", "public/build/extra.js", "app/Unexpected.php")
         for path in extras:
             dest = self.source / "templates/vue" / path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -61,6 +61,28 @@ class InstallerDistributionTest(unittest.TestCase):
         actual = sorted(p.relative_to(self.target).as_posix() for p in self.target.rglob("*") if p.is_file())
         expected = json.loads((self.source / "distribution.json").read_text())["templates"]["vue"]
         self.assertEqual(actual, sorted(expected))
+
+    def test_clean_templates_and_permissions(self):
+        manifest = json.loads((self.source / "distribution.json").read_text())
+        archive = self.work / "clean.zip"
+        PACK["build"](self.source, archive)
+        with zipfile.ZipFile(archive) as z:
+            for preset, files in manifest["templates"].items():
+                self.assertIn("app/Http/Controllers/HomeController.php", files)
+                self.assertIn(".gitignore", files)
+                self.assertNotIn("src/", {p.split("/")[0] + "/" for p in files})
+                self.assertFalse(any("Tasks" in p or "TaskController" in p for p in files))
+                for path in files:
+                    mode = z.getinfo("templates/" + preset + "/" + path).external_attr >> 16
+                    expected = 0o755 if (self.source / "templates" / preset / path).stat().st_mode & 0o111 else 0o644
+                    self.assertEqual(mode & 0o777, expected)
+                self.assertEqual(z.getinfo("templates/" + preset + "/bake").external_attr >> 16 & 0o777, 0o755)
+            self.assertIn("templates/vue/database/migrations/.gitkeep", z.namelist())
+            self.assertFalse(any("tests/Fixtures/InstalledStarter" in p for p in z.namelist()))
+        self.copy(0)
+        self.assertEqual(list((self.target / "database/migrations").iterdir()), [self.target / "database/migrations/.gitkeep"])
+        for path in ("bake", "bin/types-generate", "bin/migrate"):
+            self.assertEqual((self.target / path).stat().st_mode & 0o777, 0o700)
 
     def test_installer_subprocess_environment_does_not_inherit_app_profile(self):
         env = dict(__import__("os").environ)
@@ -92,23 +114,23 @@ foreach ([true, false] as $composer) {
         self.assertEqual(result.returncode, 0)
 
     def test_missing_allowed_file_fails_before_copy(self):
-        (self.source / "templates/vue/src/TaskController.php").unlink()
+        (self.source / "templates/vue/app/Http/Controllers/HomeController.php").unlink()
         with self.assertRaises((ValueError, OSError)):
             PACK["build"](self.source, self.work / "installer.zip")
         self.copy(2)
         self.assertEqual(list(self.target.iterdir()), [])
 
     def test_symlink_file_rejected(self):
-        file = self.source / "templates/vue/src/TaskController.php"
+        file = self.source / "templates/vue/app/Http/Controllers/HomeController.php"
         file.unlink()
-        file.symlink_to("TaskStore.php")
+        file.symlink_to("../../../../README.md")
         with self.assertRaises(ValueError):
             PACK["entries"](self.source)
         self.copy(2)
         self.assertEqual(list(self.target.iterdir()), [])
 
     def test_symlink_directory_rejected(self):
-        directory = self.source / "templates/vue/src"
+        directory = self.source / "templates/vue/app"
         external = self.work / "external"
         directory.rename(external)
         directory.symlink_to(external, target_is_directory=True)
@@ -119,7 +141,7 @@ foreach ([true, false] as $composer) {
     def test_manifest_duplicate_or_traversal_rejected(self):
         path = self.source / "distribution.json"
         original = json.loads(path.read_text())
-        for entry in ("src/TaskController.php", "../composer.json", "/composer.json"):
+        for entry in ("app/Http/Controllers/HomeController.php", "../composer.json", "/composer.json"):
             with self.subTest(entry=entry):
                 data = json.loads(json.dumps(original))
                 data["templates"]["vue"].append(entry)

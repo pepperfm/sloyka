@@ -17,6 +17,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DIST = runpy.run_path(str(ROOT / "tooling/verify-sloyka-dist.py"))
 DB = runpy.run_path(str(ROOT / "tooling/tasks-db.py"))
+ST = runpy.run_path(str(ROOT / "tooling/installed-starter.py"))
 
 
 def require(condition, message):
@@ -69,10 +70,10 @@ def registry(work):
     commit = DIST["DIST"]["snapshot"](ROOT)
     fixtures = work / "fixtures"
     DIST["extract_fixtures"](ROOT, commit, fixtures,
-                             ["composer.lock", DIST["GRAPH"], *DIST["PROFILES"].values()])
+                             ["composer.lock", DIST["GRAPH"], *DIST["PROFILES"].values(), "installer", "packages/console", "LICENSE", ST["FIXTURES"]])
     path = DIST["prepare_registry"](work, commit, fixtures)
     index = json.loads((path / "packages.json").read_text())
-    source = ROOT / "installer"
+    source = fixtures / "installer"
     manifest = json.loads((source / "composer.json").read_text())
     archive = path / "installer.zip"
     # Verify the same explicit allowlist used by the installer, not a recursive working-tree copy.
@@ -80,7 +81,7 @@ def registry(work):
     paths = packer["build"](source, archive)
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == paths, "Installer archive differs from distribution manifest")
-    add_console(path, index, ROOT / "packages/console", ROOT / "LICENSE")
+    add_console(path, index, fixtures / "packages/console", fixtures / "LICENSE")
     manifest["version"] = "0.1.0"
     manifest["dist"] = {"type": "zip", "url": archive.as_uri()}
     index["packages"][manifest["name"]] = {"0.1.0": manifest}
@@ -119,13 +120,19 @@ def http(app, env, path, check):
             require(error.code == 404, "Missing route is not 404")
         else:
             raise RuntimeError("Missing route was accepted")
+        try:
+            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/", method="POST"), timeout=2)
+        except urllib.error.HTTPError as error:
+            require(error.code == 405 and "GET" in (error.headers.get("Allow") or ""), "Wrong method contract")
+        else:
+            raise RuntimeError("POST on root was accepted")
     finally:
         proc.terminate()
         proc.wait(timeout=5)
 
 
 
-def bake_server(app, env, vue, *, welcome=False, on_ready=None):
+def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=False):
     """Test the actual CLI, from outside the application, with owned process cleanup."""
     with socket.socket() as php, socket.socket() as vite:
         php.bind(("127.0.0.1", 0))
@@ -134,6 +141,9 @@ def bake_server(app, env, vue, *, welcome=False, on_ready=None):
     command = ["php", str(app / "bake"), "dev", "--port=" + str(ports[-1]),
                "--vite-port=" + str(ports[0])] if vue else [
         "php", str(app / "bake"), "serve", "--port=" + str(ports[0])]
+    if composer_script:
+        require(not vue, "Expected HTTP composer script probe")
+        command = ["composer", "--working-dir=" + str(app), "run-script", "serve", "--", "--port=" + str(ports[0])]
     clean = {k:v for k,v in env.items() if k not in ("TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
     proc = subprocess.Popen(command, cwd=app.parent, env=clean,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -170,7 +180,7 @@ def bake_server(app, env, vue, *, welcome=False, on_ready=None):
             with socket.socket() as sock:
                 sock.settimeout(.3)
                 require(sock.connect_ex(("127.0.0.1", port)) != 0, "Bake left a listener")
-        print(("Vue bake dev" if vue else "HTTP bake serve") + " readiness and Ctrl+C PASS", flush=True)
+        print(("Vue bake dev" if vue else "HTTP composer serve" if composer_script else "HTTP bake serve") + " readiness and Ctrl+C PASS", flush=True)
     finally:
         try:
             os.killpg(proc.pid, signal.SIGKILL)
@@ -242,6 +252,7 @@ def main():
             args = [str(binary), "new", name, "--preset=" + preset, "--yes", "--no-interaction", "--git"]
             run(args, work, hostile, timeout=240)
             app = work / name
+            ST["verify_clean"](app, preset)
             manifest = json.loads((app / "composer.json").read_text())
             require("repositories" not in manifest and (app / ".git").is_dir()
                     and not (app / ".sloyka-incomplete").exists(), "Project publication incorrect")
@@ -267,6 +278,7 @@ def main():
                 require(not (app / "node_modules").exists() and not (app / "vendor/doctrine/dbal").exists(), "HTTP dependency leak")
                 http(app, env, "/", lambda body: json.loads(body)["app"] == "Sloyka")
                 bake_server(app, env, False)
+                bake_server(app, env, False, composer_script=True)
             else:
                 require((app / "public/build/.vite/manifest.json").is_file(), "Missing built frontend")
                 run(["php", "bin/types-generate", "--check"], app, env)
@@ -274,8 +286,17 @@ def main():
                 # A freshly generated starter must be reachable before configuring a database.
                 clean = {k:v for k,v in env.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))}
                 http(app, clean, "/", lambda body: b'"component":"Welcome"' in body)
+                bake_server(app, clean, True, welcome=True)
+                ST["verify_empty_migrations"](app, clean)
                 print("Fresh Vue welcome page without database PASS", flush=True)
-                with DB["tasks_database"](env, migration_app=app) as (_, db_env):
+                # Independent consumer, never mutate the untouched starter for Tasks verification.
+                run([str(binary), "new", "tasks-fixture", "--preset=vue", "--yes", "--no-interaction", "--git"],
+                    work, hostile, timeout=240)
+                app = work / "tasks-fixture"
+                ST["verify_clean"](app, "vue")
+                ST["apply_overlay"](app, work / "fixtures", "Tasks", env)
+                with ST["installed_tasks_database"](env, app) as (_, db_env):
+                    DB["verify_tasks_target"](app, db_env, ROOT / "tests/Fixtures/Database/owned-tasks.php")
                     http(app, db_env, "/tasks", inertia_page)
                     run(["php", str(app / "bake"), "types:generate", "--check"], work, env)
                     bake_server(app, db_env, True)

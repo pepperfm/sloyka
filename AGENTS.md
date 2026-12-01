@@ -32,6 +32,13 @@
 
 Проверять composer style:check, composer analyse и тесты. Поддерживаемые formatter rules находятся в .php-cs-fixer.dist.php; условия и смысл PHPDoc дополнительно проверяются при review. Не менять frozen examples/tasks и research. Logging: none.
 
+## Starter layout (M4.2)
+
+- `installer/templates/http` и `installer/templates/vue` — чистые приложения, точный файловый состав в `installer/distribution.json`.
+- `app/Http/Controllers/HomeController.php`, `bootstrap/app.php`, `config/app.php`, `routes/web.php`, `public/index.php`, `bake` — entry points нового приложения.
+- Vue дополнительно: `routes/pages.php`, `resources/js/{app.ts,Pages,generated}`, `resources/css/main.css`, `type-exports.php`, `config/migrations.php`, `database/migrations/.gitkeep`. Миграции user-authored, metadata schema provisioned by owner.
+- `tests/Fixtures/InstalledStarter/{TypedPage,Tasks}` — тестовые overlays только для независимых установленных consumers; `tooling/installed-starter.py` управляет проверками. Не переносить их в installer templates и не изменять frozen `examples/tasks`.
+
 ## Рабочий процесс
 
 - M0 — завершённые технические пробы; M1 — реализация Core и минимального HTTP-приложения, не всего фреймворка. R1–R9 закрыты на уровне документации, а не работающего кода; перед реализацией проверять актуальные критерии приёмки. Новый активный AIF-план создаётся для конкретной фазы; implementation-plan.md не является таким планом.

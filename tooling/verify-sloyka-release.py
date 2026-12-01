@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 V = runpy.run_path(str(ROOT / "tooling/verify-sloyka-installer.py"))
 D = V["DIST"]
 DB = V["DB"]
+ST = V["ST"]
 PACK = runpy.run_path(str(ROOT / "tooling/sloyka-installer-dist.py"))
 require = V["require"]
 run = V["run"]
@@ -26,7 +27,7 @@ run = V["run"]
 def registry(work, commit):
     fixtures = work / "fixtures"
     D["extract_fixtures"](ROOT, commit, fixtures,
-        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer", "packages/console", "LICENSE"])
+        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer", "packages/console", "LICENSE", ST["FIXTURES"]])
     path = D["prepare_registry"](work, commit, fixtures)
     index = json.loads((path / "packages.json").read_text())
     source = fixtures / "installer"
@@ -51,7 +52,7 @@ def registry(work, commit):
 
 
 @contextmanager
-def serve(app, env, php):
+def serve(app, env, php, *, path="/"):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -64,7 +65,7 @@ def serve(app, env, php):
             if proc.poll() is not None:
                 raise RuntimeError("Owned PHP server exited")
             try:
-                with urllib.request.urlopen(origin + "/tasks", timeout=1) as response:
+                with urllib.request.urlopen(origin + path, timeout=1) as response:
                     require(response.status == 200, "Unexpected starter HTTP status")
                 break
             except ConnectionError:
@@ -149,6 +150,7 @@ def main():
                 name = preset+"-"+version
                 run([php,str(binary),"new",name,"--preset="+preset,"--yes","--no-interaction"],work,local,timeout=240)
                 app=work/name
+                ST["verify_clean"](app, preset)
                 require("repositories" not in json.loads((app/"composer.json").read_text()),"Local repository leaked into manifest")
                 lock=json.loads((app/"composer.lock").read_text())
                 expected=json.loads((fixtures/D["GRAPH"]).read_text())["locks"][D["PROFILES"]["tasks" if preset=="vue" else "http"]+"/composer.lock"]
@@ -167,22 +169,34 @@ def main():
                     V["bake_server"](app, hmr_env, True, welcome=True,
                         on_ready=lambda origin: run(["bun","run","scenario.mjs",origin,"welcome-hmr",
                             str(app/"resources/js/Pages/Welcome.vue")],browser,hmr_env,timeout=60))
-                    with DB["tasks_database"](local,migration_app=app) as (cluster, db_env):
+                    with serve(app, hmr_env, php) as origin:
+                        run(["bun","run","scenario.mjs",origin,"welcome",
+                            str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
+                    print("Fresh Vue production browser, no DB PASS", flush=True)
+                    ST["apply_overlay"](app, fixtures, "TypedPage", hmr_env)
+                    with serve(app, hmr_env, php) as origin:
+                        run(["bun","run","scenario.mjs",origin,"typed-navigation",
+                            str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
+                    print("Installed typed page navigation without DB PASS", flush=True)
+                    # A second clean installation hosts the independent Tasks feature.
+                    task_name = "tasks-fixture-" + version
+                    run([php,str(binary),"new",task_name,"--preset=vue","--yes","--no-interaction"],work,local,timeout=240)
+                    app = work / task_name
+                    ST["verify_clean"](app, "vue")
+                    lock = json.loads((app/"composer.lock").read_text())
+                    V["verify_app_graph"](lock, expected, "vue")
+                    ST["apply_overlay"](app, fixtures, "Tasks", local)
+                    with ST["installed_tasks_database"](local, app) as (cluster, db_env):
                         DB["verify_tasks_target"](app,db_env,ROOT/"tests/Fixtures/Database/owned-tasks.php")
                         no_dev(app,local,composer,lock)
                         run([php,"bake","types:generate","--check"],app,local)
                         # Runtime clone contains only PHP and prebuilt assets.
                         runtime=work/("runtime-"+version)
                         runtime.mkdir()
-                        for n in ("bootstrap","routes","router.php","vendor","public","src"):
+                        for n in ("bootstrap","routes","router.php","vendor","public","app"):
                             src=app/n
                             if src.is_dir():
-                                if n=="src":
-                                    (runtime/n).mkdir()
-                                    for f in src.glob("*.php"):
-                                        shutil.copy2(f,runtime/n/f.name)
-                                else:
-                                    shutil.copytree(src,runtime/n)
+                                shutil.copytree(src,runtime/n)
                             else:
                                 shutil.copy2(src,runtime/n)
                         (runtime/"config").mkdir()
@@ -191,10 +205,10 @@ def main():
                         (runtime/"storage").mkdir(mode=0o700)
                         (runtime/"storage/sessions").mkdir(mode=0o700)
                         clean={k:v for k,v in db_env.items() if k not in ("TASKS_VITE_ORIGIN","TASKS_SESSION_DIR","SLOYKA_VITE_ORIGIN","SLOYKA_SESSION_DIR")}
-                        require(not (runtime/"node_modules").exists() and not (runtime/"bin").exists(),"Dev artifacts leaked")
+                        require(not any((runtime/n).exists() for n in ("node_modules","bin","resources","database")),"Dev artifacts leaked")
                         DB["verify_tasks_target"](runtime,clean,ROOT/"tests/Fixtures/Database/owned-tasks.php")
                         for mode in ("create","restart"):
-                            with serve(runtime,clean,php) as origin:
+                            with serve(runtime,clean,php,path="/tasks") as origin:
                                 run(["bun","run","scenario.mjs",origin,mode,str(runtime/"public/build/.vite/manifest.json")],browser,clean,timeout=60)
                             print("PHP",version,"browser",mode,"PASS",flush=True)
                         require(cluster.sql("SELECT count(*) FROM tasks WHERE completed;", "framework", "framework_runtime").stdout.strip()=="1","Browser persistence mismatch")

@@ -15,6 +15,10 @@
 - **Database:** опциональный native Doctrine DBAL Connection с явным lifecycle, PostgreSQL и Doctrine Migrations (dev/CLI); Tasks сохраняет данные между запросами и перезапусками.
 - **Types (dev-only):** явные PHP DTO, generated PageMap и named routes; фактические Vue-страницы используют generated TS, production не загружает генератор.
 
+## Новые приложения
+
+Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. Публичный Composer-релиз пока не опубликован. [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
+
 ## Быстрый старт
 
 PHP ^8.5, Composer 2.11.1 (проверенные версии окружения: PHP 8.5.13, macOS arm64). Пример использует локальные пакеты из этого репозитория.
