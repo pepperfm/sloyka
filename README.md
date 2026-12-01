@@ -120,6 +120,8 @@ python3 -B tooling/verify-historical-m3.py
 
 Опциональный [DatabaseModule](docs/m4-database.md) предоставляет native DBAL Connection, ленивую конфигурацию и явное завершение lifecycle. Миграции выполняются отдельно под owner role, HTTP под runtime role. Cold PHP→TS generation не требует БД. Для приложения см. [Tasks current](examples/tasks-current/README.md).
 
+Опциональная [аутентификация и HTTP security](docs/m5-auth-security.md) — app-owned identity, session login/logout и явные политики доступа без ORM.
+
 Исторический полный M4 replay выполняется из неизменяемого Git snapshot. Из текущего checkout запустите:
 
 ```sh

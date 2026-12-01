@@ -43,7 +43,11 @@ final class FlashData
         if (!$request->hasSession() || !$request->getSession()->isStarted()) {
             throw new \LogicException('Redirect flash requires an active session.');
         }
-        $this->pending[$request] = ['response' => $response, 'target' => $response->getTargetUrl(), 'data' => $data];
+        $this->pending[$request] = [
+            'response' => $response,
+            'target' => $response->getTargetUrl(),
+            'data' => $data,
+        ];
     }
 
     /**

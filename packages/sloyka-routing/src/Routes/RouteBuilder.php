@@ -81,12 +81,12 @@ final class RouteBuilder
         $this->frozen = true;
 
         return new RouteDefinition(
-            $this->method,
-            $this->path,
-            $this->name ?? throw new \InvalidArgumentException("Route name is required: $this->path"),
-            $this->handler,
-            $this->constraints,
-            $this->middleware,
+            method: $this->method,
+            path: $this->path,
+            name: $this->name ?? throw new \InvalidArgumentException("Route name is required: $this->path"),
+            handler: $this->handler,
+            constraints: $this->constraints,
+            middleware: $this->middleware,
         );
     }
 

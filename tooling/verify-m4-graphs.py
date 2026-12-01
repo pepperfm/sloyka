@@ -59,7 +59,7 @@ def verify(root):
             removed = REMOVED_FORMATTER_PACKAGES if (path, label) == ("composer.lock", "dev") else set()
             expected_graph = {name: version for name, version in groups[label].items() if name not in removed}
             if (path, label) == ("composer.lock", "dev"):
-                expected_graph["laravel/prompts"] = "v0.3.28"
+                expected_graph.update({"laravel/prompts": "v0.3.28", "pepperfm/sloyka-auth": "0.2.14"})
             check(len(actual) == len(lock[key]) and actual == expected_graph, f"M4 {label} graph drift: {path}")
             if path in baseline["locks"]:
                 historical = baseline["locks"][path][label]
@@ -77,7 +77,7 @@ def verify(root):
         check((len(groups["runtime"]),len(groups["dev"])) == (runtime,dev), "Unexpected graph counts: " + path)
     root_graph = {name: version for name, version in current["locks"]["composer.lock"]["dev"].items()
                   if name not in REMOVED_FORMATTER_PACKAGES}
-    root_graph["laravel/prompts"] = "v0.3.28"
+    root_graph.update({"laravel/prompts": "v0.3.28", "pepperfm/sloyka-auth": "0.2.14"})
     for path, groups in current["locks"].items():
         if path != "composer.lock":
             M1["verify_consumer_versions"](root_graph, groups["runtime"], groups["dev"])
@@ -85,7 +85,7 @@ def verify(root):
     check(set(current["locks"][DB]["runtime"]) == set(core) | DATABASE, "DB-only dependency boundary")
     check(set(current["locks"][TASKS]["runtime"]) == M1["TASKS_GRAPH"], "Tasks runtime graph drift")
     check("doctrine/migrations" in current["locks"][TASKS]["dev"], "Missing migration dev dependency")
-    print("M4 graphs: 5/21/22/10/33 runtime; root dev 86, Tasks dev 26 PASS", flush=True)
+    print("M4 graphs: 5/21/22/10/33 runtime; root dev 87 (auth opt-in dev only), Tasks dev 26 PASS", flush=True)
 
 
 if __name__ == "__main__":

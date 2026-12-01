@@ -29,7 +29,9 @@ final readonly class SessionConfig
         }
     }
 
-    /* Проверяется при начале запроса, не при сборке метаданных. */
+    /*
+     * Проверяется при начале запроса, не при сборке метаданных.
+     */
     public function storagePath(): string
     {
         clearstatcache(true);

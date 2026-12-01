@@ -23,7 +23,7 @@ final readonly class RouteRegistry
         $paths = [];
         foreach ($routes as $route) {
             self::validate($route);
-            $key = $route->method . ' ' . $route->path;
+            $key = "$route->method $route->path";
             if (isset($named[$route->name]) || isset($paths[$key])) {
                 throw new \InvalidArgumentException("Duplicate route: $route->name ($key)");
             }
@@ -51,7 +51,7 @@ final readonly class RouteRegistry
         foreach (explode('/', $route->path) as $segment) {
             if (str_contains($segment, '{') || str_contains($segment, '}')) {
                 if (
-                    preg_match('/^\{([a-zA-Z][a-zA-Z0-9_]*)\}$/D', $segment, $match) !== 1
+                    preg_match('/^\{([a-zA-Z][a-zA-Z0-9_]*)}$/D', $segment, $match) !== 1
                     || isset($parameters[$match[1]])
                 ) {
                     throw new \InvalidArgumentException("Invalid or repeated route parameter: $route->path");

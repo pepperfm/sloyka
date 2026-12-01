@@ -49,8 +49,8 @@ final readonly class HttpModule implements ModuleContract
 
     public function register(Registration $registration): void
     {
-        $registration->define(DiagnosticPolicy::class, value($this->diagnostics), overridable: false);
-        $registration->define(HostPolicy::class, value(new HostPolicy($this->allowedHosts, $this->trustedProxies)), overridable: false);
+        $registration->define(DiagnosticPolicy::class, value($this->diagnostics), false);
+        $registration->define(HostPolicy::class, value(new HostPolicy($this->allowedHosts, $this->trustedProxies)), false);
         self::validateMiddleware($this->middleware);
         /* Копируем значения, не сохраняя PHP references элементов исходного массива. */
         $middleware = [];

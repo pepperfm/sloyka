@@ -90,7 +90,12 @@ final class FlashErrors
             && is_string($content)
             && $content !== ''
         ) {
-            $this->delivered[$request] = ['response' => $response, 'content' => $content, 'target' => $target, 'errors' => $errors];
+            $this->delivered[$request] = [
+                'response' => $response,
+                'content' => $content,
+                'target' => $target,
+                'errors' => $errors,
+            ];
         }
     }
 

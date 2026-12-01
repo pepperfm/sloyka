@@ -52,7 +52,6 @@ final class Request extends RequestValues
 
             return is_array($values) ? $values : throw new InputError('Expected a JSON object in the request body.');
         }
-
         if (in_array($mediaType, ['application/x-www-form-urlencoded', 'multipart/form-data'], true)) {
             return $form;
         }

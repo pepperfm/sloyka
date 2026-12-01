@@ -57,11 +57,11 @@ final class HttpKernelFactory
         }
 
         return new HttpKernel(
-            $events,
-            $controllers,
-            $stack,
-            new ArgumentResolver(argumentValueResolvers: [$arguments]),
-            true,
+            dispatcher: $events,
+            resolver: $controllers,
+            requestStack: $stack,
+            argumentResolver: new ArgumentResolver(argumentValueResolvers: [$arguments]),
+            handleAllThrowables: true,
         );
     }
 }

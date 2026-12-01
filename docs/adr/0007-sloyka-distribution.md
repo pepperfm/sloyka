@@ -10,7 +10,7 @@ Installer: отдельный пакет pepperfm/sloyka-installer, будущи
 
 ## Evidence
 
-Сборка tooling/build-sloyka-dist.py: конкретный Git commit, только regular blobs composer.json и src/*.php (рекурсивно), плюс types/src/route-helper.ts. SHA-256 и snapshot.json, Composer ZIP shasum; локальный registry file URI исключительно для проверки. Источники consumer manifests, lockfiles, графов и приложения извлекаются из того же коммита. Тесты: tooling/test-sloyka-dist.py; tooling/verify-sloyka-dist.py. Исторический baseline M4: 53efe09 (строгая проверка на архиве предусмотрена Task 9).
+Сборка tooling/build-sloyka-dist.py: конкретный Git commit, только regular blobs composer.json и src/*.php (рекурсивно), плюс шаблон types/resources/templates/route-helper.ts.tpl (в исторических snapshot — types/src/route-helper.ts). SHA-256 и snapshot.json, Composer ZIP shasum; локальный registry file URI исключительно для проверки. Источники consumer manifests, lockfiles, графов и приложения извлекаются из того же коммита. Тесты: tooling/test-sloyka-dist.py; tooling/verify-sloyka-dist.py. Исторический baseline M4: 53efe09 (строгая проверка на архиве предусмотрена Task 9).
 
 | Profile | runtime | dev |
 | --- | ---: | ---: |

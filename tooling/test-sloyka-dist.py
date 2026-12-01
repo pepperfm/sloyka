@@ -38,6 +38,45 @@ class DistributionTest(unittest.TestCase):
         self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
                  "commit", "-qm", "snapshot")
 
+    def test_auth_is_an_independent_opt_in(self):
+        for name in ("console", "auth"):
+            module = self.repo / "packages" / ("sloyka-" + name)
+            (module / "src").mkdir(parents=True)
+            (module / "src/Example.php").write_text("<?php // optional\\n")
+            (module / "composer.json").write_text(json.dumps({
+                "name": D["PREFIX"] + name, "type": "library", "require": {"php": "^8.5"}
+            }))
+        self.git("add", "packages")
+        self.commit()
+        for console, auth in ((False, False), (True, False), (False, True), (True, True)):
+            out = self.root / f"dist-{console}-{auth}"
+            index = D["build"](self.repo, out, "0.1.0", include_console=console, include_auth=auth)
+            self.assertEqual(D["PREFIX"] + "console" in index, console)
+            self.assertEqual(D["PREFIX"] + "auth" in index, auth)
+
+    def test_route_helper_template_is_a_committed_resource(self):
+        module = self.repo / "packages/sloyka-types"
+        (module / "src/RouteGenerator.php").write_text("<?php\\n")
+        helper = module / "resources/templates/route-helper.ts.tpl"
+        helper.parent.mkdir(parents=True)
+        helper.write_text("export type RouteName = keyof typeof routeData;\\n")
+        (helper.parent / "ignored.ts.tpl").write_text("not shipped")
+        self.git("add", "packages")
+        self.commit()
+        expected = helper.read_bytes()
+        helper.write_text("dirty")
+        out = self.root / "dist"
+        D["build"](self.repo, out, "0.1.0")
+        with zipfile.ZipFile(out / "sloyka-types-0.1.0.zip") as archive:
+            self.assertEqual(archive.read("resources/templates/route-helper.ts.tpl"), expected)
+            self.assertNotIn("resources/templates/ignored.ts.tpl", archive.namelist())
+            self.assertNotIn("src/route-helper.ts", archive.namelist())
+        helper.unlink()
+        self.git("add", "-A")
+        self.commit()
+        with self.assertRaisesRegex(ValueError, "route helper template"):
+            D["build"](self.repo, self.root / "missing", "0.1.0")
+
     def test_only_committed_snapshot(self):
         source = self.repo / "packages/sloyka-core/src"
         (source / "Example.php").write_text("<?php // dirty\n")

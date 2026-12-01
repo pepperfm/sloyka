@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("core", "http", "routing", "frontend", "session", "database", "types")
-OPTIONAL_MODULES = ("console",)
+OPTIONAL_MODULES = ("console", "auth")
 ALL_MODULES = MODULES + OPTIONAL_MODULES
 OLD = "pepperfm/framework-"
 PREFIX = "pepperfm/sloyka-"
@@ -81,25 +81,30 @@ def module_files(root, commit, module):
             raise ValueError("Invalid tree member")
         relative = path.removeprefix(prefix)
         skill = re.fullmatch(r"resources/ai/skills/sloyka-[a-z-]+/SKILL\.md", relative) is not None
-        if relative != "composer.json" and not relative.startswith("src/") and not skill:
+        type_helper = module == "types" and relative in ("src/route-helper.ts", "resources/templates/route-helper.ts.tpl")
+        if relative != "composer.json" and not relative.startswith("src/") and not skill and not type_helper:
             continue
         if mode not in ("100644", "100755") or kind != "blob":
             raise ValueError(f"Non-regular snapshot member: {module}/{relative}")
-        type_helper = module == "types" and relative == "src/route-helper.ts"
         if relative != "composer.json" and not (relative.endswith(".php") or type_helper or skill):
             raise ValueError(f"Unexpected distribution file: {module}/{relative}")
         files[relative] = git(root, "cat-file", "blob", oid)
+    if module == "types" and "src/RouteGenerator.php" in files:
+        helpers = {"src/route-helper.ts", "resources/templates/route-helper.ts.tpl"} & files.keys()
+        if len(helpers) != 1:
+            raise ValueError("Expected exactly one committed route helper template")
     if "composer.json" not in files or len(files) < 2:
         raise ValueError(f"Empty or incomplete module: {module}")
     files["composer.json"] = (json.dumps(manifest(files["composer.json"], module), indent=4) + "\n").encode()
     return files
 
 
-def build(root, out, version, revision="HEAD", include_console=False):
+def build(root, out, version, revision="HEAD", include_console=False, include_auth=False):
     if not re.fullmatch(r"0\.\d+\.\d+", version):
         raise ValueError("Expected experimental 0.x.y version")
     commit = snapshot(root, revision)
-    modules = {module: module_files(root, commit, module) for module in (ALL_MODULES if include_console else MODULES)}
+    selected = MODULES + (("console",) if include_console else ()) + (("auth",) if include_auth else ())
+    modules = {module: module_files(root, commit, module) for module in selected}
     out.mkdir(parents=False, exist_ok=False)
     index = {}
     hashes = {}
@@ -125,5 +130,6 @@ if __name__ == "__main__":
     cli.add_argument("--version", default="0.2.12")
     cli.add_argument("--revision", default="HEAD")
     cli.add_argument("--include-console", action="store_true", help="Include the application console module")
+    cli.add_argument("--include-auth", action="store_true", help="Include optional authentication module")
     args = cli.parse_args()
-    build(ROOT, args.output, args.version, args.revision, args.include_console)
+    build(ROOT, args.output, args.version, args.revision, args.include_console, args.include_auth)

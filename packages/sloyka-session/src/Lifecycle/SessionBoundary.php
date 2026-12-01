@@ -48,12 +48,19 @@ final readonly class SessionBoundary
         $path = $this->config->storagePath();
         $name = $this->config->cookieName;
         $options = [
-            'name' => $name, 'save_path' => $path,
-            'use_cookies' => '0', 'use_only_cookies' => '1', 'use_trans_sid' => '0',
-            'cache_limiter' => '', 'use_strict_mode' => '1', 'cache_expire' => '0',
-            'gc_probability' => '1', 'gc_divisor' => '100',
+            'name' => $name,
+            'save_path' => $path,
+            'use_cookies' => '0',
+            'use_only_cookies' => '1',
+            'use_trans_sid' => '0',
+            'cache_limiter' => '',
+            'use_strict_mode' => '1',
+            'cache_expire' => '0',
+            'gc_probability' => '1',
+            'gc_divisor' => '100',
             'gc_maxlifetime' => (string) $this->config->idleSeconds,
-            'cookie_lifetime' => '0', 'lazy_write' => '1',
+            'cookie_lifetime' => '0',
+            'lazy_write' => '1',
         ];
         $previous = [];
         $oldId = session_id();
@@ -111,8 +118,8 @@ final readonly class SessionBoundary
             $this->errors->finish($request, $response);
             $this->flash->finish($request, $response);
             $response->headers->setCookie(Cookie::create(
-                $name,
-                $session->getId(),
+                name: $name,
+                value: $session->getId(),
                 expire: $this->config->cookieLifetime === 0 ? 0 : time() + $this->config->cookieLifetime,
                 path: $this->config->cookiePath,
                 secure: $this->config->forceSecure || $original->isSecure(),
@@ -140,23 +147,23 @@ final readonly class SessionBoundary
                         if (self::status() === PHP_SESSION_ACTIVE && !session_abort()) {
                             throw new \RuntimeException('Session abort failed.');
                         }
-                    } catch (\Throwable $error) {
-                        $failure = $error;
+                    } catch (\Throwable $e) {
+                        $failure = $e;
                     }
                     try {
                         if (session_id($oldId) === false) {
                             throw new \RuntimeException('Session ID restore failed.');
                         }
-                    } catch (\Throwable $error) {
-                        $failure ??= $error;
+                    } catch (\Throwable $e) {
+                        $failure ??= $e;
                     }
                     foreach (array_reverse($previous, true) as $key => $value) {
                         try {
                             if (ini_set("session.$key", (string) $value) === false) {
                                 throw new \RuntimeException('Session option restore failed.');
                             }
-                        } catch (\Throwable $error) {
-                            $failure ??= $error;
+                        } catch (\Throwable $e) {
+                            $failure ??= $e;
                         }
                     }
                     if ($failure !== null) {
@@ -179,16 +186,15 @@ final readonly class SessionBoundary
     public function reset(Request $request): void
     {
         $this->transport->original($request);
+        $session = $request->hasSession(true) ? $request->getSession() : null;
         if (
-            !$request->hasSession(true)
-            || !$request->getSession() instanceof Session
-            || !$request->getSession()->isStarted()
+            !$session instanceof Session
+            || !$session->isStarted()
             || self::status() !== PHP_SESSION_ACTIVE
         ) {
             throw new \LogicException('An active native session is required.');
         }
 
-        $session = $request->getSession();
         self::native(static fn() => self::revokeAndRotate($session));
         $this->errors->forget($request);
         $this->flash->forget($request);

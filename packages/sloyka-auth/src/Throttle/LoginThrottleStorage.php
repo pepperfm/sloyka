@@ -107,7 +107,7 @@ final readonly class LoginThrottleStorage
             }
 
             $loginRetry = $this->retryAfter($now, $config->loginLimit, $address, $login);
-            // Даже отклонённая по login попытка расходует общий лимит адреса.
+            /* Даже отклонённая по login попытка расходует общий лимит адреса. */
             $this->execute(
                 'INSERT INTO attempts (address, login, expires_at) VALUES (?, ?, ?)',
                 [$address, $loginRetry === null ? $login : null, $now + $config->windowSeconds],

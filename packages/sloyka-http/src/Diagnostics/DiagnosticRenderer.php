@@ -20,7 +20,10 @@ final readonly class DiagnosticRenderer
     public function render(\Throwable $error): string
     {
         $class = $error::class;
-        if (strlen($class) > 160 || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1) {
+        if (
+            strlen($class) > 160
+            || preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\[A-Za-z_][A-Za-z0-9_]*)*$/D', $class) !== 1
+        ) {
             $class = 'Exception (class unavailable)';
         }
         $message = self::message($error);

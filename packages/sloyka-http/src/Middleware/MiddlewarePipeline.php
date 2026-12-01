@@ -58,7 +58,9 @@ final readonly class MiddlewarePipeline
         };
 
         try {
-            $response = $handler instanceof MiddlewareContract ? $handler->handle($request, $next) : $handler($request, $next);
+            $response = $handler instanceof MiddlewareContract
+                ? $handler->handle($request, $next)
+                : $handler($request, $next);
             if (!$response instanceof Response) {
                 throw new \LogicException('Invalid middleware response.');
             }

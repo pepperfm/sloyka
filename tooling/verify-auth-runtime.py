@@ -99,7 +99,15 @@ def matrix(port, cluster):
     headers, _ = request(port, "/private", 302)
     check(headers["location"] == "/login", "Guest redirect")
     request(port, "/private", 401, headers=api)
-    request(port, "/tasks/1/complete", 303, method="POST")
+    hostile = {"Referer": "https://evil.invalid/", "X-Forwarded-Host": "evil.invalid",
+               "X-Inertia": "true", "Accept": "text/html, application/xhtml+xml"}
+    headers, _ = request(port, "/private?next=https%3A%2F%2Fevil.invalid%2F", 302, headers=hostile)
+    check(headers["location"] == "/login", "Guest redirect trusted user-controlled destination")
+    headers, body = request(port, "/private", 302, method="HEAD", headers=hostile)
+    check(headers["location"] == "/login" and not body, "Guest HEAD response")
+    headers, _ = request(port, "/tasks/1/complete", 303, method="POST", headers=hostile)
+    check(headers["location"] == "/login", "Inertia mutation guest redirect")
+    request(port, "/tasks/1/complete", 401, method="POST", headers=api)
     a, b = {}, {}
     token = login_token(port, a)
     old = a["id"]
@@ -114,6 +122,12 @@ def matrix(port, cluster):
     info_a = private(port, a)
     check(info_a["lookups"] == 1, "Request identity resolved more than once")
     check(info_a["user"] == "alice" and not info_a["guestMarker"], "Login did not clear guest state")
+    authenticated_id = a["id"]
+    _, body = request(port, "/private", 200, jar=a, method="HEAD")
+    check(not body and a["id"] == authenticated_id, "Authenticated HEAD changed session")
+    request(port, "/logout", 405, jar=a)
+    request(port, "/logout", 405, jar=a, method="HEAD")
+    check(private(port, a)["user"] == "alice", "Safe method changed authentication")
     request(port, "/logout", 403, jar=a, method="POST", csrf=token)
     request(port, "/tasks/1/complete", 403, jar=a, method="POST", csrf=token)
 

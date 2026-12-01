@@ -25,7 +25,7 @@ final class RouteGenerator
             $paths[$key] = true;
             $data[$name] = $spec;
         }
-        $template = file_get_contents(__DIR__ . '/route-helper.ts');
+        $template = file_get_contents(dirname(__DIR__) . '/resources/templates/route-helper.ts.tpl');
         if ($template === false) {
             throw new \LogicException('Missing route helper template.');
         }

@@ -37,7 +37,7 @@ final readonly class HostPolicy
         }
         $normalized = [];
         foreach ($allowedHosts as $host) {
-            if (preg_match('/^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[a-f0-9:]+\])$/iD', $host) !== 1) {
+            if (preg_match('/^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[a-f0-9:]+])$/iD', $host) !== 1) {
                 throw new \InvalidArgumentException('Invalid allowed host.');
             }
             $normalized[] = strtolower($host);
@@ -73,7 +73,7 @@ final readonly class HostPolicy
         if (
             count($request->headers->all('host')) > 1
             || $raw === null
-            || preg_match('/^(?:[a-z0-9.-]+|\[[a-f0-9:]+\])(?::([0-9]{1,5}))?$/iD', $raw, $matches) !== 1
+            || preg_match('/^(?:[a-z0-9.-]+|\[[a-f0-9:]+])(?::([0-9]{1,5}))?$/iD', $raw, $matches) !== 1
         ) {
             throw new SuspiciousOperationException('Invalid host.');
         }
@@ -150,14 +150,16 @@ final readonly class HostPolicy
         $port = $request->headers->all('X-Forwarded-Port');
         if (
             ($proto !== [] && (count($proto) !== 1 || !in_array($proto[0], ['http', 'https'], true)))
-            || ($port !== [] && (
-                count($port) !== 1
-                || !is_string($port[0] ?? null)
-                || strlen($port[0]) > 5
-                || !ctype_digit($port[0])
-                || (int) $port[0] < 1
-                || (int) $port[0] > 65535
-            ))
+            || ($port !== []
+                && (
+                    count($port) !== 1
+                    || !is_string($port[0] ?? null)
+                    || strlen($port[0]) > 5
+                    || !ctype_digit($port[0])
+                    || (int) $port[0] < 1
+                    || (int) $port[0] > 65535
+                )
+            )
         ) {
             throw new SuspiciousOperationException('Invalid trusted forwarding headers.');
         }

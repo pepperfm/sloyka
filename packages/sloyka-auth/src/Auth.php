@@ -101,7 +101,11 @@ final readonly class Auth
 
     private function remember(Request $request, SessionInterface $session, IdentityContract $identity): void
     {
-        $this->identities[$request] = ['session' => $session, 'id' => $identity->authId(), 'identity' => $identity];
+        $this->identities[$request] = [
+            'session' => $session,
+            'id' => $identity->authId(),
+            'identity' => $identity,
+        ];
     }
 
     private function canMutate(Request $request, string $action): bool

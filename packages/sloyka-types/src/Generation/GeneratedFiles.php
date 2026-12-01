@@ -79,7 +79,11 @@ final class GeneratedFiles
                 $current[$entry] = $bytes;
             }
         }
-        $changed = array_filter($expected, static fn(string $content, string $name): bool => ($current[$name] ?? null) !== $content, ARRAY_FILTER_USE_BOTH);
+        $changed = array_filter(
+            $expected,
+            static fn(string $content, string $name): bool => ($current[$name] ?? null) !== $content,
+            ARRAY_FILTER_USE_BOTH
+        );
         if ($changed === []) {
             return;
         }

@@ -32,5 +32,23 @@
     "resources/js/Pages/Welcome.vue",
     "routes/pages.php",
     "routes/web.php"
+  ],
+  "AuthTasks": [
+    "app/Credentials.php",
+    "app/DTO/LoginProps.php",
+    "app/DTO/TaskData.php",
+    "app/DTO/TasksProps.php",
+    "app/Http/AuthPageRenderer.php",
+    "app/Http/Controllers/AuthController.php",
+    "app/Http/Controllers/TasksController.php",
+    "app/Identity.php",
+    "app/IdentityProvider.php",
+    "bootstrap/app.php",
+    "database/migrations/Version20261201000100.php",
+    "resources/js/Pages/Login.vue",
+    "resources/js/Pages/Tasks.vue",
+    "routes/pages.php",
+    "routes/web.php",
+    "type-exports.php"
   ]
 }
