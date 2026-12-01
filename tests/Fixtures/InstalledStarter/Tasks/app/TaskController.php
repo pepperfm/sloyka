@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App;
 
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageRedirect;
-use Sloyka\Frontend\PageResult;
-use Sloyka\Http\ErrorMapper;
-use Sloyka\Session\FlashErrors;
+use Sloyka\Frontend\Pages\PageRedirect;
+use Sloyka\Frontend\Pages\PageResult;
+use Sloyka\Http\Errors\ErrorMapper;
+use Sloyka\Session\Flash\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

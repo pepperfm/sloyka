@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
 use Sloyka\Auth\Auth;
-use Sloyka\Auth\LoginStatus;
-use Sloyka\Auth\PasswordLogin;
-use Sloyka\Auth\RequireIdentity;
-use Sloyka\Http\RequestTransport;
+use Sloyka\Auth\Login\LoginStatus;
+use Sloyka\Auth\Login\PasswordLogin;
+use Sloyka\Auth\Middleware\RequireIdentity;
+use Sloyka\Http\Transport\RequestTransport;
 use Sloyka\Routing\Router;
-use Sloyka\Session\CsrfTokens;
+use Sloyka\Session\Csrf\CsrfTokens;
 use Sloyka\Tests\Fixtures\Auth\Provider;
 use Sloyka\Tests\Fixtures\Auth\RaceGate;
 use Symfony\Component\HttpFoundation\JsonResponse;

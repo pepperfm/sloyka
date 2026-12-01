@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix="tasks-sapi-") as directory:
     env.pop("TASKS_VITE_ORIGIN", None)
     # Confirm the target through the actual app connection before HTTP writes.
     guard = APP.parents[1] / "tests/Fixtures/Database/owned-tasks.php"
-    code = "require 'vendor/autoload.php'; require $argv[1]; $app = require 'bootstrap.php'; try { verifyOwnedTasks($app->get(Doctrine\\DBAL\\Connection::class)); } finally { $app->get(Sloyka\\Database\\ConnectionLifecycle::class)->close(); }"
+    code = "require 'vendor/autoload.php'; require $argv[1]; $app = require 'bootstrap.php'; try { verifyOwnedTasks($app->get(Doctrine\\DBAL\\Connection::class)); } finally { $app->get(Sloyka\\Database\\Connection\\ConnectionLifecycle::class)->close(); }"
     result = subprocess.run(["php", "-d", "display_errors=0", "-r", code, str(guard)], cwd=app, env=env, capture_output=True, timeout=15)
     check(result.returncode == 0, "Expected owned Tasks DB")
     def start(local):

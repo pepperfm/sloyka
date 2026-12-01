@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Sloyka\Auth\LoginThrottle;
-use Sloyka\Auth\LoginThrottleConfig;
-use Sloyka\Http\RequestTransport;
+use Sloyka\Auth\Throttle\LoginThrottle;
+use Sloyka\Auth\Throttle\LoginThrottleConfig;
+use Sloyka\Http\Transport\RequestTransport;
 use Symfony\Component\HttpFoundation\Request;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';

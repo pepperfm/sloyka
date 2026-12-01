@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Frontend;
 
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Arrayable;
 
-final class ExampleProps implements PagePropsContract
+final class ExampleProps implements Arrayable
 {
     /**
      * @return array<string, mixed>

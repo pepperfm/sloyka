@@ -7,7 +7,7 @@ namespace Sloyka\Tests\Contract\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sloyka\Http\Request;
-use Sloyka\Http\RequestValues;
+use Sloyka\Http\Transport\RequestValues;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 enum RequestMode: string

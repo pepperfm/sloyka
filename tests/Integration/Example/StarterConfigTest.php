@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Integration\Example;
 
-use Sloyka\Database\DatabaseConfig;
-use Sloyka\Frontend\ViteConfig;
+use Sloyka\Database\Connection\DatabaseConfig;
+use Sloyka\Frontend\Vite\ViteConfig;
 use PHPUnit\Framework\TestCase;
 
 final class StarterConfigTest extends TestCase

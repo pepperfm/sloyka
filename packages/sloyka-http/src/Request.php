@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
+use Sloyka\Http\Errors\InputError;
+use Sloyka\Http\Transport\RequestValues;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpKernel\Exception\UnsupportedMediaTypeHttpException;
 

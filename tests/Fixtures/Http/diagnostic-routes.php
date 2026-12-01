@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Http\InputError;
+use Sloyka\Http\Errors\InputError;
 use Sloyka\Routing\Router;
 use Sloyka\Tests\Fixtures\Http\DiagnosticBrokenController;
 use Symfony\Component\HttpFoundation\Request;

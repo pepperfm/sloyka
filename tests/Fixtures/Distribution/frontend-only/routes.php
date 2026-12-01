@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 use Sloyka\Routing\Router;
 
 return static function (Router $router): void {

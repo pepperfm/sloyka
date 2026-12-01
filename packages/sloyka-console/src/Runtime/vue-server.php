@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Http\HostPolicy;
+use Sloyka\Http\Transport\HostPolicy;
 use Symfony\Component\HttpFoundation\Request;
 
 /* Только для локального PHP CLI server; остальные запросы идут через HTTP kernel. */

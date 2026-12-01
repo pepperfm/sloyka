@@ -8,10 +8,10 @@ use Sloyka\Core\Application;
 use Sloyka\Core\ApplicationBuilder;
 use Sloyka\Database\DatabaseModule;
 use Sloyka\Frontend\FrontendModule;
-use Sloyka\Frontend\ViteConfig;
+use Sloyka\Frontend\Vite\ViteConfig;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
-use Sloyka\Session\SessionConfig;
+use Sloyka\Session\Lifecycle\SessionConfig;
 use Sloyka\Session\SessionModule;
 
 /*

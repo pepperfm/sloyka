@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Core;
 
+use Sloyka\Core\Composition\Declarations;
 use DI\Container;
 
 final readonly class Application

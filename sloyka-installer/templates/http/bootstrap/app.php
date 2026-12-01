@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Sloyka\Core\Application;
-use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
 

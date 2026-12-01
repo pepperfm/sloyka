@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Contract\Frontend;
 
+use Sloyka\Core\Arrayable;
 use Sloyka\Frontend\Page;
 use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
-use Sloyka\Frontend\PageRegistry;
+use Sloyka\Frontend\Pages\PageRegistry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -65,6 +66,23 @@ final class PageContractTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         Page::render('Tasks/Show', ['errors' => []]);
+    }
+
+    public function testArrayableCanRepresentAListButPageRequiresAMap(): void
+    {
+        $list = new class implements Arrayable {
+            /**
+             * @return list<string>
+             */
+            public function toArray(): array
+            {
+                return ['first', 'second'];
+            }
+        };
+        $this->assertSame(['first', 'second'], $list->toArray());
+
+        $this->expectException(\InvalidArgumentException::class);
+        Page::render('Tasks/Show', $list);
     }
 
     public function testDuplicatePageRejected(): void

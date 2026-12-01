@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Sloyka\Auth;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
-use Sloyka\Http\RequestTransport;
+use Sloyka\Auth\Identity\IdentityProviderContract;
+use Sloyka\Auth\Login\PasswordLogin;
+use Sloyka\Auth\Middleware\RequireIdentity;
+use Sloyka\Auth\Throttle\LoginThrottle;
+use Sloyka\Auth\Throttle\LoginThrottleConfig;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
+use Sloyka\Http\Transport\RequestTransport;
 use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 

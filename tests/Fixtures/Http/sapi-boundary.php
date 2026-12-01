@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Sloyka\Core\Application;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
 use Sloyka\Tests\Fixtures\Core\TestModule;

@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DTO\DashboardProps;
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 
 final class HomeController
 {

@@ -81,7 +81,7 @@ class GateTest(unittest.TestCase):
             ("http", "use Sloyka\\Frontend\\FrontendModule;"),
             ("frontend", "use Sloyka\\Session\\SessionModule;"),
             ("session", "use Sloyka\\Frontend\\Page;"),
-            ("http", "use Sloyka\\Session\\SessionBoundary;"),
+            ("http", "use Sloyka\\Session\\Lifecycle\\SessionBoundary;"),
             ("core", "use Sloyka\\{Core\\Application, Database\\DatabaseModule};"),
             ("core", "use Sloyka as F;"),
             ("core", "use DI\\Container, Sloyka as F;"),

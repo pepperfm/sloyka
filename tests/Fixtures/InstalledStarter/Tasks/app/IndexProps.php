@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App;
 
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Arrayable;
 
 /*
  * Публичный контракт страницы Tasks/Index.
  */
-final readonly class IndexProps implements PagePropsContract
+final readonly class IndexProps implements Arrayable
 {
     /**
      * @param list<TaskData> $tasks

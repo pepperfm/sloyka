@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Arrayable;
 
-final readonly class AboutProps implements PagePropsContract
+final readonly class AboutProps implements Arrayable
 {
     public function __construct(public string $name)
     {

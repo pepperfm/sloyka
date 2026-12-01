@@ -6,7 +6,7 @@ use App\CreateTaskInput;
 use App\TaskData;
 use App\IndexProps;
 use App\ShowProps;
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 
 return new ExportSelection(
     types: [

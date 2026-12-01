@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Sloyka\Core\Application;
 use Sloyka\Http\HttpEntrypoint;
-use Sloyka\Database\ConnectionLifecycle;
-use Sloyka\Session\SessionBoundary;
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Session\Lifecycle\SessionBoundary;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

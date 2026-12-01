@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App;
 
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Arrayable;
 
 /*
  * Публичный контракт страницы Tasks/Show.
  */
-final readonly class ShowProps implements PagePropsContract
+final readonly class ShowProps implements Arrayable
 {
     public function __construct(public TaskData $task)
     {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 
 use Example\Tasks\TaskApplication;
 use Sloyka\Types\ContractGenerator;
-use Sloyka\Types\ExportSelection;
-use Sloyka\Types\GeneratedFiles;
+use Sloyka\Types\Exports\ExportSelection;
+use Sloyka\Types\Generation\GeneratedFiles;
 
 $root = dirname(__DIR__);
 $autoload = "$root/vendor/autoload.php";

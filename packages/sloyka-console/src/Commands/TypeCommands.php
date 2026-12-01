@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Console\Commands;
 
-use Sloyka\Console\Process;
+use Sloyka\Console\Runtime\Process;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;

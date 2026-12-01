@@ -35,7 +35,7 @@ $app = $builder->build();
 
 Handler — Closure либо [Controller::class, 'publicMethod']. Аргументы: Request, параметр текущего match, явно настроенный ValueResolverInterface, DI service, default (в таком порядке). Маршрутные параметры поддерживают string/int; преобразование int строгое, без переполнения. Union, intersection, variadic и mixed handler arguments не поддерживаются. Constructor injection использует обычный PHP-DI; его контракт не совпадает с ограничениями handler arguments.
 
-`Sloyka\Routing\UrlGenerator::generate($name, $parameters = [], $request = null, $referenceType = UrlReference::Path)` использует тот же registry, что и matcher. Абсолютный URL требует валидированный Request и `Sloyka\Routing\UrlReference::AbsoluteUrl`. Constraints проверяются нативным matcher; пересечения разных маршрутов сохраняют порядок декларации.
+`Sloyka\Routing\Url\UrlGenerator::generate($name, $parameters = [], $request = null, $referenceType = UrlReference::Path)` использует тот же registry, что и matcher. Абсолютный URL требует валидированный Request и `Sloyka\Routing\Url\UrlReference::AbsoluteUrl`. Constraints проверяются нативным matcher; пересечения разных маршрутов сохраняют порядок декларации.
 
 ## Middleware
 
@@ -43,7 +43,7 @@ Handler — Closure либо [Controller::class, 'publicMethod']. Аргумен
 
 ```php
 use Closure;
-use Sloyka\Http\MiddlewareContract;
+use Sloyka\Http\Middleware\MiddlewareContract;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

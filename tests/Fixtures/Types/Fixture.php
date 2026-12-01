@@ -11,9 +11,9 @@ use Example\Tasks\TaskData;
 use Example\Tasks\TaskPageRenderer;
 use Example\Tasks\TaskStore;
 use Sloyka\Core\ApplicationBuilder;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Tests\Fixtures\Core\TestModule;
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 
 use function DI\factory;
 

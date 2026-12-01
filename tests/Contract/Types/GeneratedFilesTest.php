@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Contract\Types;
 
 use Sloyka\Types\ContractGenerator;
-use Sloyka\Types\GeneratedFiles;
+use Sloyka\Types\Generation\GeneratedFiles;
 use PHPUnit\Framework\TestCase;
 
 final class GeneratedFilesTest extends TestCase

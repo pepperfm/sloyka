@@ -31,7 +31,7 @@ final class PhpScaffold
         $class = $parts[array_key_last($parts)];
         $namespace = implode('\\', ['App', ...$base, ...array_slice($parts, 0, -1)]);
         $declaration = match ($kind) {
-            'middleware' => "final class $class implements \\Sloyka\\Http\\MiddlewareContract",
+            'middleware' => "final class $class implements \\Sloyka\\Http\\Middleware\\MiddlewareContract",
             'dto' => "final readonly class $class",
             default => "final class $class",
         };

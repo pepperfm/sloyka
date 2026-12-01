@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Auth;
 
-use Sloyka\Auth\IdentityContract;
+use Sloyka\Auth\Identity\IdentityContract;
 
 final readonly class Identity implements IdentityContract
 {

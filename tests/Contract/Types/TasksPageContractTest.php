@@ -8,7 +8,7 @@ use Example\Tasks\IndexProps;
 use Example\Tasks\ShowProps;
 use Example\Tasks\TaskData;
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageRegistry;
+use Sloyka\Frontend\Pages\PageRegistry;
 use PHPUnit\Framework\TestCase;
 
 final class TasksPageContractTest extends TestCase

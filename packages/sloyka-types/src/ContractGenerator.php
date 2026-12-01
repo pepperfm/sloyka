@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Sloyka\Types;
 
-use Sloyka\Core\Declarations;
+use Sloyka\Types\Exports\DeclarationExports;
+use Sloyka\Types\Exports\ExportSelection;
+use Sloyka\Types\Transformers\ExplicitProvider;
+use Sloyka\Core\Composition\Declarations;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptAny;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;

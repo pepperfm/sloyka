@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Sloyka\Core\Application;
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
 
 use function DI\factory;
 use function DI\get;

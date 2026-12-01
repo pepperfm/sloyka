@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Sloyka\Core;
 
+use Sloyka\Core\Composition\Declarations;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\ModuleRegistry;
+use Sloyka\Core\Composition\Registration;
 use DI\ContainerBuilder;
 
 /*

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Fixtures\Auth;
 
 use Doctrine\DBAL\Connection;
-use Sloyka\Auth\IdentityProviderContract;
+use Sloyka\Auth\Identity\IdentityProviderContract;
 
 final class Provider implements IdentityProviderContract
 {

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Sloyka\Auth;
 
-use Sloyka\Http\RequestTransport;
-use Sloyka\Session\CsrfTokens;
-use Sloyka\Session\SessionBoundary;
+use Sloyka\Auth\Identity\IdentityContract;
+use Sloyka\Auth\Identity\IdentityProviderContract;
+use Sloyka\Http\Transport\RequestTransport;
+use Sloyka\Session\Csrf\CsrfTokens;
+use Sloyka\Session\Lifecycle\SessionBoundary;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 

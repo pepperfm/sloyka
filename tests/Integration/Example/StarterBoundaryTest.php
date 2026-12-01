@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Integration\Example;
 
 use Sloyka\Core\Application;
-use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\Connection\ConnectionLifecycle;
 use Sloyka\Database\DatabaseModule;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
-use Sloyka\Session\SessionConfig;
+use Sloyka\Session\Lifecycle\SessionConfig;
 use Sloyka\Session\SessionModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;

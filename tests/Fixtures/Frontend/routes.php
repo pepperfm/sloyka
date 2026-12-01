@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageRedirect;
-use Sloyka\Frontend\PageResult;
-use Sloyka\Frontend\PageFlash;
-use Sloyka\Frontend\PageNavigation;
+use Sloyka\Frontend\Pages\PageRedirect;
+use Sloyka\Frontend\Pages\PageResult;
+use Sloyka\Frontend\Pages\PageFlash;
+use Sloyka\Frontend\Pages\PageNavigation;
 use Sloyka\Routing\Router;
 use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
 use Symfony\Component\HttpFoundation\JsonResponse;

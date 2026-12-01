@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Core;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
 
 final readonly class TestModule implements ModuleContract
 {

@@ -17,7 +17,7 @@ async function open(page: Page) {
 }
 
 test('case-sensitive PHP registry and Vue pages agree', async () => {
-  const php = "require 'vendor/autoload.php'; $registry = new Sloyka\\Frontend\\PageRegistry(); (require 'pages.php')($registry); echo json_encode(array_column($registry->metadata(), 'component'));"
+  const php = "require 'vendor/autoload.php'; $registry = new Sloyka\\Frontend\\Pages\\PageRegistry(); (require 'pages.php')($registry); echo json_encode(array_column($registry->metadata(), 'component'));"
   const registered: string[] = JSON.parse(execFileSync('php', ['-r', php], { encoding: 'utf8' }))
   const files = await readdir(new URL('../src/Pages/Tasks/', import.meta.url))
   const names = files.filter(name => name.endsWith('.vue')).map(name => 'Tasks/' + name.slice(0, -4))

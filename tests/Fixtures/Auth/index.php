@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Sloyka\Auth\AuthModule;
-use Sloyka\Auth\LoginThrottleConfig;
+use Sloyka\Auth\Throttle\LoginThrottleConfig;
 use Sloyka\Core\Application;
 use Sloyka\Core\ApplicationBuilder;
-use Sloyka\Database\ConnectionLifecycle;
-use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Database\Connection\DatabaseConfig;
 use Sloyka\Database\DatabaseModule;
 use Sloyka\Http\HttpEntrypoint;
-use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
-use Sloyka\Session\SessionBoundary;
-use Sloyka\Session\SessionConfig;
+use Sloyka\Session\Lifecycle\SessionBoundary;
+use Sloyka\Session\Lifecycle\SessionConfig;
 use Sloyka\Session\SessionModule;
 use Sloyka\Tests\Fixtures\Auth\Provider;
 use Sloyka\Tests\Fixtures\Auth\RaceGate;

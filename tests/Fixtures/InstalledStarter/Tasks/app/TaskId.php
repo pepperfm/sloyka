@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
-use Sloyka\Http\ErrorMapper;
-use Sloyka\Http\MiddlewareContract;
+use Sloyka\Http\Errors\ErrorMapper;
+use Sloyka\Http\Middleware\MiddlewareContract;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

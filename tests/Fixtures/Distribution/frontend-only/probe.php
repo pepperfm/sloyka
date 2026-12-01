@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Sloyka\Core\Application;
 use Sloyka\Frontend\FrontendModule;
-use Sloyka\Frontend\InertiaRenderer;
-use Sloyka\Frontend\ViteConfig;
+use Sloyka\Frontend\Inertia\InertiaRenderer;
+use Sloyka\Frontend\Vite\ViteConfig;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;

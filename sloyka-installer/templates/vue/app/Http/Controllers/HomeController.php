@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 
 final class HomeController
 {

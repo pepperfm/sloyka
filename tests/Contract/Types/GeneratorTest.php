@@ -7,12 +7,14 @@ namespace Sloyka\Tests\Contract\Types;
 use Example\Tasks\TaskApplication;
 use Example\Tasks\TaskController;
 use Example\Tasks\TaskData;
-use Sloyka\Frontend\PageRegistry;
-use Sloyka\Routing\RouteRegistry;
+use Sloyka\Core\Arrayable;
+use Sloyka\Core\Composition\Declarations;
+use Sloyka\Frontend\Pages\PageRegistry;
+use Sloyka\Routing\Routes\RouteRegistry;
 use Sloyka\Tests\Fixtures\Types\Fixture;
 use Sloyka\Tests\Fixtures\Types\IndexProps;
 use Sloyka\Types\ContractGenerator;
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 use Sloyka\Types\RouteGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -90,10 +92,10 @@ final class GeneratorTest extends TestCase
         $registry->add('Tasks/Alternate', '\\' . IndexProps::class);
         $registry->freeze();
         foreach (['Tasks/Index', 'Tasks/Alternate'] as $component) {
-            $registry->assertPage(new \Sloyka\Frontend\PageResult($component, new IndexProps([])));
+            $registry->assertPage(new \Sloyka\Frontend\Pages\PageResult($component, new IndexProps([])));
         }
         $this->assertSame([IndexProps::class, IndexProps::class], array_column($registry->metadata(), 'propsClass'));
-        $snapshot = new \Sloyka\Core\Declarations($this->root, [], [], [
+        $snapshot = new \Sloyka\Core\Composition\Declarations($this->root, [], [], [
             ['owner' => 'frontend', 'key' => 'pages', 'value' => $registry->metadata()],
         ]);
         $files = new ContractGenerator()->generate($snapshot, new ExportSelection([
@@ -101,6 +103,26 @@ final class GeneratorTest extends TestCase
             ['class' => TaskData::class, 'name' => 'TaskData'],
         ], [], [['component' => 'Tasks/Index', 'csrf' => false]]));
         $this->assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps;', $files['pages']);
+    }
+
+    public function testReservedPageFieldsAreAllowedInOrdinaryArrayableDtos(): void
+    {
+        $selection = new ExportSelection([
+            ['class' => ReportDto::class, 'name' => 'ReportDto'],
+        ], []);
+        $generator = new ContractGenerator();
+        $files = $generator->generate(new Declarations($this->root, [], [], []), $selection);
+        $this->assertStringContainsString('readonly errors: string', $files['contracts']);
+        $this->assertStringContainsString('readonly csrf: string', $files['contracts']);
+
+        $registry = new PageRegistry();
+        $registry->add('Report', ReportDto::class);
+        $registry->freeze();
+        $snapshot = new Declarations($this->root, [], [], [
+            ['owner' => 'frontend', 'key' => 'pages', 'value' => $registry->metadata()],
+        ]);
+        $this->expectExceptionMessage('Reserved page property');
+        $generator->generate($snapshot, $selection);
     }
 
     public function testUnknownAndDuplicateExportsFail(): void
@@ -215,5 +237,20 @@ final readonly class RawDto
 {
     public function __construct(#[\Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType('any')] public string $value)
     {
+    }
+}
+
+final readonly class ReportDto implements Arrayable
+{
+    public function __construct(public string $errors, public string $csrf)
+    {
+    }
+
+    /**
+     * @return array{errors: string, csrf: string}
+     */
+    public function toArray(): array
+    {
+        return ['errors' => $this->errors, 'csrf' => $this->csrf];
     }
 }

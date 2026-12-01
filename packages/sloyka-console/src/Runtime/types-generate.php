@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Sloyka\Types\ContractGenerator;
-use Sloyka\Types\ExportSelection;
-use Sloyka\Types\GeneratedFiles;
+use Sloyka\Types\Exports\ExportSelection;
+use Sloyka\Types\Generation\GeneratedFiles;
 
 $root = getcwd() ?: throw new \RuntimeException('Cannot determine application directory.');
 $autoload = "$root/vendor/autoload.php";

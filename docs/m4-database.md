@@ -5,8 +5,8 @@
 ```php
 use Doctrine\DBAL\Connection;
 use Sloyka\Core\Application;
-use Sloyka\Database\ConnectionLifecycle;
-use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Database\Connection\DatabaseConfig;
 use Sloyka\Database\DatabaseModule;
 
 $app = Application::configure(__DIR__)->with(

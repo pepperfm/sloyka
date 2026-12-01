@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Frontend\InertiaRenderer;
-use Sloyka\Frontend\PageFlash;
-use Sloyka\Frontend\PageResult;
-use Sloyka\Http\ResultResolverContract;
-use Sloyka\Session\CsrfTokens;
-use Sloyka\Session\FlashErrors;
+use Sloyka\Frontend\Inertia\InertiaRenderer;
+use Sloyka\Frontend\Pages\PageFlash;
+use Sloyka\Frontend\Pages\PageResult;
+use Sloyka\Http\Response\ResultResolverContract;
+use Sloyka\Session\Csrf\CsrfTokens;
+use Sloyka\Session\Flash\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

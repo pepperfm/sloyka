@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Frontend\PageNavigation;
-use Sloyka\Frontend\PageResult;
-use Sloyka\Http\ErrorMapper;
-use Sloyka\Session\FlashErrors;
+use Sloyka\Frontend\Pages\PageNavigation;
+use Sloyka\Frontend\Pages\PageResult;
+use Sloyka\Http\Errors\ErrorMapper;
+use Sloyka\Session\Flash\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

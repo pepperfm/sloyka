@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Frontend\PageRegistry;
+use Sloyka\Frontend\Pages\PageRegistry;
 use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
 
 return static function (PageRegistry $pages): void {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Contract\Types;
 
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Http\MiddlewareContract;
-use Sloyka\Session\CsrfTokens;
+use Sloyka\Http\Middleware\MiddlewareContract;
+use Sloyka\Session\Csrf\CsrfTokens;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

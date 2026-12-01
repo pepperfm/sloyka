@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Sloyka\Frontend;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
-use Sloyka\Http\FlashData;
+use Sloyka\Frontend\Inertia\InertiaRenderer;
+use Sloyka\Frontend\Pages\PageRedirect;
+use Sloyka\Frontend\Pages\PageRegistry;
+use Sloyka\Frontend\Vite\ViteConfig;
+use Sloyka\Frontend\Vite\ViteResolver;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
+use Sloyka\Http\Flash\FlashData;
 
 use function DI\autowire;
 use function DI\get;

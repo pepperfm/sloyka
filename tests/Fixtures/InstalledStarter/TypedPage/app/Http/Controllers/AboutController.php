@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DTO\AboutProps;
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 
 final class AboutController
 {

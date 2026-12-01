@@ -6,9 +6,9 @@ namespace Sloyka\Tests\Contract\Database;
 
 use Doctrine\DBAL\Connection;
 use Sloyka\Core\Application;
-use Sloyka\Core\Registration;
-use Sloyka\Database\ConnectionLifecycle;
-use Sloyka\Database\DatabaseConfig;
+use Sloyka\Core\Composition\Registration;
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Database\Connection\DatabaseConfig;
 use Sloyka\Database\DatabaseModule;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;

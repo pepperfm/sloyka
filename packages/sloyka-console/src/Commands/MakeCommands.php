@@ -70,7 +70,7 @@ final class MakeCommands
                 $output->writeln('routes/pages.php: $pages->add(\'' . $component . '\');');
                 $output->writeln('routes/web.php: register a route to a controller returning Page::render(\'' . $component . '\').');
                 if ($types) {
-                    $output->writeln('For typed props, add a PagePropsContract DTO, register its type in routes/pages.php and select exports in type-exports.php.');
+                    $output->writeln('For typed props, add a Arrayable DTO, register its type in routes/pages.php and select exports in type-exports.php.');
                     $output->writeln('Run php bake types:generate after changing explicit exports.');
                 }
 

@@ -14,7 +14,7 @@
     php bake make:dto UserData
     php bake make:page Admin/Dashboard
 
-Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Sloyka\Http\MiddlewareContract, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
+Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Sloyka\Http\Middleware\MiddlewareContract, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
 
 ## Literal page без БД
 
@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 
 final class DashboardController
 {
@@ -69,9 +69,9 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Arrayable;
 
-final readonly class AboutProps implements PagePropsContract
+final readonly class AboutProps implements Arrayable
 {
     public function __construct(public string $name)
     {
@@ -96,7 +96,7 @@ namespace App\Http\Controllers;
 
 use App\DTO\AboutProps;
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 
 final class AboutController
 {
@@ -154,7 +154,7 @@ $pages->add('About', AboutProps::class);
 declare(strict_types=1);
 
 use App\DTO\AboutProps;
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 
 return new ExportSelection(
     types: [['class' => AboutProps::class, 'name' => 'AboutProps']],

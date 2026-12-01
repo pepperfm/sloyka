@@ -6,11 +6,11 @@ namespace Sloyka\Tests\Integration\Example;
 
 use App\DTO\DashboardProps;
 use Sloyka\Database\DatabaseModule;
-use Sloyka\Frontend\PageRegistry;
-use Sloyka\Session\SessionConfig;
+use Sloyka\Frontend\Pages\PageRegistry;
+use Sloyka\Session\Lifecycle\SessionConfig;
 use Sloyka\Session\SessionModule;
 use Sloyka\Types\ContractGenerator;
-use Sloyka\Types\ExportSelection;
+use Sloyka\Types\Exports\ExportSelection;
 use PHPUnit\Framework\TestCase;
 
 final class ApplicationCompositionTest extends TestCase

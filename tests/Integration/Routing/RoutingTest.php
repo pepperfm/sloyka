@@ -6,14 +6,14 @@ namespace Sloyka\Tests\Integration\Routing;
 
 use Sloyka\Core\Application;
 use Sloyka\Core\ApplicationBuilder;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
-use Sloyka\Routing\RouteRegistry;
+use Sloyka\Routing\Routes\RouteRegistry;
 use Sloyka\Routing\Router;
 use Sloyka\Routing\RoutingModule;
-use Sloyka\Routing\UrlGenerator;
-use Sloyka\Routing\UrlReference;
+use Sloyka\Routing\Url\UrlGenerator;
+use Sloyka\Routing\Url\UrlReference;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use PHPUnit\Framework\Attributes\DataProvider;

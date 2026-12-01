@@ -90,11 +90,11 @@ def verify_diagnostics(app, preset, env, php):
     db_original = db.read_bytes() if preset == "vue" else None
     insertion = r"""
     $router->get('/diagnostic-error', static fn (): never => throw new \RuntimeException('MESSAGE_PRIVATE_CANARY <script>bad</script>'))->name('diagnostic.error');
-    $router->get('/diagnostic-input', static fn (): never => throw new \Sloyka\Http\InputError('INPUT_PRIVATE_CANARY'))->name('diagnostic.input');
+    $router->get('/diagnostic-input', static fn (): never => throw new \Sloyka\Http\Errors\InputError('INPUT_PRIVATE_CANARY'))->name('diagnostic.input');
 """
     if preset == "vue":
         insertion += r"""
-    $router->get('/diagnostic-renderer', static fn (): \Sloyka\Frontend\PageResult => \Sloyka\Frontend\Page::render('MissingDiagnosticPage'))->name('diagnostic.renderer');
+    $router->get('/diagnostic-renderer', static fn (): \Sloyka\Frontend\Pages\PageResult => \Sloyka\Frontend\Page::render('MissingDiagnosticPage'))->name('diagnostic.renderer');
     $router->get('/diagnostic-db', static fn (\Doctrine\DBAL\Connection $db): never => throw new \LogicException('UNREACHABLE_DB_CANARY'))->name('diagnostic.db');
 """
     source = original.replace("return static function (Router $router): void {",

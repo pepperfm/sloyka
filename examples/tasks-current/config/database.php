@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\Connection\DatabaseConfig;
 
 /* Общая конфигурация runtime и CLI; окружение читается только при разрешении. */
 return static function (): DatabaseConfig {

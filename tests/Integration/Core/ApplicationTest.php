@@ -8,7 +8,7 @@ use DI\Definition\Exception\InvalidDefinition;
 use DI\DependencyException;
 use DI\NotFoundException;
 use Sloyka\Core\Application;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;

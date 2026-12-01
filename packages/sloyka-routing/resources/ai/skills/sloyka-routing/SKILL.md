@@ -9,5 +9,5 @@ routes/web.php возвращает closure с Sloyka\Routing\Router. Явно �
         ->where('id', '[1-9][0-9]*')
         ->name('notes.show');
 Контроллеры plain PHP; route arguments соответствуют именам и типам. Constructor DI. ->middleware(...) принимает class-string или closure. Не меняй registry после freeze().
-Для серверных URL инъектируй Sloyka\Routing\UrlGenerator и вызывай generate('notes.show', ['id' => $id]). По умолчанию путь. Для абсолютного URL нужен проверенный Request и UrlReference::AbsoluteUrl. Не строй URL из непроверенного Host. Не путай серверный генератор с TypeScript route().
+Для серверных URL инъектируй Sloyka\Routing\Url\UrlGenerator и вызывай generate('notes.show', ['id' => $id]). По умолчанию путь. Для абсолютного URL нужен проверенный Request и UrlReference::AbsoluteUrl. Не строй URL из непроверенного Host. Не путай серверный генератор с TypeScript route().
 Name/where не заменяют бизнес-валидацию и авторизацию.

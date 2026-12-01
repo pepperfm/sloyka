@@ -6,7 +6,7 @@ use App\TaskController;
 use App\TaskCsrf;
 use App\TaskId;
 use Sloyka\Frontend\Page;
-use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\Pages\PageResult;
 use Sloyka\Routing\Router;
 
 return static function (Router $router): void {

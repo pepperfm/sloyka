@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Sloyka\Routing;
 
+use Sloyka\Routing\Routes\RouteBuilder;
+use Sloyka\Routing\Routes\RouteDefinition;
+use Sloyka\Routing\Routes\RouteRegistry;
+
 /*
  * Декларативный API: GET включает HEAD fallback; POST отдельно.
  */

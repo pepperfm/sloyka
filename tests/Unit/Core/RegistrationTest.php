@@ -6,7 +6,7 @@ namespace Sloyka\Tests\Unit\Core;
 
 use Sloyka\Core\Application;
 use Sloyka\Core\ApplicationBuilder;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

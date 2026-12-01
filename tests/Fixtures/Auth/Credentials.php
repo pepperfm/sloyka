@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Auth;
 
-use Sloyka\Auth\PasswordIdentityContract;
+use Sloyka\Auth\Identity\PasswordIdentityContract;
 
 final readonly class Credentials implements PasswordIdentityContract
 {

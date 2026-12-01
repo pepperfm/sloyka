@@ -9,7 +9,7 @@ use Doctrine\Migrations\Configuration\Migration\ExistingConfiguration;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Tools\Console\Command;
 use Sloyka\Core\Application;
-use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\Connection\ConnectionLifecycle;
 use Sloyka\Database\DatabaseModule;
 use Symfony\Component\Console\Application as Console;
 use Symfony\Component\Console\Input\ArgvInput;

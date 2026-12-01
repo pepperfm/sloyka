@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
+use Sloyka\Http\Flash\FlashData;
+use Sloyka\Http\Middleware\MiddlewarePipeline;
+use Sloyka\Http\Transport\HostPolicy;
+use Sloyka\Http\Transport\RequestTransport;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
 
 use function DI\autowire;
 use function DI\get;

@@ -61,7 +61,7 @@ try {
     }
     verifyOwnedTasks($connection);
 } finally {
-    $app->get(Sloyka\Database\ConnectionLifecycle::class)->close();
+    $app->get(Sloyka\Database\Connection\ConnectionLifecycle::class)->close();
 }"""
     result = subprocess.run(["php", "-d", "display_errors=0", "-r", code, str(guard)],
                             cwd=app, env=env, capture_output=True, timeout=15)

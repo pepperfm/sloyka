@@ -6,10 +6,10 @@ use App\TaskPageRenderer;
 use Sloyka\Core\Application;
 use Sloyka\Database\DatabaseModule;
 use Sloyka\Frontend\FrontendModule;
-use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
-use Sloyka\Session\SessionConfig;
+use Sloyka\Session\Lifecycle\SessionConfig;
 use Sloyka\Session\SessionModule;
 
 $root = dirname(__DIR__);

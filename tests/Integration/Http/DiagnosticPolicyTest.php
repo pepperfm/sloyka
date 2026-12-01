@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Integration\Http;
 
 use Sloyka\Core\Application;
-use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
 use Sloyka\Routing\RoutingModule;
 use Symfony\Component\HttpFoundation\Response;
-use Sloyka\Http\InputError;
+use Sloyka\Http\Errors\InputError;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Integration\Console;
 
 use Composer\Autoload\ClassLoader;
-use Sloyka\Console\AiSkills;
+use Sloyka\Console\Skills\AiSkills;
 use Sloyka\Console\Bake;
 use Sloyka\Console\Generators\ScaffoldWriter;
-use Sloyka\Http\MiddlewareContract;
+use Sloyka\Http\Middleware\MiddlewareContract;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;

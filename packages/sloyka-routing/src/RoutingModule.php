@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Sloyka\Routing;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
-use Sloyka\Http\DiagnosticPolicy;
-use Sloyka\Http\RequestTransport;
-use Sloyka\Http\ResultResolverContract;
+use Sloyka\Routing\Dispatch\ArgumentValueResolver;
+use Sloyka\Routing\Dispatch\ControllerResolver;
+use Sloyka\Routing\Dispatch\HttpKernelFactory;
+use Sloyka\Routing\Dispatch\RoutingKernel;
+use Sloyka\Routing\Routes\RouteRegistry;
+use Sloyka\Routing\Url\UrlGenerator;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
+use Sloyka\Http\Transport\RequestTransport;
+use Sloyka\Http\Response\ResultResolverContract;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;

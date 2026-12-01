@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Contract\Frontend;
 
-use Sloyka\Frontend\ViteConfig;
-use Sloyka\Frontend\ViteResolver;
+use Sloyka\Frontend\Vite\ViteConfig;
+use Sloyka\Frontend\Vite\ViteResolver;
 use PHPUnit\Framework\TestCase;
 
 final class ViteResolverTest extends TestCase

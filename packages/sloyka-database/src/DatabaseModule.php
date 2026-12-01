@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Sloyka\Database;
 
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Database\Connection\DatabaseConfig;
 use Doctrine\DBAL\Connection;
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
 
 use function DI\factory;
 

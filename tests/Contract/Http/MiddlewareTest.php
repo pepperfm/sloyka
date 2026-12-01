@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Contract\Http;
 
 use Sloyka\Core\Application;
-use Sloyka\Core\Registration;
+use Sloyka\Core\Composition\Registration;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
-use Sloyka\Http\MiddlewareContract;
+use Sloyka\Http\Middleware\MiddlewareContract;
 use Sloyka\Routing\RoutingModule;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;

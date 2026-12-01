@@ -7,7 +7,7 @@ use Doctrine\DBAL\Exception\DriverException;
 use Example\Tasks\CreateTaskInput;
 use Example\Tasks\TaskApplication;
 use Example\Tasks\TaskStore;
-use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\Connection\ConnectionLifecycle;
 
 $root = $argv[1] ?? throw new \LogicException('Missing Tasks root.');
 require $root . '/vendor/autoload.php';

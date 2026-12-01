@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Sloyka\Core\Application;
-use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
 use Sloyka\Http\HttpEntrypoint;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

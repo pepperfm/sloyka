@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
+use Sloyka\Http\Diagnostics\DiagnosticPolicy;
+use Sloyka\Http\Errors\InputError;
+use Sloyka\Http\Flash\FlashScope;
+use Sloyka\Http\Middleware\MiddlewarePipeline;
+use Sloyka\Http\Transport\HostPolicy;
+use Sloyka\Http\Transport\RequestTransport;
 use Sloyka\Core\Application;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;

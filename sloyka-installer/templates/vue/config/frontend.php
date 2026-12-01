@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sloyka\Frontend\ViteConfig;
+use Sloyka\Frontend\Vite\ViteConfig;
 
 $origin = getenv('SLOYKA_VITE_ORIGIN');
 if (

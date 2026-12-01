@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
 use Sloyka\Core\Application;
-use Sloyka\Database\ConnectionLifecycle;
-use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\Connection\ConnectionLifecycle;
+use Sloyka\Database\Connection\DatabaseConfig;
 use Sloyka\Database\DatabaseModule;
 
 require __DIR__ . '/vendor/autoload.php';

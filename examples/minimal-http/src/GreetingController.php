@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Example;
 
-use Sloyka\Routing\UrlGenerator;
+use Sloyka\Routing\Url\UrlGenerator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /*
