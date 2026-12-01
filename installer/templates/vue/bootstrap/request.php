@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Database\ConnectionLifecycle;
-use Framework\Session\SessionBoundary;
+use Sloyka\Core\Application;
+use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Session\SessionBoundary;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

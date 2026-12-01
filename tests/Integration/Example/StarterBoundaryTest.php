@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Example;
+namespace Sloyka\Tests\Integration\Example;
 
-use Framework\Core\Application;
-use Framework\Database\ConnectionLifecycle;
-use Framework\Database\DatabaseModule;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
-use Framework\Session\SessionConfig;
-use Framework\Session\SessionModule;
+use Sloyka\Core\Application;
+use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\DatabaseModule;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Session\SessionConfig;
+use Sloyka\Session\SessionModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

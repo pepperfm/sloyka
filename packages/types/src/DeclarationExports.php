@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Types;
+namespace Sloyka\Types;
 
-use Framework\Core\Declarations;
-use Framework\Frontend\PageProps;
+use Sloyka\Core\Declarations;
+use Sloyka\Frontend\PageProps;
 
 /* Выбор из замороженной metadata, без создания runtime container. */
 final readonly class DeclarationExports

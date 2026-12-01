@@ -8,17 +8,17 @@ parameters:
         - examples/minimal-http/bootstrap.php
         - examples/minimal-http/routes.php
         - examples/minimal-http/public/index.php
-        - examples/tasks/src
-        - examples/tasks/bootstrap.php
-        - examples/tasks/routes.php
-        - examples/tasks/pages.php
-        - examples/tasks/public/index.php
-        - examples/tasks/router.php
-        - examples/tasks/type-exports.php
-        - examples/tasks/bin/types-generate
-        - examples/tasks/bin/migrate
-        - examples/tasks/migrations
-        - examples/tasks/config
+        - examples/tasks-current/src
+        - examples/tasks-current/bootstrap.php
+        - examples/tasks-current/routes.php
+        - examples/tasks-current/pages.php
+        - examples/tasks-current/public/index.php
+        - examples/tasks-current/router.php
+        - examples/tasks-current/type-exports.php
+        - examples/tasks-current/bin/types-generate
+        - examples/tasks-current/bin/migrate
+        - examples/tasks-current/migrations
+        - examples/tasks-current/config
     excludePaths:
         analyseAndScan:
             - tests/Fixtures/Distribution/core-only/vendor (?)

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

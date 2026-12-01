@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Example\Tasks\CreateTaskInput;
 use Example\Tasks\TaskCsrf;
-use Framework\Routing\Router;
-use Framework\Session\CsrfTokens;
-use Framework\Session\FlashErrors;
+use Sloyka\Routing\Router;
+use Sloyka\Session\CsrfTokens;
+use Sloyka\Session\FlashErrors;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;

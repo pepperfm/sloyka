@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Core;
+namespace Sloyka\Core;
 
 /* Проверяет граф до запуска любой регистрации. */
 final class ModuleRegistry

@@ -2,7 +2,7 @@
 
 Экспериментальный модульный PHP-first фреймворк: явная композиция приложения, серверные маршруты и нативные типы HTTP. Vue и Nuxt UI работают как опциональный frontend, а не обязательные зависимости ядра.
 
-**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. M4.2: 20/20, техническая приёмка PASS 01.12.2026 (14/14 mandatory gates, final checkpoint commit pending). Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Экспериментальный проект, исходники открыты для просмотра; не production-ready. Installer реализован и локально принят; стабильный Composer-релиз и installer пока не опубликованы. Собственный код распространяется по [MIT](LICENSE); для upstream fixtures см. [Third-party notices](THIRD_PARTY_NOTICES.md).
+**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. M4.2: 20/20, техническая приёмка PASS 01.12.2026 (14/14 mandatory gates, acd06da). Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Экспериментальный проект, исходники открыты для просмотра; не production-ready. Экспериментальные split-пакеты опубликованы на Packagist. Версия 0.2.0 меняет корневой PHP namespace на Sloyka; обратных aliases нет. Стабильный API не заявлен. Собственный код распространяется по [MIT](LICENSE); для upstream fixtures см. [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Что уже работает
 
@@ -17,19 +17,20 @@
 
 ## Новые приложения
 
-Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. Публичный Composer-релиз пока не опубликован. [Создание приложения](docs/new-project.md) · [Архитектура приложения](docs/application-architecture.md) · [Developer handbook](docs/developer-guide.md). [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
+Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. [Создание приложения](docs/new-project.md) · [Архитектура приложения](docs/application-architecture.md) · [Developer handbook](docs/developer-guide.md). [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
 
-После установки совместимого installer из локального registry:
+Установка актуального installer и создание приложения:
 
 ~~~sh
+composer global require pepperfm/sloyka-installer:^0.2
 sloyka new dashboard --preset vue --yes --no-interaction
 cd dashboard
 php bake dev
 ~~~
 
-Откройте http://127.0.0.1:45174/. Для HTTP используйте --preset http и php bake serve (порт 8000). Vue требует Bun и ext-pdo_pgsql, но не работающий сервер PostgreSQL. Низкоуровневые пакеты поддерживают PHP ^8.5; CLI и новые starters требуют ^8.6. Это локальный dev workflow, не публичная установка с Packagist.
+Откройте http://127.0.0.1:45174/. Для HTTP используйте --preset http и php bake serve (порт 8000). Vue требует Bun и ext-pdo_pgsql, но не работающий сервер PostgreSQL. Низкоуровневые пакеты поддерживают PHP ^8.5; CLI и новые starters требуют ^8.6. Это локальный dev workflow с пакетами из Packagist.
 
-## Исторический минимальный HTTP пример
+## Минимальный HTTP пример
 
 PHP ^8.5, Composer 2.11.1 (проверенные версии окружения: PHP 8.5.13, macOS arm64). Пример использует локальные пакеты из этого репозитория.
 
@@ -58,7 +59,7 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 
 ## Vue/Nuxt UI example
 
-[examples/tasks](examples/tasks/README.md) — PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. PostgreSQL хранит задачи, сессия только flash/CSRF. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite.
+[examples/tasks-current](examples/tasks-current/README.md) — актуальный regression consumer для Sloyka 0.2, PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. PostgreSQL хранит задачи, сессия только flash/CSRF. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite. [examples/tasks](examples/tasks/README.md) — неизменяемый исторический Profile A2; его следует запускать на историческом snapshot, не с текущими пакетами.
 
 ## Проверка
 
@@ -91,7 +92,7 @@ python3 tooling/verify-m2.py
 
 ## Typed contracts (M3)
 
-В Tasks consumer (`examples/tasks`), с dev-зависимостями:
+В актуальном Tasks consumer (`examples/tasks-current`), с dev-зависимостями:
 
 ```sh
 composer install
@@ -115,17 +116,17 @@ python3 -B tooling/verify-historical-m3.py
 
 ## PostgreSQL и профиль A (M4)
 
-Опциональный [DatabaseModule](docs/m4-database.md) предоставляет native DBAL Connection, ленивую конфигурацию и явное завершение lifecycle. Миграции выполняются отдельно под owner role, HTTP под runtime role. Cold PHP→TS generation не требует БД. Для приложения см. [Tasks](examples/tasks/README.md).
+Опциональный [DatabaseModule](docs/m4-database.md) предоставляет native DBAL Connection, ленивую конфигурацию и явное завершение lifecycle. Миграции выполняются отдельно под owner role, HTTP под runtime role. Cold PHP→TS generation не требует БД. Для приложения см. [Tasks current](examples/tasks-current/README.md).
 
-Полная проверка из корня:
+Исторический полный M4 replay выполняется из неизменяемого Git snapshot. Из текущего checkout запустите:
 
 ```sh
-python3 -B tooling/verify-m4.py
+python3 -B tooling/verify-m4-2.py --historical-m4
 ```
 
 Нужны PostgreSQL 17.12 CLI (initdb/postgres/pg_ctl/psql), PHP 8.6.0 и совместимый PHP для CS Fixer, Composer 2.11.1, Bun 1.4.5, Node 24.22.1, Chromium и доступ к fresh audits. Точные версии Profile A: [manifest](research/profile-a/manifest.json). Указать `PLAYWRIGHT_BROWSERS_PATH` при использовании существующего Chromium cache; для текущей среды `PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin`. Runner создаёт свои private Unix socket clusters и loopback servers; global DB не используется. Порты 45173/45174/45180 должны быть свободны. Никаких skip при отсутствии prerequisites.
 
-M4 объединяет DB-only, актуальные no-DB/Tasks consumers, types, M1/M2 browser/prebuilt, неизменяемый исторический M3, сравнение трёх A2 приложений и replay A3–A5. [Сравнение и ограничения](research/evaluation.md), [ручная оценка DX](research/profile-a/walkthrough.md). Профиль A не включает полноценную auth/ownership, SSR и очереди; он не доказывает пригодность для production.
+Исторический M4 объединяет DB-only, no-DB/Tasks consumers, types, M1/M2 browser/prebuilt, неизменяемый исторический M3, сравнение трёх A2 приложений и replay A3–A5. [Сравнение и ограничения](research/evaluation.md), [ручная оценка DX](research/profile-a/walkthrough.md). Профиль A не включает полноценную auth/ownership, SSR и очереди; он не доказывает пригодность для production.
 
 ## Документация
 
@@ -136,7 +137,7 @@ M4 объединяет DB-only, актуальные no-DB/Tasks consumers, typ
 | [Profile A evaluation](research/evaluation.md) | Framework / Laravel / Nuxt, evidence и ограничения |
 | [Typed contracts M3](docs/m3-types.md) | Dev-only генератор, PHP/Vue contracts и строгий gate |
 | [Рабочий API M2](docs/m2-runtime.md) | Frontend, Session, form/CSRF, протокол и проверка |
-| [Tasks example](examples/tasks/README.md) | Vue, Nuxt UI, Vite dev/build |
+| [Tasks example](examples/tasks-current/README.md) | Vue, Nuxt UI, Vite dev/build |
 | [Minimal HTTP](examples/minimal-http/README.md) | Запуск и разработка примера |
 | [Архитектура](architecture.md) | Границы и решения |
 | [Developer Experience](developer-experience.md) | Реализованный HTTP API и будущие сценарии |
@@ -149,4 +150,4 @@ M4 объединяет DB-only, актуальные no-DB/Tasks consumers, typ
 
 M2 реализует ограниченный Inertia-протокол и native files session/CSRF. M3 поддерживает только доказанный профиль PHP→TS, не произвольный PHP/PHPDoc, не автоматическую валидацию и авторизацию. M4 реализует optional DBAL/PostgreSQL, не ORM. Не реализованы auth, общий CLI/Queue, SSR, subrequests, streaming и persistent workers. Trusted proxies и HTTP method override не поддерживаются. Проверен PHP cli-server, не Linux/PHP-FPM deployment. Встроенного логирования нет.
 
-Собственный код лицензирован по MIT. Имена публичных пакетов и версия 0.1.0 пока проверены локально; публикация пакетов и стабильный API не заявлены. Исторические fixtures сохраняют исходные manifests и lockfiles.
+Собственный код лицензирован по MIT. Публичные пакеты используют имена pepperfm/sloyka-*. Стабильный API не заявлен. Исторические fixtures сохраняют исходные manifests и lockfiles.

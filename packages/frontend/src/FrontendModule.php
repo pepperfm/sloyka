@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
-use Framework\Core\Module;
-use Framework\Core\Registration;
+use Sloyka\Core\Module;
+use Sloyka\Core\Registration;
 
 use function DI\autowire;
 use function DI\value;

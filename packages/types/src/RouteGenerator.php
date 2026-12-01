@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Types;
+namespace Sloyka\Types;
 
 /* Named routes из frozen metadata, только доказанный root-relative профиль. */
 final class RouteGenerator

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Example\GreetingController;
 use Example\ResponseHeader;
-use Framework\Routing\Router;
+use Sloyka\Routing\Router;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 return static function (Router $router): void {

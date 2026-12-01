@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 final readonly class AboutProps implements PageProps
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Console;
+namespace Sloyka\Tests\Integration\Console;
 
 use Composer\Autoload\ClassLoader;
-use Framework\Console\Bake;
+use Sloyka\Console\Bake;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
 
@@ -17,7 +17,7 @@ final class BakeTest extends TestCase
     protected function setUp(): void
     {
         $this->loader = new ClassLoader();
-        $this->loader->addPsr4('Framework\\Console\\', self::ROOT . '/packages/console/src');
+        $this->loader->addPsr4('Sloyka\\Console\\', self::ROOT . '/packages/console/src');
         $this->loader->register();
     }
 

@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-use Framework\Types\ExportSelection;
+use Sloyka\Types\ExportSelection;
 
 return new ExportSelection(types: [], routes: []);

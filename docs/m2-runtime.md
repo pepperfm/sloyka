@@ -1,6 +1,6 @@
 # M2 — рабочий frontend/session API
 
-M2 — экспериментальная сквозная страница и форма, не готовый full-stack продукт. [M1 HTTP API](m1-runtime.md) остаётся действующим. Пример: [examples/tasks](../examples/tasks/README.md).
+M2 — экспериментальная сквозная страница и форма, не готовый full-stack продукт. [M1 HTTP API](m1-runtime.md) остаётся действующим. Пример: [examples/tasks](../examples/tasks-current/README.md).
 
 ## Композиция
 
@@ -31,7 +31,7 @@ Pages объявляются через frozen `PageRegistry::add(name, ?PagePro
 
 ## Session, CSRF, форма
 
-Рабочая композиция в [bootstrap](../examples/tasks/bootstrap.php), [SAPI entrypoint](../examples/tasks/public/index.php) и [TaskPageRenderer](../examples/tasks/src/TaskPageRenderer.php). SessionModule использует native files вне public, explicit SessionConfig и aroundPreparedResponse closure. Host/method validation выполняется до неё; commit/flash consumption после prepare и SAPI guard. Cookie HttpOnly, SameSite=Lax, Secure по исходному HTTPS, idle expiry 1800s отдельно от cookie expiry. GC 1/100. Native files не транзакционны; safe 500/no cookie/cleanup проверены, rollback при сбое доставки не обещается.
+Рабочая композиция в [bootstrap](../examples/tasks-current/bootstrap.php), [SAPI entrypoint](../examples/tasks-current/public/index.php) и [TaskPageRenderer](../examples/tasks-current/src/TaskPageRenderer.php). SessionModule использует native files вне public, explicit SessionConfig и aroundPreparedResponse closure. Host/method validation выполняется до неё; commit/flash consumption после prepare и SAPI guard. Cookie HttpOnly, SameSite=Lax, Secure по исходному HTTPS, idle expiry 1800s отдельно от cookie expiry. GC 1/100. Native files не транзакционны; safe 500/no cookie/cleanup проверены, rollback при сбое доставки не обещается.
 
 GET /tasks передаёт csrf в props. POST /tasks принимает X-CSRF-Token, JSON object или URL-encoded body. Title strict UTF-8 string, trim, 1–200 Unicode codepoints; DTO создаётся после Validator. Field error → 303 → GET, flash error у поля, сохранённый input; fresh GET очищает bag. Wrong/missing/foreign CSRF → 403, malformed body → 400, unsupported media → 415. Successful POST → 303 → GET, input reset. State session-backed и изолирован между клиентами; не долговременная БД.
 
@@ -52,6 +52,6 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" bun x playwright install chrom
 python3 tooling/verify-m2.py
 ```
 
-Допустим абсолютный PLAYWRIGHT_BROWSERS_PATH к уже установленному совместимому браузеру. Порты 45173/45174 должны быть свободны, доступ к package registries/audits обязателен. Gate выполняет strict M1, standalone consumers, production build/typecheck/audit, отдельный prebuilt runtime без JS toolchain, реальные production/dev browser checks, обязательные negative controls. Нет update lockfiles и skip. Owned processes/temp copies удаляются при штатном завершении, ошибке, timeout и SIGINT/SIGTERM. Вложенный M1 получает время на собственный cleanup; ожидание принудительного завершения ограничено. Отмена во время spawn или cleanup откладывается до безопасной точки. Exit 130/143 при интерактивной отмене/SIGTERM. Внешний SIGKILL самого runner и произвольная daemonization сторонних процессов не гарантируют cleanup. `bash examples/tasks/verify-browser.sh` выполняет M2 consumer/browser часть без повторного M1.
+Допустим абсолютный PLAYWRIGHT_BROWSERS_PATH к уже установленному совместимому браузеру. Порты 45173/45174 должны быть свободны, доступ к package registries/audits обязателен. Gate выполняет strict M1, standalone consumers, production build/typecheck/audit, отдельный prebuilt runtime без JS toolchain, реальные production/dev browser checks, обязательные negative controls. Нет update lockfiles и skip. Owned processes/temp copies удаляются при штатном завершении, ошибке, timeout и SIGINT/SIGTERM. Вложенный M1 получает время на собственный cleanup; ожидание принудительного завершения ограничено. Отмена во время spawn или cleanup откладывается до безопасной точки. Exit 130/143 при интерактивной отмене/SIGTERM. Внешний SIGKILL самого runner и произвольная daemonization сторонних процессов не гарантируют cleanup. `bash examples/tasks-current/verify-browser.sh` выполняет M2 consumer/browser часть без повторного M1.
 
 CLI server/router и Vite только локальные инструменты разработки; deploy через Linux/PHP-FPM, worker, реальные auth/DB, queue, SSR, production webserver config и нагрузка не проверены. Нет framework logging. [ADR 0004](adr/0004-frontend-protocol.md) фиксирует протокольные границы.

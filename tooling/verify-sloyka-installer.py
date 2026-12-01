@@ -45,7 +45,7 @@ def run(args, cwd, env, expected=0, timeout=120):
 def verify_app_graph(lock, expected, preset):
     desired = {DIST["DIST"]["branded"](n): v for section in ("runtime", "dev")
                for n, v in expected[section].items()}
-    desired["pepperfm/sloyka-console"] = "0.1.0"
+    desired["pepperfm/sloyka-console"] = "0.2.0"
     resolved = DIST["graph"](lock, "packages")
     require(not lock["packages-dev"], "Functional dependencies must be in require")
     require(all(resolved.get(n) == v for n, v in desired.items()), "M4 package versions differ")
@@ -63,11 +63,11 @@ def add_console(path, index, commit, license):
     files = DIST["DIST"]["module_files"](ROOT, commit, "console")
     files["LICENSE"] = license.read_bytes()
     console_manifest = json.loads(files["composer.json"])
-    console_manifest["version"] = "0.1.0"
+    console_manifest["version"] = "0.2.0"
     console_zip = path / "console.zip"
     DIST["DIST"]["write_zip"](console_zip, files)
     console_manifest["dist"] = {"type":"zip","url":console_zip.as_uri()}
-    index["packages"][console_manifest["name"]] = {"0.1.0":console_manifest}
+    index["packages"][console_manifest["name"]] = {"0.2.0":console_manifest}
 
 
 def registry(work):
@@ -86,9 +86,9 @@ def registry(work):
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == paths, "Installer archive differs from distribution manifest")
     add_console(path, index, commit, fixtures / "LICENSE")
-    manifest["version"] = "0.1.0"
+    manifest["version"] = "0.2.0"
     manifest["dist"] = {"type": "zip", "url": archive.as_uri()}
-    index["packages"][manifest["name"]] = {"0.1.0": manifest}
+    index["packages"][manifest["name"]] = {"0.2.0": manifest}
     lock = json.loads((source / "composer.lock").read_text())
     for item in lock["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
@@ -201,7 +201,7 @@ def main():
         data = json.loads(config.read_text())
         data["repositories"] = [{"type": "composer", "url": repo.as_uri()}, {"packagist.org": False}]
         config.write_text(json.dumps(data))
-        run(["composer", "global", "require", "pepperfm/sloyka-installer:0.1.0",
+        run(["composer", "global", "require", "pepperfm/sloyka-installer:0.2.0",
              "--no-plugins", "--no-scripts", "--no-interaction", "--no-audit"], work, env)
         binary = Path(env["COMPOSER_HOME"]) / "vendor/bin/sloyka"
         require(binary.is_file(), "Missing Composer proxy")

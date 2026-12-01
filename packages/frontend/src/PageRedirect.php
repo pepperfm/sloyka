@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
-use Framework\Routing\RouteRegistry;
-use Framework\Routing\UrlGenerator;
+use Sloyka\Routing\RouteRegistry;
+use Sloyka\Routing\UrlGenerator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /* Только явный named same-origin redirect, после мутации всегда 303. */

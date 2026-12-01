@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console\Commands;
+namespace Sloyka\Console\Commands;
 
-use Framework\Console\Generators\PhpScaffold;
-use Framework\Console\Generators\ScaffoldWriter;
-use Framework\Console\Generators\VueScaffold;
+use Sloyka\Console\Generators\PhpScaffold;
+use Sloyka\Console\Generators\ScaffoldWriter;
+use Sloyka\Console\Generators\VueScaffold;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;

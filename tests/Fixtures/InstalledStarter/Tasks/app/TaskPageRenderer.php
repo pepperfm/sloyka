@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App;
 
-use Framework\Frontend\InertiaRenderer;
-use Framework\Frontend\PageResult;
-use Framework\Http\ResultResolver;
-use Framework\Session\CsrfTokens;
-use Framework\Session\FlashErrors;
+use Sloyka\Frontend\InertiaRenderer;
+use Sloyka\Frontend\PageResult;
+use Sloyka\Http\ResultResolver;
+use Sloyka\Session\CsrfTokens;
+use Sloyka\Session\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

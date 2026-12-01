@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
 /* Fluent handle, действующий только до завершения деклараций. */
 final class RouteBuilder

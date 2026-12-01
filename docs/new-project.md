@@ -1,6 +1,6 @@
 # Создание приложения Sloyka
 
-Sloyka — экспериментальный PHP-first framework. Публичный Composer-релиз пока не опубликован. Ниже команды для окружения, в котором уже установлен совместимый installer из проверенного локального registry. Не пытайтесь устанавливать несуществующий публичный пакет. Для воспроизведения независимой установки из checkout используйте [installer acceptance](../installer/README.md).
+Sloyka — экспериментальный PHP-first framework. В серии 0.2 все framework-классы находятся в namespace Sloyka. Для новой установки: composer global require pepperfm/sloyka-installer:^0.2. Для перехода с 0.1 installer потребуется сменить constraint, например той же командой. Для воспроизведения независимой установки из checkout используйте [installer acceptance](../installer/README.md).
 
 ## Требования
 
@@ -41,17 +41,17 @@ HTTP:
     mkdir -p storage/sessions
     chmod 700 storage/sessions
 
-Без composer.lock первый Composer resolve создаёт lock. Не переносите fixture file:// URLs в пользовательский проект. Portable release locks и публикация — отдельная незакрытая задача M4.1.
+Без composer.lock первый Composer resolve создаёт lock. Не переносите fixture file:// URLs в пользовательский проект. Переносимые release-lockfiles не включены в шаблоны; приложения создают собственный lock.
 
 ## Что дальше
 
 - [Структура и ответственность слоёв](application-architecture.md)
 - [Руководство разработчика](developer-guide.md)
 - [HTTP starter](../installer/templates/http/README.md), [Vue starter](../installer/templates/vue/README.md)
-- [Исторический Tasks](../examples/tasks/README.md) — независимый regression consumer, не шаблон нового приложения.
+- [Текущий Tasks](../examples/tasks-current/README.md) — regression consumer, не шаблон нового приложения. [Исторический Tasks](../examples/tasks/README.md) сохранён без правок для воспроизводимости M4.
 
 ## Переход старого приложения вручную
 
-Старые проекты сохраняют собственный контракт; автоматического migrator нет. Сделайте commit/backup, перенесите App PSR-4 из src/ в app/ и Vue в resources/js/ (CSS в resources/css/), исправьте namespace/импорты, Vite entry, tsconfig и generated directory. Используйте явный bootstrap/app.php, routes/web.php и routes/pages.php; сохраните middleware, CSRF, session/DB request boundary и фактическую прикладную логику. Typegen по умолчанию поддерживает исторический src/generated; новый CLI передаёт resources/js/generated явно. Обновите config: TASKS_DB_* → полный SLOYKA_DB_* профиль, TASKS_SESSION_DIR → SLOYKA_SESSION_DIR, TASKS_VITE_ORIGIN → SLOYKA_VITE_ORIGIN. Не смешивайте старые и новые DB переменные.
+Старые проекты сохраняют собственный контракт; автоматического migrator нет. При переходе с 0.1 на 0.2 обновите все pepperfm/sloyka-* зависимости вместе до 0.2.0 и замените корневой namespace Framework на Sloyka в собственном PHP-коде, строковых class references и PSR-4 (если использовались). Не заменяйте PHPUnit\\Framework и другие сторонние namespaces. Приложение с App\\ остаётся App\\. Алиасов Framework\\ в 0.2 нет. Сделайте commit/backup, перенесите App PSR-4 из src/ в app/ и Vue в resources/js/ (CSS в resources/css/), исправьте namespace/импорты, Vite entry, tsconfig и generated directory. Используйте явный bootstrap/app.php, routes/web.php и routes/pages.php; сохраните middleware, CSRF, session/DB request boundary и фактическую прикладную логику. Typegen по умолчанию поддерживает исторический src/generated; новый CLI передаёт resources/js/generated явно. Обновите config: TASKS_DB_* → полный SLOYKA_DB_* профиль, TASKS_SESSION_DIR → SLOYKA_SESSION_DIR, TASKS_VITE_ORIGIN → SLOYKA_VITE_ORIGIN. Не смешивайте старые и новые DB переменные.
 
 Не переименовывайте metadata schema/table существующей БД без отдельной проверенной миграции: старый task_migrations.versions и новый sloyka_migrations.versions не взаимозаменяемы автоматически. Сохраните прежнюю историю миграций, проверьте dry-run и status на копии. Cookie SLOYKASID может потребовать повторного входа. Прогоните свои тесты, typegen --check, build/typecheck и реальные HTTP-запросы до переключения. Не менять frozen examples/tasks.

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Framework\Routing\Router;
-use Framework\Tests\Fixtures\Types\SlugController;
+use Sloyka\Routing\Router;
+use Sloyka\Tests\Fixtures\Types\SlugController;
 
 return static function (Router $router): void {
     (require __DIR__ . '/task-routes.php')($router);

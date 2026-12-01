@@ -147,7 +147,7 @@ def main():
         try:
             M1["verify_no_dev_autoload"](first / TASKS, env)
         except subprocess.CalledProcessError as error:
-            check(error.returncode == 1 and "Dev generator autoloadable: Framework" in error.output,
+            check(error.returncode == 1 and "Dev generator autoloadable: Sloyka" in error.output,
                   "Dev leak control failed for unrelated reason")
         else:
             raise AssertionError("Dev generator leak accepted")

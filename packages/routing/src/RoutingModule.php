@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
-use Framework\Core\Module;
-use Framework\Core\Registration;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\RequestTransport;
-use Framework\Http\ResultResolver;
+use Sloyka\Core\Module;
+use Sloyka\Core\Registration;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\RequestTransport;
+use Sloyka\Http\ResultResolver;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;

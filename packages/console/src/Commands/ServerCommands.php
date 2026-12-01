@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console\Commands;
+namespace Sloyka\Console\Commands;
 
-use Framework\Console\Process;
+use Sloyka\Console\Process;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;

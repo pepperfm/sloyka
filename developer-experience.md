@@ -30,9 +30,9 @@
 
 ~~~php
 // bootstrap.php
-use Framework\Core\Application;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
 
 return Application::configure(__DIR__)
     ->with(
@@ -46,7 +46,7 @@ return Application::configure(__DIR__)
 // routes.php
 use Example\GreetingController;
 use Example\ResponseHeader;
-use Framework\Routing\Router;
+use Sloyka\Routing\Router;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 return static function (Router $router): void {
@@ -61,8 +61,8 @@ return static function (Router $router): void {
 
 ~~~php
 // public/index.php
-use Framework\Core\Application;
-use Framework\Http\HttpEntrypoint;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpEntrypoint;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 

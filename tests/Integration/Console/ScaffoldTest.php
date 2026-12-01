@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Console;
+namespace Sloyka\Tests\Integration\Console;
 
 use Composer\Autoload\ClassLoader;
-use Framework\Console\Bake;
-use Framework\Console\Generators\ScaffoldWriter;
-use Framework\Http\Middleware;
+use Sloyka\Console\Bake;
+use Sloyka\Console\Generators\ScaffoldWriter;
+use Sloyka\Http\Middleware;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +26,7 @@ final class ScaffoldTest extends TestCase
         self::assertTrue(mkdir($this->root . '/app', 0700));
         self::assertTrue(mkdir($this->root . '/resources/js/Pages', 0700, true));
         $this->loader = new ClassLoader();
-        $this->loader->addPsr4('Framework\\Console\\', self::SOURCE . '/packages/console/src');
+        $this->loader->addPsr4('Sloyka\\Console\\', self::SOURCE . '/packages/console/src');
         $this->loader->addPsr4('App\\', $this->root . '/app');
         $this->loader->register();
     }
@@ -179,13 +179,13 @@ final class ScaffoldTest extends TestCase
         $source = <<<'PHP'
 require $argv[1] . '/vendor/autoload.php';
 $loader = new \Composer\Autoload\ClassLoader();
-$loader->addPsr4('Framework\\Console\\', $argv[1] . '/packages/console/src');
+$loader->addPsr4('Sloyka\\Console\\', $argv[1] . '/packages/console/src');
 $loader->register();
 pcntl_signal(SIGXFSZ, SIG_IGN);
 if (!posix_setrlimit(POSIX_RLIMIT_FSIZE, 16, 16)) exit(3);
 try {
-    \Framework\Console\Generators\PhpScaffold::generate(
-        new \Framework\Console\Generators\ScaffoldWriter($argv[2]), 'service', 'Partial/Failure'
+    \Sloyka\Console\Generators\PhpScaffold::generate(
+        new \Sloyka\Console\Generators\ScaffoldWriter($argv[2]), 'service', 'Partial/Failure'
     );
     exit(4);
 } catch (\RuntimeException) {

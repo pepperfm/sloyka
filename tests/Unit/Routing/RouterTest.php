@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Unit\Routing;
+namespace Sloyka\Tests\Unit\Routing;
 
-use Framework\Routing\Router;
+use Sloyka\Routing\Router;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

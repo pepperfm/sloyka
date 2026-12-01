@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Core;
+namespace Sloyka\Tests\Integration\Core;
 
 use DI\Definition\Exception\InvalidDefinition;
 use DI\DependencyException;
 use DI\NotFoundException;
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 

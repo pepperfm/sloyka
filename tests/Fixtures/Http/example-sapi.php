@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\HttpEntrypoint;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpEntrypoint;
 
 $example = dirname(__DIR__, 3) . '/examples/minimal-http';
 if (($_SERVER['REQUEST_URI'] ?? '') === '/__test/failure') {

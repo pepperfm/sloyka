@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Http;
+namespace Sloyka\Tests\Integration\Http;
 
-use Framework\Core\Application;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
 use Symfony\Component\HttpFoundation\Response;
-use Framework\Http\InputError;
+use Sloyka\Http\InputError;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 

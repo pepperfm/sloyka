@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4b7b77481421adac60d7e496e9423e29",
+    "content-hash": "9cceaa8e76c5d3ec522d4afadbf5d1eb",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -70,11 +70,11 @@
         },
         {
             "name": "pepperfm/framework-core",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "3ba3253c9a8520fe9d11d8e2d8e3abe682fb2602"
+                "reference": "be2def8ba62391663501b75802e934dc5785520d"
             },
             "require": {
                 "php": "^8.5",
@@ -83,11 +83,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Core\\": "src/"
+                    "Sloyka\\Core\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Declarative application composition",
             "transport-options": {
@@ -97,16 +97,16 @@
         },
         {
             "name": "pepperfm/framework-frontend",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/frontend",
-                "reference": "38cbb3cab0f0c63072d46876460737cbdf2f5259"
+                "reference": "e9ad3342748cf72edded1564410b4b3fe97f4538"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-http": "^0.1",
-                "pepperfm/framework-routing": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-http": "^0.2",
+                "pepperfm/framework-routing": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2"
@@ -114,11 +114,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Frontend\\": "src/"
+                    "Sloyka\\Frontend\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Explicit Inertia page rendering and Vite assets",
             "transport-options": {
@@ -128,14 +128,14 @@
         },
         {
             "name": "pepperfm/framework-http",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/http",
-                "reference": "13e6e1667d8cee2c78dbd61fe89d9779d83c2dfe"
+                "reference": "61a4c7d61585b9f000faca46192ab31a58e46dbf"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
+                "pepperfm/framework-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -145,11 +145,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Http\\": "src/"
+                    "Sloyka\\Http\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "HTTP entrypoint for the framework",
             "transport-options": {
@@ -159,15 +159,15 @@
         },
         {
             "name": "pepperfm/framework-routing",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/routing",
-                "reference": "d6afc5a648468f9f198c859043423fb35b2a14ac"
+                "reference": "7f55563eb32383183f2563d19d3bea98692a0789"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-http": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -179,11 +179,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Routing\\": "src/"
+                    "Sloyka\\Routing\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Explicit routing and native HTTP kernel integration",
             "transport-options": {

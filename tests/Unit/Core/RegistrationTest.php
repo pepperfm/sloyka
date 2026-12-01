@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Unit\Core;
+namespace Sloyka\Tests\Unit\Core;
 
-use Framework\Core\Application;
-use Framework\Core\ApplicationBuilder;
-use Framework\Core\Registration;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\ApplicationBuilder;
+use Sloyka\Core\Registration;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

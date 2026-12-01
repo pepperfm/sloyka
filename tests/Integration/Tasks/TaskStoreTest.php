@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Tasks;
+namespace Sloyka\Tests\Integration\Tasks;
 
 use Example\Tasks\CreateTaskInput;
 use PHPUnit\Framework\Attributes\DataProvider;

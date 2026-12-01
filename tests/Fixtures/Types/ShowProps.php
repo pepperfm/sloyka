@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Types;
+namespace Sloyka\Tests\Fixtures\Types;
 
 use Example\Tasks\TaskData;
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 final readonly class ShowProps implements PageProps
 {

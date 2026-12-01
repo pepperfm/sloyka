@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
-use Framework\Core\Application;
-use Framework\Database\ConnectionLifecycle;
-use Framework\Database\DatabaseConfig;
-use Framework\Database\DatabaseModule;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
-use Framework\Session\SessionConfig;
-use Framework\Session\SessionModule;
+use Sloyka\Core\Application;
+use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\DatabaseModule;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Session\SessionConfig;
+use Sloyka\Session\SessionModule;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

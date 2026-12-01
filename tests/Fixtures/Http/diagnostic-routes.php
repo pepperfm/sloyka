@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Framework\Http\InputError;
-use Framework\Routing\Router;
-use Framework\Tests\Fixtures\Http\DiagnosticBrokenController;
+use Sloyka\Http\InputError;
+use Sloyka\Routing\Router;
+use Sloyka\Tests\Fixtures\Http\DiagnosticBrokenController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

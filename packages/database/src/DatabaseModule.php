@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Framework\Database;
+namespace Sloyka\Database;
 
 use Doctrine\DBAL\Connection;
-use Framework\Core\Module;
-use Framework\Core\Registration;
+use Sloyka\Core\Module;
+use Sloyka\Core\Registration;
 
 use function DI\factory;
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "69896ee28616eb57d26b8d4a4b2e9124",
+    "content-hash": "e8636f07fbc4bff0064d0a9d9cc696ea",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -70,11 +70,11 @@
         },
         {
             "name": "pepperfm/framework-core",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "3ba3253c9a8520fe9d11d8e2d8e3abe682fb2602"
+                "reference": "be2def8ba62391663501b75802e934dc5785520d"
             },
             "require": {
                 "php": "^8.5",
@@ -83,11 +83,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Core\\": "src/"
+                    "Sloyka\\Core\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Declarative application composition",
             "transport-options": {

@@ -6,18 +6,30 @@ import runpy
 M1 = runpy.run_path(str(Path(__file__).with_name("verify-m1.py")))
 ROOT = M1["ROOT"]
 check = M1["check"]
-GRAPH = Path("tests/Fixtures/Distribution/m4-graphs.json")
+GRAPH = Path("tests/Fixtures/Distribution/sloyka-0.2-graphs.json")
+M4 = GRAPH.with_name("m4-graphs.json")
 BASE = Path("tests/Fixtures/Distribution/m3-graphs.json")
 DB = "tests/Fixtures/Distribution/database-only/composer.lock"
-TASKS = "examples/tasks/composer.lock"
+TASKS = "examples/tasks-current/composer.lock"
 DATABASE = {"pepperfm/framework-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache", "psr/log"}
 
 
 def verify(root):
     current = json.loads((root / GRAPH).read_text())
+    historical_m4 = json.loads((root / M4).read_text())
     baseline = json.loads((root / BASE).read_text())
+    def current_path(path):
+        return path.replace("examples/tasks/", "examples/tasks-current/")
+    def current_versions(graph):
+        return {name: "0.2.0" if name.startswith("pepperfm/framework-") else version
+                for name, version in graph.items()}
+    projected = {current_path(path): {label: current_versions(graph) for label, graph in groups.items()}
+                 for path, groups in historical_m4["locks"].items()}
+    check(current["locks"] == projected, "Current graph is not the exact M4 namespace/version projection")
+    baseline["locks"] = {current_path(path): {label: current_versions(graph) for label, graph in groups.items()}
+                         for path, groups in baseline["locks"].items()}
     check(current["historical_commit"] == "5ae2ea43fa067db0c54055d19de2d52f7df28aed", "Wrong historical provenance")
-    check(current["stage"] == "tasks-9-12-postgresql-runtime", "Wrong M4 checkpoint")
+    check(current["stage"] == "sloyka-0.2-namespace", "Wrong namespace checkpoint")
     check(set(current["locks"]) == set(baseline["locks"]) | {DB}, "Incomplete M4 graphs")
     for path, groups in current["locks"].items():
         lock = json.loads((root / path).read_text())

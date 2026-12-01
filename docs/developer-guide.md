@@ -14,7 +14,7 @@
     php bake make:dto UserData
     php bake make:page Admin/Dashboard
 
-Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Framework\Http\Middleware, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
+Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Sloyka\Http\Middleware, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
 
 ## Literal page без БД
 
@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use Framework\Frontend\Page;
-use Framework\Frontend\PageResult;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageResult;
 
 final class DashboardController
 {
@@ -69,7 +69,7 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 final readonly class AboutProps implements PageProps
 {
@@ -95,8 +95,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTO\AboutProps;
-use Framework\Frontend\Page;
-use Framework\Frontend\PageResult;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageResult;
 
 final class AboutController
 {
@@ -128,7 +128,7 @@ $pages->add('About', AboutProps::class);
 declare(strict_types=1);
 
 use App\DTO\AboutProps;
-use Framework\Types\ExportSelection;
+use Sloyka\Types\ExportSelection;
 
 return new ExportSelection(
     types: [['class' => AboutProps::class, 'name' => 'AboutProps']],
@@ -244,4 +244,4 @@ Debug по умолчанию off; SLOYKA_APP_DEBUG=1 разрешает диа�
     composer analyse
     PHP_CS_FIXER_PHP_DIR=/path/to/php85/bin python3 -B tooling/verify-m4-2.py
 
-PHP-CS-Fixer проверяется на совместимом PHP 8.5.13, а новые потребители на PHP 8.6.0; путь — пример, укажите свой реальный каталог php. Strict runner требует Python 3, POSIX, PHP, Composer, Bun, установленный Chromium (PLAYWRIGHT_BROWSERS_PATH или examples/tasks/.cache/playwright), PostgreSQL binaries и доступ к upstream registry/audit. Исторический Tasks остаётся [отдельным regression consumer](../examples/tasks/README.md). Публичные пакеты, portable release locks и production readiness не заявляются.
+PHP-CS-Fixer проверяется на совместимом PHP 8.5.13, а новые потребители на PHP 8.6.0; путь — пример, укажите свой реальный каталог php. Strict runner требует Python 3, POSIX, PHP, Composer, Bun, установленный Chromium (PLAYWRIGHT_BROWSERS_PATH или examples/tasks/.cache/playwright), PostgreSQL binaries и доступ к upstream registry/audit. Актуальный [Tasks regression consumer](../examples/tasks-current/README.md) использует Sloyka 0.2; исторический [Tasks](../examples/tasks/README.md) сохранён неизменным. Production readiness не заявляется.

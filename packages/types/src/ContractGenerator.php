@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Types;
+namespace Sloyka\Types;
 
-use Framework\Core\Declarations;
+use Sloyka\Core\Declarations;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptAny;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;

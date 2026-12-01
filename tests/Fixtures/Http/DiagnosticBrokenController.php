@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Http;
+namespace Sloyka\Tests\Fixtures\Http;
 
 use Symfony\Component\HttpFoundation\Response;
 

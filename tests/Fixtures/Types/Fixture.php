@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Types;
+namespace Sloyka\Tests\Fixtures\Types;
 
 use Example\Tasks\CreateTaskInput;
 use Example\Tasks\TaskApplication;
@@ -10,10 +10,10 @@ use Example\Tasks\TaskController;
 use Example\Tasks\TaskData;
 use Example\Tasks\TaskPageRenderer;
 use Example\Tasks\TaskStore;
-use Framework\Core\ApplicationBuilder;
-use Framework\Core\Registration;
-use Framework\Tests\Fixtures\Core\TestModule;
-use Framework\Types\ExportSelection;
+use Sloyka\Core\ApplicationBuilder;
+use Sloyka\Core\Registration;
+use Sloyka\Tests\Fixtures\Core\TestModule;
+use Sloyka\Types\ExportSelection;
 
 use function DI\factory;
 
@@ -22,7 +22,7 @@ final class Fixture
 {
     public static function builder(string $root): ApplicationBuilder
     {
-        $example = dirname(__DIR__, 3) . '/examples/tasks';
+        $example = dirname(__DIR__, 3) . '/examples/tasks-current';
         foreach ([$example . '/routes.php' => 'task-routes.php', __DIR__ . '/routes.php' => 'routes.php', __DIR__ . '/pages.php' => 'pages.php'] as $source => $name) {
             if (!copy($source, $root . '/' . $name)) {
                 throw new \LogicException('Cannot copy test declaration.');

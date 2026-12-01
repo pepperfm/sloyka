@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Http;
+namespace Sloyka\Tests\Contract\Http;
 
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Http\ResultResolver;
-use Framework\Routing\RoutingModule;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Http\ResultResolver;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;

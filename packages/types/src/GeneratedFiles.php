@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Types;
+namespace Sloyka\Types;
 
 /* Только три owned TS-файла, validate before write, per-file atomic replacement. */
 final class GeneratedFiles

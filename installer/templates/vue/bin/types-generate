@@ -3,9 +3,9 @@
 
 declare(strict_types=1);
 
-use Framework\Types\ContractGenerator;
-use Framework\Types\ExportSelection;
-use Framework\Types\GeneratedFiles;
+use Sloyka\Types\ContractGenerator;
+use Sloyka\Types\ExportSelection;
+use Sloyka\Types\GeneratedFiles;
 
 $root = dirname(__DIR__);
 $autoload = $root . '/vendor/autoload.php';

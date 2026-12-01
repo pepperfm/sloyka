@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console\Generators;
+namespace Sloyka\Console\Generators;
 
 /* Owner-controlled application tree; exclusive creation, no hostile-writer race guarantee. */
 final class ScaffoldWriter

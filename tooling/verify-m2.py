@@ -218,7 +218,7 @@ def prebuilt_sapi(runtime, env, expected):
 def environment(work):
     env = {key: os.environ[key] for key in ("PATH", "HOME", "SSL_CERT_FILE", "SSL_CERT_DIR", "TMPDIR") if key in os.environ}
     cache = run(ROOT, ["composer", "config", "cache-dir", "--absolute"], env).strip()
-    browser_path = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / TASKS / ".cache/playwright"))).resolve()
+    browser_path = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / "examples/tasks/.cache/playwright"))).resolve()
     env.update(COMPOSER_HOME=str(work / "composer-home"), COMPOSER_CACHE_DIR=cache,
                PLAYWRIGHT_BROWSERS_PATH=str(browser_path), M2_DISPOSABLE="1",
                TASKS_SESSION_DIR=str(work / "sessions"))

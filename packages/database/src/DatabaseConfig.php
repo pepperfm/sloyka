@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Database;
+namespace Sloyka\Database;
 
 /* Явная конфигурация одного подключения PostgreSQL, без DSN и env. */
 final readonly class DatabaseConfig

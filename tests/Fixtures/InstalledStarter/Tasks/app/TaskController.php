@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App;
 
-use Framework\Frontend\Page;
-use Framework\Frontend\PageRedirect;
-use Framework\Frontend\PageResult;
-use Framework\Http\ErrorMapper;
-use Framework\Session\FlashErrors;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageRedirect;
+use Sloyka\Frontend\PageResult;
+use Sloyka\Http\ErrorMapper;
+use Sloyka\Session\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

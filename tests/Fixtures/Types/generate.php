@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 use Example\Tasks\CreateTaskInput;
 use Example\Tasks\TaskData;
-use Framework\Frontend\InertiaRenderer;
-use Framework\Frontend\PageRegistry;
-use Framework\Frontend\PageResult;
-use Framework\Frontend\ViteConfig;
-use Framework\Frontend\ViteResolver;
-use Framework\Http\RequestTransport;
-use Framework\Routing\ArgumentValueResolver;
-use Framework\Routing\RouteCollectionFactory;
-use Framework\Routing\RouteRegistry;
-use Framework\Routing\UrlGenerator;
-use Framework\Tests\Fixtures\Types\Fixture;
-use Framework\Tests\Fixtures\Types\IndexProps;
-use Framework\Tests\Fixtures\Types\ShowProps;
-use Framework\Types\ContractGenerator;
-use Framework\Types\GeneratedFiles;
+use Sloyka\Frontend\InertiaRenderer;
+use Sloyka\Frontend\PageRegistry;
+use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\ViteConfig;
+use Sloyka\Frontend\ViteResolver;
+use Sloyka\Http\RequestTransport;
+use Sloyka\Routing\ArgumentValueResolver;
+use Sloyka\Routing\RouteCollectionFactory;
+use Sloyka\Routing\RouteRegistry;
+use Sloyka\Routing\UrlGenerator;
+use Sloyka\Tests\Fixtures\Types\Fixture;
+use Sloyka\Tests\Fixtures\Types\IndexProps;
+use Sloyka\Tests\Fixtures\Types\ShowProps;
+use Sloyka\Types\ContractGenerator;
+use Sloyka\Types\GeneratedFiles;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
@@ -37,7 +37,7 @@ foreach ([
     'dynamic' => ['tasks.show', 'probe.slug'],
     'mixed' => ['tasks.index', 'tasks.show'],
 ] as $variant => $routes) {
-    $source = $generator->generate($snapshot, new \Framework\Types\ExportSelection([], $routes))['routes'];
+    $source = $generator->generate($snapshot, new \Sloyka\Types\ExportSelection([], $routes))['routes'];
     if (file_put_contents($root . '/src/routes-' . $variant . '.ts', $source) !== strlen($source)) {
         throw new \LogicException('Cannot write route variant.');
     }

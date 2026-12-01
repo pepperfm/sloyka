@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
 final readonly class ViteAssets
 {

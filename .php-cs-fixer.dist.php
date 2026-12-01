@@ -14,6 +14,7 @@ $finder = PhpCsFixer\Finder::create()
         __DIR__ . '/packages',
         __DIR__ . '/tests',
         __DIR__ . '/examples/minimal-http',
+        __DIR__ . '/examples/tasks-current',
         __DIR__ . '/installer',
         __DIR__ . '/tooling/php-style',
     ])

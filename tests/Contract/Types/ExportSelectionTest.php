@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Types;
+namespace Sloyka\Tests\Contract\Types;
 
-use Framework\Types\ExportSelection;
+use Sloyka\Types\ExportSelection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

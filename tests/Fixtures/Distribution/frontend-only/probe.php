@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Frontend\FrontendModule;
-use Framework\Frontend\InertiaRenderer;
-use Framework\Frontend\ViteConfig;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Frontend\FrontendModule;
+use Sloyka\Frontend\InertiaRenderer;
+use Sloyka\Frontend\ViteConfig;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
 use Symfony\Component\HttpFoundation\Request;
 
 require __DIR__ . '/vendor/autoload.php';
@@ -44,7 +44,7 @@ foreach ([Application::class, HttpEntrypoint::class, RoutingModule::class, Inert
         throw new \RuntimeException('Unexpected autoload source: ' . $class);
     }
 }
-foreach (['Framework\Session\SessionModule', 'Symfony\Component\Validator\Validation', 'Symfony\Component\Security\Csrf\CsrfTokenManager', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Framework\Database\DatabaseModule'] as $class) {
+foreach (['Sloyka\Session\SessionModule', 'Symfony\Component\Validator\Validation', 'Symfony\Component\Security\Csrf\CsrfTokenManager', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Sloyka\Database\DatabaseModule'] as $class) {
     if (class_exists($class)) {
         throw new \RuntimeException('Unexpected optional class: ' . $class);
     }

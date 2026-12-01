@@ -1,0 +1,9 @@
+/vendor/
+/storage/
+/public/build/
+/node_modules/
+/auto-imports.d.ts
+/components.d.ts
+/test-results/
+/playwright-report/
+/.cache/

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
-use Framework\Core\Application;
-use Framework\Database\ConnectionLifecycle;
-use Framework\Database\DatabaseConfig;
-use Framework\Database\DatabaseModule;
+use Sloyka\Core\Application;
+use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\DatabaseModule;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -54,7 +54,7 @@ try {
         $path = (new \ReflectionClass($class))->getFileName();
         verify($path !== false && str_starts_with($path, __DIR__ . '/vendor/'), 'Non-local consumer class.');
     }
-    foreach (['Framework\\Http\\HttpModule', 'Framework\\Types\\ContractGenerator', 'Doctrine\\Migrations\\DependencyFactory'] as $class) {
+    foreach (['Sloyka\\Http\\HttpModule', 'Sloyka\\Types\\ContractGenerator', 'Doctrine\\Migrations\\DependencyFactory'] as $class) {
         verify(!class_exists($class), 'Unexpected optional class.');
     }
     $cold = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new \LogicException('Config resolved.')));

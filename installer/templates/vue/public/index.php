@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\HttpEntrypoint;
+use Sloyka\Core\Application;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\HttpEntrypoint;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

@@ -1,0 +1,112 @@
+{
+    "name": "pepperfm/framework-example-tasks",
+    "description": "PostgreSQL-backed Inertia tasks example",
+    "type": "project",
+    "require": {
+        "doctrine/dbal": "^4.6",
+        "pepperfm/framework-core": "0.2.0",
+        "pepperfm/framework-database": "0.2.0",
+        "pepperfm/framework-frontend": "0.2.0",
+        "pepperfm/framework-http": "0.2.0",
+        "pepperfm/framework-routing": "0.2.0",
+        "pepperfm/framework-session": "0.2.0",
+        "php": "^8.5",
+        "symfony/http-foundation": "^8.2",
+        "symfony/validator": "^8.2"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../../packages/core",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-core": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/http",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-http": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/routing",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-routing": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/frontend",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-frontend": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/session",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-session": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/types",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-types": "0.2.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../packages/database",
+            "options": {
+                "symlink": false,
+                "reference": "config",
+                "versions": {
+                    "pepperfm/framework-database": "0.2.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Example\\Tasks\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "license": "proprietary",
+    "require-dev": {
+        "doctrine/migrations": "^3.10",
+        "pepperfm/framework-types": "0.2.0"
+    }
+}

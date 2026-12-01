@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Example;
 
-use Framework\Http\Middleware;
+use Sloyka\Http\Middleware;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

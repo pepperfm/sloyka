@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Http;
+namespace Sloyka\Tests\Integration\Http;
 
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;

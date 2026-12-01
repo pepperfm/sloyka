@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 /* Публичный контракт страницы Tasks/Show. */
 final readonly class ShowProps implements PageProps

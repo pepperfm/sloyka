@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTO\DashboardProps;
-use Framework\Frontend\Page;
-use Framework\Frontend\PageResult;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageResult;
 
 final class HomeController
 {

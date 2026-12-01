@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Core;
+namespace Sloyka\Tests\Fixtures\Core;
 
-use Framework\Core\Module;
-use Framework\Core\Registration;
+use Sloyka\Core\Module;
+use Sloyka\Core\Registration;
 
 final readonly class TestModule implements Module
 {

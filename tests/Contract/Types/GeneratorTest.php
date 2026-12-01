@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Types;
+namespace Sloyka\Tests\Contract\Types;
 
 use Example\Tasks\TaskApplication;
 use Example\Tasks\TaskController;
 use Example\Tasks\TaskData;
-use Framework\Frontend\PageRegistry;
-use Framework\Routing\RouteRegistry;
-use Framework\Tests\Fixtures\Types\Fixture;
-use Framework\Tests\Fixtures\Types\IndexProps;
-use Framework\Types\ContractGenerator;
-use Framework\Types\ExportSelection;
-use Framework\Types\RouteGenerator;
+use Sloyka\Frontend\PageRegistry;
+use Sloyka\Routing\RouteRegistry;
+use Sloyka\Tests\Fixtures\Types\Fixture;
+use Sloyka\Tests\Fixtures\Types\IndexProps;
+use Sloyka\Types\ContractGenerator;
+use Sloyka\Types\ExportSelection;
+use Sloyka\Types\RouteGenerator;
 use PHPUnit\Framework\TestCase;
 
 final class GeneratorTest extends TestCase
@@ -68,7 +68,7 @@ final class GeneratorTest extends TestCase
 
     public function testActualPagesAreTypedAndLiteralPagesRemainExcluded(): void
     {
-        $root = dirname(__DIR__, 3) . '/examples/tasks';
+        $root = dirname(__DIR__, 3) . '/examples/tasks-current';
         $selection = require $root . '/type-exports.php';
         self::assertInstanceOf(ExportSelection::class, $selection);
         $snapshot = TaskApplication::configure($root)->declare();
@@ -90,10 +90,10 @@ final class GeneratorTest extends TestCase
         $registry->add('Tasks/Alternate', '\\' . IndexProps::class);
         $registry->freeze();
         foreach (['Tasks/Index', 'Tasks/Alternate'] as $component) {
-            $registry->assertPage(new \Framework\Frontend\PageResult($component, new IndexProps([])));
+            $registry->assertPage(new \Sloyka\Frontend\PageResult($component, new IndexProps([])));
         }
         self::assertSame([IndexProps::class, IndexProps::class], array_column($registry->metadata(), 'propsClass'));
-        $snapshot = new \Framework\Core\Declarations($this->root, [], [], [
+        $snapshot = new \Sloyka\Core\Declarations($this->root, [], [], [
             ['owner' => 'frontend', 'key' => 'pages', 'value' => $registry->metadata()],
         ]);
         $files = (new ContractGenerator())->generate($snapshot, new ExportSelection([

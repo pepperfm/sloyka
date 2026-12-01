@@ -41,10 +41,10 @@ def registry(work, commit):
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == entries, "Installer dist allowlist drift")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    manifest.update(version="0.1.0", dist={"type": "zip", "url": archive.as_uri(),
+    manifest.update(version="0.2.0", dist={"type": "zip", "url": archive.as_uri(),
         "shasum": hashlib.sha1(archive.read_bytes()).hexdigest()})
     V["add_console"](path, index, commit, fixtures / "LICENSE")
-    index["packages"][manifest["name"]] = {"0.1.0": manifest}
+    index["packages"][manifest["name"]] = {"0.2.0": manifest}
     for item in json.loads((source / "composer.lock").read_text())["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
     (path / "packages.json").write_text(json.dumps(index))
@@ -90,11 +90,11 @@ def verify_diagnostics(app, preset, env, php):
     db_original = db.read_bytes() if preset == "vue" else None
     insertion = r"""
     $router->get('/diagnostic-error', static fn (): never => throw new \RuntimeException('MESSAGE_PRIVATE_CANARY <script>bad</script>'))->name('diagnostic.error');
-    $router->get('/diagnostic-input', static fn (): never => throw new \Framework\Http\InputError('INPUT_PRIVATE_CANARY'))->name('diagnostic.input');
+    $router->get('/diagnostic-input', static fn (): never => throw new \Sloyka\Http\InputError('INPUT_PRIVATE_CANARY'))->name('diagnostic.input');
 """
     if preset == "vue":
         insertion += r"""
-    $router->get('/diagnostic-renderer', static fn (): \Framework\Frontend\PageResult => \Framework\Frontend\Page::render('MissingDiagnosticPage'))->name('diagnostic.renderer');
+    $router->get('/diagnostic-renderer', static fn (): \Sloyka\Frontend\PageResult => \Sloyka\Frontend\Page::render('MissingDiagnosticPage'))->name('diagnostic.renderer');
     $router->get('/diagnostic-db', static fn (\Doctrine\DBAL\Connection $db): never => throw new \LogicException('UNREACHABLE_DB_CANARY'))->name('diagnostic.db');
 """
     source = original.replace("return static function (Router $router): void {",
@@ -209,7 +209,7 @@ def main():
         browser = work / "browser"
         browser.mkdir()
         for name in ("package.json", "bun.lock"):
-            shutil.copyfile(fixtures / "examples/tasks" / name, browser / name)
+            shutil.copyfile(fixtures / "examples/tasks-current" / name, browser / name)
         shutil.copyfile(ROOT / "tooling/sloyka-browser.mjs", browser / "scenario.mjs")
         run(["bun","install","--frozen-lockfile"], browser, env, timeout=120)
         browser_cache = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ROOT / "examples/tasks/.cache/playwright")).resolve()
@@ -222,7 +222,7 @@ def main():
             local = dict(env, PATH=str(Path(php).parent)+os.pathsep+env["PATH"])
             composer = shutil.which("composer", path=local["PATH"])
             require(composer is not None, "Composer missing")
-            run([composer,"global","require","pepperfm/sloyka-installer:0.1.0","--no-plugins","--no-scripts","--no-interaction","--no-audit"],work,local)
+            run([composer,"global","require","pepperfm/sloyka-installer:0.2.0","--no-plugins","--no-scripts","--no-interaction","--no-audit"],work,local)
             binary = Path(local["COMPOSER_HOME"]) / "vendor/bin/sloyka"
             require(binary.is_file(),"Composer proxy missing")
             for preset in ("http","vue"):

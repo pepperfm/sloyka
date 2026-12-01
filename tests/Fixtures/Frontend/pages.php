@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Framework\Frontend\PageRegistry;
-use Framework\Tests\Fixtures\Frontend\ExampleProps;
+use Sloyka\Frontend\PageRegistry;
+use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
 
 return static function (PageRegistry $pages): void {
     $pages->add('Tasks/Index', ExampleProps::class);

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Framework\Routing\Router;
-use Framework\Tests\Contract\Http\PipelineController;
-use Framework\Tests\Contract\Http\RouteTraceMiddleware;
-use Framework\Tests\Contract\Http\LateMiddleware;
+use Sloyka\Routing\Router;
+use Sloyka\Tests\Contract\Http\PipelineController;
+use Sloyka\Tests\Contract\Http\RouteTraceMiddleware;
+use Sloyka\Tests\Contract\Http\LateMiddleware;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,7 +31,7 @@ return static function (Router $router): void {
     $router->get('/http-exception', static function (): Response {
         throw new \Symfony\Component\HttpKernel\Exception\HttpException(418, 'private detail', headers: ['X-Private' => 'secret']);
     })->name('http.exception');
-    $router->get('/stream', static function (\Framework\Tests\Contract\Http\PipelineTrace $trace): Response {
+    $router->get('/stream', static function (\Sloyka\Tests\Contract\Http\PipelineTrace $trace): Response {
         return new \Symfony\Component\HttpFoundation\StreamedResponse(static function () use ($trace): void {
             $trace->events[] = 'stream.called';
         });

@@ -26,7 +26,7 @@
 | Inertia 3, Vite | M2 выбранные компоненты; генерация TS отдельно в M3 |
 | Новый DI graph на SAPI-запрос | Проверен в M0; shared только внутри графа |
 | Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
-| Sloyka, MIT; публичная стабильность API | Имя/лицензия приняты, публичный release остаётся открытым |
+| Sloyka, MIT; публичная стабильность API | Имя/лицензия приняты, split-пакеты публикуются на Packagist |
 
 [ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Реальные пакеты и публичный HTTP API описаны в [docs/m1-runtime.md](docs/m1-runtime.md); остальной API — эскизы. Optional modules, PHP-FPM/Linux и worker не испытаны.
 
@@ -330,7 +330,7 @@ framework/
 
 Один composer.json с обязательными зависимостями всех будущих модулей не обеспечивает второй принцип. Для технической пробы допускается root manifest с тестовыми зависимостями. На этапе 1 проверены чистые Core-only и HTTP installs (5 и 21 runtime-пакетов, dev=0, root vendor отсутствует при consumer execution); в конце этапа 2 — приложение с Frontend и без него, в конце этапа 3 — production install --no-dev. Допустимы временные fixture manifests и path repositories, но проверки используют реально реализованные модули, их фактические зависимости и запуск, а не фиктивные пустые пакеты. Устранять нарушения до следующей фазы. Финальная упаковка остаётся этапом 7. Dev-tools (Spatie, PHPStan, тесты) не должны быть обязательными в production graph.
 
-Для исходников принято имя Sloyka и MIT; namespace Framework и локальный split ZIP contract проверены. Публичная публикация, portable release locks и итоговая release-проверка notices остаются открытыми. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
+Для исходников принято имя Sloyka и MIT; namespace Sloyka и локальный split ZIP contract проверены. Публичная публикация, portable release locks и итоговая release-проверка notices остаются открытыми. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
 
 ### 10.1. Прикладная архитектура M4.2
 
@@ -411,3 +411,7 @@ M4 (Tasks 13–16): research-only standalone Laravel + Inertia и Nuxt/Nitro con
 M4 (Tasks 17–20): A3 required priority + migration/backfill/rollback, A4 route rename, A5 controlled connection failure/recovery воспроизводятся только в disposable copies. Основной пример сохраняет frozen A2. Frozen stage manifests сравниваются с реальными source changes; strict gate проверяет результаты диагностики и сценарии по стадиям. Нативные средства Laravel/Nuxt остаются самостоятельными; дополнительный glue для HTTP 404 у Nuxt учтён. Итоговый [Profile A evaluation](research/evaluation.md) не экстраполируется на auth/ownership/SSR/queue и не означает automatic go. Полный gate: `python3 -B tooling/verify-m4.py`.
 
 M4 technical acceptance 30.11.2026: 20/20, два независимых полных strict M4 exit 0, frozen source/lock/manifest digest unchanged. [Evidence](.ai-factory/plans/m4-postgresql-dx.md). M4 закрыт; Milestone A: NARROW, M5–M7 отложены.
+
+### Namespace 0.2
+
+Публичные PHP API: Sloyka\\Core, Sloyka\\Http, Sloyka\\Routing, Sloyka\\Frontend, Sloyka\\Session, Sloyka\\Database, Sloyka\\Types, Sloyka\\Console и Sloyka\\Installer. Bake — CLI, App\\ — прикладной namespace. Для 0.2 нет runtime-алиасов Framework\\; прежние internal Composer identities pepperfm/framework-* сохранены только в локальном dev harness и преобразуются в pepperfm/sloyka-* при split distribution. Исторический examples/tasks и research неизменны; актуальный consumer examples/tasks-current и отдельная проекция M4 graphs проверяют новые версии без изменения upstream зависимостей.

@@ -65,3 +65,7 @@
 - M4.1: пользователь выбрал имя Sloyka / Слойка и разрешил публичную публикацию. Активный план .ai-factory/plans/m4-1-sloyka-installer.md. Public license, release topology, installer/starter implementation и gates ещё не завершены; не публиковать dev harness или неподготовленный Git history. M5–M7 по-прежнему отложены.
 
 PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запускать formatter на PHP 8.5 (например, на macOS `PATH=/opt/homebrew/opt/php@8.5/bin:$PATH composer style:check` / `composer style:fix` с тем же PATH). Не включать unsupported version bypass. Runtime/test PHP 8.6 остаётся без изменений.
+
+## Namespace 0.2
+
+В текущем runtime, installer, генераторах, новых примерах и тестах используется корневой PHP namespace Sloyka\\. Bake остаётся Sloyka\\Console\\Bake. Не добавлять runtime-алиасы Framework\\. Исторические examples/tasks и research не менять; текущие M1–M4 проверки используют examples/tasks-current и отдельную проекцию исторических lock graphs. PHP namespaces сторонних библиотек (например PHPUnit\\Framework) не переименовывать. Split release 0.2.0 требует согласованных 0.2.x зависимостей; internal Composer names pepperfm/framework-* остаются только локальными.

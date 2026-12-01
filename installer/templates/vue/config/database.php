@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Framework\Database\DatabaseConfig;
+use Sloyka\Database\DatabaseConfig;
 
 /* Explicit process environment takes precedence as a complete profile, not field by field. */
 return static function (bool $allowLocal = true): DatabaseConfig {

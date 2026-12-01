@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Database;
+namespace Sloyka\Tests\Contract\Database;
 
 use Doctrine\DBAL\Connection;
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Database\ConnectionLifecycle;
-use Framework\Database\DatabaseConfig;
-use Framework\Database\DatabaseModule;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Database\ConnectionLifecycle;
+use Sloyka\Database\DatabaseConfig;
+use Sloyka\Database\DatabaseModule;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

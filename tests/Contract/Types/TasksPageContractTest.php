@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Types;
+namespace Sloyka\Tests\Contract\Types;
 
 use Example\Tasks\IndexProps;
 use Example\Tasks\ShowProps;
 use Example\Tasks\TaskData;
-use Framework\Frontend\Page;
-use Framework\Frontend\PageRegistry;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageRegistry;
 use PHPUnit\Framework\TestCase;
 
 final class TasksPageContractTest extends TestCase
@@ -16,7 +16,7 @@ final class TasksPageContractTest extends TestCase
     public function testRealPageDeclarationsAndScalarSnapshots(): void
     {
         $registry = new PageRegistry();
-        (require dirname(__DIR__, 3) . '/examples/tasks/pages.php')($registry);
+        (require dirname(__DIR__, 3) . '/examples/tasks-current/pages.php')($registry);
         $registry->add('Literal');
         $registry->freeze();
         $row = ['id' => 9007199254740991, 'title' => 'Задача', 'created_at' => '2026-01-01T00:00:00Z', 'completed' => false];

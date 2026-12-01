@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Example;
+namespace Sloyka\Tests\Integration\Example;
 
-use Framework\Database\DatabaseConfig;
-use Framework\Frontend\ViteConfig;
+use Sloyka\Database\DatabaseConfig;
+use Sloyka\Frontend\ViteConfig;
 use PHPUnit\Framework\TestCase;
 
 final class StarterConfigTest extends TestCase

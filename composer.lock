@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e42a32b368d0a28bda17aad2e35e35ac",
+    "content-hash": "407c18c8f93cdbaacca959791a543d89",
     "packages": [],
     "packages-dev": [
         {
@@ -1361,11 +1361,11 @@
         },
         {
             "name": "pepperfm/framework-core",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "8dc5c7d5c798cdfce944ab55b9245a52154b881d"
+                "reference": "9c45afdde3e259e77e0a77da26f02b8ff168b45f"
             },
             "require": {
                 "php": "^8.5",
@@ -1374,11 +1374,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Core\\": "src/"
+                    "Sloyka\\Core\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Declarative application composition",
             "transport-options": {
@@ -1388,27 +1388,27 @@
         },
         {
             "name": "pepperfm/framework-database",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/database",
-                "reference": "e8fffc2555c19a5e085ecf64090e33e6728db1fb"
+                "reference": "8fea0d92c32e856ec1ac09d8710d614fa2a29bd8"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
                 "ext-pdo_pgsql": "*",
-                "pepperfm/framework-core": "^0.1",
+                "pepperfm/framework-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Database\\": "src/"
+                    "Sloyka\\Database\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Optional native PostgreSQL DBAL connection and explicit lifecycle",
             "transport-options": {
@@ -1418,16 +1418,16 @@
         },
         {
             "name": "pepperfm/framework-frontend",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/frontend",
-                "reference": "04d78426b0c48b84f84a48386d553d20a1a34cfe"
+                "reference": "62de93c4ab96e357aa50e6166347f661ed702a69"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-http": "^0.1",
-                "pepperfm/framework-routing": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-http": "^0.2",
+                "pepperfm/framework-routing": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2"
@@ -1435,11 +1435,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Frontend\\": "src/"
+                    "Sloyka\\Frontend\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Explicit Inertia page rendering and Vite assets",
             "transport-options": {
@@ -1449,14 +1449,14 @@
         },
         {
             "name": "pepperfm/framework-http",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/http",
-                "reference": "7253b9aa362524f136d01ab798522c23140dd437"
+                "reference": "84648b693355ddfc44a358ecfad8a340e89c9f00"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
+                "pepperfm/framework-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -1466,11 +1466,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Http\\": "src/"
+                    "Sloyka\\Http\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "HTTP entrypoint for the framework",
             "transport-options": {
@@ -1480,15 +1480,15 @@
         },
         {
             "name": "pepperfm/framework-routing",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/routing",
-                "reference": "ba887864c1b96cb26fe8c055d7017ef28533a1fc"
+                "reference": "7c2eea5fa35c2ce216a41fcbedb8de45ff4d389b"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-http": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -1500,11 +1500,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Routing\\": "src/"
+                    "Sloyka\\Routing\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Explicit routing and native HTTP kernel integration",
             "transport-options": {
@@ -1514,16 +1514,16 @@
         },
         {
             "name": "pepperfm/framework-session",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/session",
-                "reference": "f58d59869d204ef8e4ecf9983d3fc360c6a75851"
+                "reference": "58852a75ba64874de59b83422acf8f8162c2775e"
             },
             "require": {
                 "ext-session": "*",
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-http": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2",
@@ -1532,11 +1532,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Session\\": "src/"
+                    "Sloyka\\Session\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Explicit native session lifecycle and stateful CSRF",
             "transport-options": {
@@ -1546,15 +1546,15 @@
         },
         {
             "name": "pepperfm/framework-types",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "packages/types",
-                "reference": "c9b6d051f08a9ba98a3391fd17813ac3bbed7a56"
+                "reference": "fb89b907fac0d090a1413402a962503b2218b78f"
             },
             "require": {
-                "pepperfm/framework-core": "^0.1",
-                "pepperfm/framework-frontend": "^0.1",
+                "pepperfm/framework-core": "^0.2",
+                "pepperfm/framework-frontend": "^0.2",
                 "php": "^8.5",
                 "phpstan/phpdoc-parser": "^2.5",
                 "spatie/typescript-transformer": "^3.3"
@@ -1562,11 +1562,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Types\\": "src/"
+                    "Sloyka\\Types\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Opt-in development-time PHP to TypeScript contracts",
             "transport-options": {

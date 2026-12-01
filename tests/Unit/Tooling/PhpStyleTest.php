@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Unit\Tooling;
+namespace Sloyka\Tests\Unit\Tooling;
 
 use PhpCsFixer\Fixer\Import\GlobalNamespaceImportFixer;
 use PhpCsFixer\Fixer\Import\NoUnusedImportsFixer;

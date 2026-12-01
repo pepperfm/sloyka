@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Frontend;
+namespace Sloyka\Tests\Contract\Frontend;
 
-use Framework\Core\Application;
-use Framework\Frontend\FrontendModule;
-use Framework\Frontend\InertiaRenderer;
-use Framework\Frontend\PageRegistry;
-use Framework\Frontend\PageRedirect;
-use Framework\Frontend\ViteResolver;
-use Framework\Frontend\ViteConfig;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Http\RequestTransport;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Frontend\FrontendModule;
+use Sloyka\Frontend\InertiaRenderer;
+use Sloyka\Frontend\PageRegistry;
+use Sloyka\Frontend\PageRedirect;
+use Sloyka\Frontend\ViteResolver;
+use Sloyka\Frontend\ViteConfig;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Http\RequestTransport;
+use Sloyka\Routing\RoutingModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
 /* Единственный замороженный источник маршрутов, в порядке декларации. */
 final readonly class RouteRegistry

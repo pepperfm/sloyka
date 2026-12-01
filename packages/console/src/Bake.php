@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console;
+namespace Sloyka\Console;
 
-use Framework\Console\Commands\MakeCommands;
-use Framework\Console\Commands\MigrationCommands;
-use Framework\Console\Commands\ServerCommands;
-use Framework\Console\Commands\TypeCommands;
+use Sloyka\Console\Commands\MakeCommands;
+use Sloyka\Console\Commands\MigrationCommands;
+use Sloyka\Console\Commands\ServerCommands;
+use Sloyka\Console\Commands\TypeCommands;
 use Symfony\Component\Console\Application;
 
 /* Optional commands are explicit capabilities, not a live database probe. */
@@ -28,13 +28,13 @@ final class Bake
 
         /* The two-argument API keeps its original command list for existing consumers. */
         if ($types === null ? $vue : (
-            $types && is_file($root . '/bin/types-generate') && class_exists('Framework\\Types\\ContractGenerator')
+            $types && is_file($root . '/bin/types-generate') && class_exists('Sloyka\\Types\\ContractGenerator')
         )) {
             TypeCommands::register($app, $root);
         }
         if ($migrations === null ? $vue : (
             $migrations && is_file($root . '/bin/migrate') && class_exists('Doctrine\\Migrations\\DependencyFactory')
-            && class_exists('Framework\\Database\\DatabaseModule')
+            && class_exists('Sloyka\\Database\\DatabaseModule')
         )) {
             MigrationCommands::register($app, $root);
         }

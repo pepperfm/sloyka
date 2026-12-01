@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Frontend;
+namespace Sloyka\Tests\Fixtures\Frontend;
 
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 final class ExampleProps implements PageProps
 {

@@ -37,7 +37,7 @@ class GateTest(unittest.TestCase):
     def test_forbidden_frontend_session_import(self):
         M1["copy_source"](self.root)
         path = self.root / "packages/frontend/src/Page.php"
-        path.write_text(path.read_text() + "\nuse Framework\\Session\\SessionModule;\n")
+        path.write_text(path.read_text() + "\nuse Sloyka\\Session\\SessionModule;\n")
         with self.assertRaisesRegex(AssertionError, "Forbidden import"):
             M1["verify_architecture"](self.root)
 

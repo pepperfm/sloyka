@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Frontend;
+namespace Sloyka\Tests\Contract\Frontend;
 
-use Framework\Frontend\Page;
-use Framework\Tests\Fixtures\Frontend\ExampleProps;
-use Framework\Frontend\PageRegistry;
+use Sloyka\Frontend\Page;
+use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
+use Sloyka\Frontend\PageRegistry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

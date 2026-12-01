@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Core;
+namespace Sloyka\Core;
 
 /* Ограниченный writer, действующий только внутри Module::register(). */
 final class Registration

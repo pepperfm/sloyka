@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console;
+namespace Sloyka\Console;
 
 /* Replace Bake with the selected process; no supervisor. */
 final class Process

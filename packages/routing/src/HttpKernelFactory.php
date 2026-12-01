@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\RequestTransport;
-use Framework\Http\ResultResolver;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\RequestTransport;
+use Sloyka\Http\ResultResolver;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;

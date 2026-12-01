@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Metadata;
+namespace Sloyka\Tests\Contract\Metadata;
 
-use Framework\Core\Application;
-use Framework\Core\Registration;
-use Framework\Http\HttpModule;
-use Framework\Http\HostPolicy;
-use Framework\Http\Middleware;
-use Framework\Http\MiddlewarePipeline;
-use Framework\Routing\ArgumentValueResolver;
-use Framework\Routing\ControllerResolver;
-use Framework\Routing\RouteRegistry;
+use Sloyka\Core\Application;
+use Sloyka\Core\Registration;
+use Sloyka\Http\HttpModule;
+use Sloyka\Http\HostPolicy;
+use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewarePipeline;
+use Sloyka\Routing\ArgumentValueResolver;
+use Sloyka\Routing\ControllerResolver;
+use Sloyka\Routing\RouteRegistry;
 use Symfony\Component\HttpKernel\HttpKernel;
-use Framework\Http\HttpEntrypoint;
-use Framework\Routing\RoutingKernel;
-use Framework\Routing\UrlGenerator;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Routing\RoutingKernel;
+use Sloyka\Routing\UrlGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
-use Framework\Routing\RoutingModule;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

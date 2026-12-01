@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Example;
+namespace Sloyka\Tests\Integration\Example;
 
 use App\DTO\DashboardProps;
-use Framework\Database\DatabaseModule;
-use Framework\Frontend\PageRegistry;
-use Framework\Session\SessionConfig;
-use Framework\Session\SessionModule;
-use Framework\Types\ContractGenerator;
-use Framework\Types\ExportSelection;
+use Sloyka\Database\DatabaseModule;
+use Sloyka\Frontend\PageRegistry;
+use Sloyka\Session\SessionConfig;
+use Sloyka\Session\SessionModule;
+use Sloyka\Types\ContractGenerator;
+use Sloyka\Types\ExportSelection;
 use PHPUnit\Framework\TestCase;
 
 final class ApplicationCompositionTest extends TestCase

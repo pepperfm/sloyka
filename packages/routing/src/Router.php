@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
 /* Декларативный API: GET включает HEAD fallback; POST отдельно. */
 final class Router

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console\Generators;
+namespace Sloyka\Console\Generators;
 
 /* Portable ASCII class/page names, not arbitrary filesystem paths. */
 final class Name

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
 /* Снимок экспортированных значений, не удерживает DTO или исходные references. */
 final readonly class PageResult

@@ -4,9 +4,9 @@
     "type": "project",
     "require": {
         "php": "^8.5",
-        "pepperfm/framework-core": "0.1.0",
-        "pepperfm/framework-http": "0.1.0",
-        "pepperfm/framework-routing": "0.1.0",
+        "pepperfm/framework-core": "0.2.0",
+        "pepperfm/framework-http": "0.2.0",
+        "pepperfm/framework-routing": "0.2.0",
         "symfony/http-foundation": "^8.2"
     },
     "repositories": [
@@ -17,7 +17,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-core": "0.1.0"
+                    "pepperfm/framework-core": "0.2.0"
                 }
             }
         },
@@ -28,7 +28,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-http": "0.1.0"
+                    "pepperfm/framework-http": "0.2.0"
                 }
             }
         },
@@ -39,7 +39,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-routing": "0.1.0"
+                    "pepperfm/framework-routing": "0.2.0"
                 }
             }
         }

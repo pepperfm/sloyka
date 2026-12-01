@@ -7,12 +7,12 @@
         "php": "^8.5",
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.6",
-        "pepperfm/framework-core": "^0.1",
+        "pepperfm/framework-core": "^0.2",
         "php-di/php-di": "^7.1"
     },
     "autoload": {
         "psr-4": {
-            "Framework\\Database\\": "src/"
+            "Sloyka\\Database\\": "src/"
         }
     }
 }

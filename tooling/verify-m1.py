@@ -18,7 +18,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CORE = Path("tests/Fixtures/Distribution/core-only")
 HTTP = Path("examples/minimal-http")
-TASKS = Path("examples/tasks")
+TASKS = Path("examples/tasks-current")
 PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database")
 CORE_GRAPH = {
     "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
@@ -173,7 +173,7 @@ def copy_source(destination):
         source = ROOT / name
         check(not source.is_symlink(), f"Unexpected source symlink: {name}")
         shutil.copy2(source, destination / name)
-    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks", "installer", "tooling/php-style"):
+    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks-current", "installer", "tooling/php-style"):
         source = ROOT / name
         check(source.is_dir() and not source.is_symlink(), f"Unexpected source directory: {name}")
         shutil.copytree(source, destination / name, ignore=ignore)
@@ -260,7 +260,7 @@ def verify_manifest_paths(cwd, root):
 def verify_no_dev_autoload(cwd, env):
     code = r"""
 require 'vendor/autoload.php';
-foreach ([Framework\Types\ContractGenerator::class,
+foreach ([Sloyka\Types\ContractGenerator::class,
           Spatie\TypeScriptTransformer\TypeScriptTransformer::class,
           Doctrine\Migrations\DependencyFactory::class] as $class) {
     if (class_exists($class)) {
@@ -329,9 +329,9 @@ def verify_architecture(root):
         "types": ("Core", "Frontend", "Types"),
         "database": ("Core", "Database"),
     }
-    # Reject imports of the unqualified Framework root (including alias/group
-    # forms), and any qualified Framework namespace outside allowed directions.
-    root_import = r"(?:\buse\s+(?:(?:function|const)\s+)?|,\s*)\\?Framework\b(?!\\)"
+    # Reject imports of the unqualified Sloyka root (including alias/group
+    # forms), and any qualified Sloyka namespace outside allowed directions.
+    root_import = r"(?:\buse\s+(?:(?:function|const)\s+)?|,\s*)\\?Sloyka\b(?!\\)"
     for package in PACKAGES:
         manifest = root / "packages" / package / "composer.json"
         verify_manifest_paths(manifest.parent, root)
@@ -348,7 +348,7 @@ def verify_architecture(root):
         allowed_requires = {"pepperfm/framework-" + name.lower() for name in allowed[package] if name.lower() != package}
         check(framework_requires <= allowed_requires, f"Forbidden package dependency: {package}")
         prefixes = "|".join(allowed[package])
-        forbidden = rf"(?<![\w\\])\\?Framework\\(?!(?:{prefixes})\b)"
+        forbidden = rf"(?<![\w\\])\\?Sloyka\\(?!(?:{prefixes})\b)"
         for path in manifest.parent.joinpath("src").rglob("*.php"):
             source = path.read_text()
             check(not re.search(forbidden, source, re.I) and not re.search(root_import, source, re.I),
@@ -357,7 +357,7 @@ def verify_architecture(root):
                 check(not re.search(r"Spatie\\TypeScriptTransformer", source, re.I), f"Dev transformer import: {path.name}")
             if package == "core":
                 check(not re.search(r"\bSymfony\\", source, re.I)
-                      and not re.search(root_import.replace("Framework", "Symfony"), source, re.I),
+                      and not re.search(root_import.replace("Sloyka", "Symfony"), source, re.I),
                       f"Forbidden import: {path.name}")
             check(not re.search(r"\b(?:error_log|var_dump|print_r|dd|dump)\s*\(|Psr\\Log\\|Monolog\\|LOG_LEVEL", source, re.I),
                   f"Runtime logging/debug: {path.name}")
@@ -369,8 +369,8 @@ def verify_http_autoload(cwd, env):
     code = r'''
 require 'vendor/autoload.php';
 $vendor = realpath('vendor');
-foreach ([Framework\Core\Application::class, Framework\Http\HttpEntrypoint::class,
-          Framework\Routing\Router::class, Symfony\Component\HttpFoundation\Request::class,
+foreach ([Sloyka\Core\Application::class, Sloyka\Http\HttpEntrypoint::class,
+          Sloyka\Routing\Router::class, Symfony\Component\HttpFoundation\Request::class,
           DI\Container::class, Example\GreetingController::class] as $class) {
     $file = (new ReflectionClass($class))->getFileName();
     $base = str_starts_with($class, 'Example\\') ? realpath('src') : $vendor;
@@ -378,7 +378,7 @@ foreach ([Framework\Core\Application::class, Framework\Http\HttpEntrypoint::clas
         throw new RuntimeException('Unexpected autoload source: ' . $class);
     }
 }
-foreach (['PHPUnit\Framework\TestCase', 'PhpCsFixer\FixerInterface', 'Framework\Tests\Fixtures\Core\TestModule'] as $class) {
+foreach (['PHPUnit\Framework\TestCase', 'PhpCsFixer\FixerInterface', 'Sloyka\Tests\Fixtures\Core\TestModule'] as $class) {
     if (class_exists($class) || interface_exists($class)) {
         throw new RuntimeException('Unexpected dev symbol: ' . $class);
     }
@@ -459,7 +459,7 @@ def verify_sapi(root, env):
 def main():
     run(ROOT, [sys.executable, "-B", str(ROOT / "tooling/test-verify-m1.py")], os.environ.copy(), verbose=True)
     original_locks = {p: digest(ROOT / p) for p in (Path("composer.lock"), CORE / "composer.lock", HTTP / "composer.lock", TASKS / "composer.lock")}
-    with tempfile.TemporaryDirectory(prefix="framework-m1-") as directory:
+    with tempfile.TemporaryDirectory(prefix="sloyka-m1-") as directory:
         root = Path(directory) / "project"
         root.mkdir()
         copy_source(root)
@@ -506,12 +506,12 @@ def main():
         session_dir = Path(directory) / "native-session-state"
         session_dir.mkdir(mode=0o700)
         run(root, ["php", "tests/Fixtures/Session/state.php", str(session_dir)], env, verbose=True)
-        for path in ("packages", "tests", "examples/minimal-http", "examples/tasks"):
+        for path in ("packages", "tests", "examples/minimal-http", "examples/tasks-current"):
             for source in sorted((root / path).rglob("*.php")):
                 if "vendor" not in source.relative_to(root).parts:
                     run(root, ["php", "-l", str(source.relative_to(root))], env)
-        run(root, ["php", "-l", "examples/tasks/bin/types-generate"], env)
-        run(root, ["php", "-l", "examples/tasks/bin/migrate"], env)
+        run(root, ["php", "-l", "examples/tasks-current/bin/types-generate"], env)
+        run(root, ["php", "-l", "examples/tasks-current/bin/migrate"], env)
         run(root, ["composer", "test"], env, verbose=True)
         run(root, ["composer", "analyse"], env, verbose=True)
         style_env = env.copy()

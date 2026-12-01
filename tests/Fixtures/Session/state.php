@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
-use Framework\Session\SessionBoundary;
-use Framework\Session\SessionConfig;
-use Framework\Session\SessionModule;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Session\SessionBoundary;
+use Sloyka\Session\SessionConfig;
+use Sloyka\Session\SessionModule;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +23,7 @@ function checkState(bool $condition, string $message): void
 }
 
 $storage = $argv[1] ?? throw new \LogicException('Expected disposable session directory.');
-$public = dirname(__DIR__, 3) . '/examples/tasks/public';
+$public = dirname(__DIR__, 3) . '/examples/tasks-current/public';
 $app = Application::configure(__DIR__)->with(
     new HttpModule(middleware: [static function (Request $request, \Closure $next): Response {
         $response = $next($request);

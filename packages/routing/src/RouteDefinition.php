@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Routing;
+namespace Sloyka\Routing;
 
 /* Неизменяемое объявление маршрута, без разрешения обработчика. */
 final readonly class RouteDefinition

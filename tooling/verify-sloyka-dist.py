@@ -13,14 +13,14 @@ import time
 DIST = runpy.run_path(str(Path(__file__).with_name("build-sloyka-dist.py")))
 ROOT = DIST["ROOT"]
 M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
-VERSION = "0.1.0"
-GRAPH = "tests/Fixtures/Distribution/m4-graphs.json"
+VERSION = "0.2.0"
+GRAPH = "tests/Fixtures/Distribution/sloyka-0.2-graphs.json"
 PROFILES = {
     "core": "tests/Fixtures/Distribution/core-only",
     "http": "examples/minimal-http",
     "frontend": "tests/Fixtures/Distribution/frontend-only",
     "database": "tests/Fixtures/Distribution/database-only",
-    "tasks": "examples/tasks",
+    "tasks": "examples/tasks-current",
 }
 
 
@@ -71,7 +71,7 @@ def prepare_registry(work, commit, fixtures):
         raise RuntimeError("Distribution archives are nondeterministic")
     # Freeze external package metadata to the verified M4 locks. This is a local
     # fixture, not a simulation of a live Packagist resolution.
-    for path in (fixtures / "composer.lock", fixtures / "examples/tasks/composer.lock"):
+    for path in (fixtures / "composer.lock", fixtures / "examples/tasks-current/composer.lock"):
         data = json.loads(path.read_text())
         for package in data["packages"] + data["packages-dev"]:
             if package["name"].startswith(DIST["OLD"]):

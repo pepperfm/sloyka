@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Types;
+namespace Sloyka\Tests\Fixtures\Types;
 
 use Example\Tasks\TaskData;
-use Framework\Frontend\PageProps;
+use Sloyka\Frontend\PageProps;
 
 /* Независимый typed fixture для генератора. */
 final readonly class IndexProps implements PageProps

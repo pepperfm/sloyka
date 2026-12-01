@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Core\Module;
-use Framework\Core\Registration;
+use Sloyka\Core\Application;
+use Sloyka\Core\Module;
+use Sloyka\Core\Registration;
 
 use function DI\factory;
 use function DI\get;
@@ -54,7 +54,7 @@ if (!$entry instanceof \CoreConsumer
     throw new \RuntimeException('Core consumer contract failed.');
 }
 
-foreach (['Framework\Http\HttpModule', 'Framework\Routing\RoutingModule', 'Symfony\Component\HttpFoundation\Request', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Framework\Database\DatabaseModule'] as $class) {
+foreach (['Sloyka\Http\HttpModule', 'Sloyka\Routing\RoutingModule', 'Symfony\Component\HttpFoundation\Request', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Sloyka\Database\DatabaseModule'] as $class) {
     if (class_exists($class)) {
         throw new \RuntimeException('Unexpected optional class: ' . $class);
     }

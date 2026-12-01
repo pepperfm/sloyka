@@ -9,9 +9,9 @@ if (!is_file($autoload)) {
     exit(1);
 }
 require $autoload;
-if (!class_exists(Framework\Console\Bake::class)) {
+if (!class_exists(Sloyka\Console\Bake::class)) {
     fwrite(STDERR, "Bake requires the sloyka-console package.\n");
     exit(1);
 }
-$app = Framework\Console\Bake::application(__DIR__, vue: false, types: false, migrations: false, generators: true, diagnostics: true);
+$app = Sloyka\Console\Bake::application(__DIR__, vue: false, types: false, migrations: false, generators: true, diagnostics: true);
 $app->run();

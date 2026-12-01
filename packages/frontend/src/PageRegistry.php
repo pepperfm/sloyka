@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
 /* Одноразовая декларация и frozen snapshot для runtime и metadata. */
 final class PageRegistry

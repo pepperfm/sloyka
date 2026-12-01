@@ -61,29 +61,29 @@ class GateTest(unittest.TestCase):
             self.verify_paths(GATE["HTTP"])
 
     def test_autoload_drift_is_rejected(self):
-        self.change_manifest("http", lambda d: d["autoload"]["psr-4"].update({"Framework\\Http\\": "lib/"}))
+        self.change_manifest("http", lambda d: d["autoload"]["psr-4"].update({"Sloyka\\Http\\": "lib/"}))
         with self.assertRaisesRegex(AssertionError, r"framework-http.*autoload"):
             self.verify_paths(GATE["HTTP"])
 
     def test_future_optional_imports_are_rejected(self):
         cases = [
-            ("core", "use Framework\\Database\\DatabaseModule;"),
-            ("core", "use Framework\\Console\\ConsoleModule;"),
-            ("core", "use Framework\\Frontend\\FrontendModule;"),
-            ("http", "use Framework\\Queue\\QueueModule;"),
-            ("routing", "use Framework\\Auth\\AuthModule;"),
-            ("routing", "use Framework\\Frontend\\FrontendModule;"),
-            ("http", "use Framework\\Frontend\\FrontendModule;"),
-            ("frontend", "use Framework\\Session\\SessionModule;"),
-            ("session", "use Framework\\Frontend\\Page;"),
-            ("http", "use Framework\\Session\\SessionBoundary;"),
-            ("core", "use Framework\\{Core\\Application, Database\\DatabaseModule};"),
-            ("core", "use Framework as F;"),
-            ("core", "use DI\\Container, Framework as F;"),
+            ("core", "use Sloyka\\Database\\DatabaseModule;"),
+            ("core", "use Sloyka\\Console\\ConsoleModule;"),
+            ("core", "use Sloyka\\Frontend\\FrontendModule;"),
+            ("http", "use Sloyka\\Queue\\QueueModule;"),
+            ("routing", "use Sloyka\\Auth\\AuthModule;"),
+            ("routing", "use Sloyka\\Frontend\\FrontendModule;"),
+            ("http", "use Sloyka\\Frontend\\FrontendModule;"),
+            ("frontend", "use Sloyka\\Session\\SessionModule;"),
+            ("session", "use Sloyka\\Frontend\\Page;"),
+            ("http", "use Sloyka\\Session\\SessionBoundary;"),
+            ("core", "use Sloyka\\{Core\\Application, Database\\DatabaseModule};"),
+            ("core", "use Sloyka as F;"),
+            ("core", "use DI\\Container, Sloyka as F;"),
             ("core", "use Symfony as S;"),
-            ("core", r"$service = new \Framework\Database\DatabaseModule();"),
-            ("http", "use framework\\ROUTING\\Router;"),
-            ("core", "use Framework\\CoreExtra\\Service;"),
+            ("core", r"$service = new \Sloyka\Database\DatabaseModule();"),
+            ("http", "use sloyka\\ROUTING\\Router;"),
+            ("core", "use Sloyka\\CoreExtra\\Service;"),
         ]
         for package, declaration in cases:
             path = next((self.root / "packages" / package / "src").glob("*.php"))
@@ -118,7 +118,7 @@ class GateTest(unittest.TestCase):
 
     def test_allowed_namespace_group_imports_and_aliases_pass(self):
         path = self.root / "packages/core/src/Application.php"
-        path.write_text(path.read_text() + "\nuse Framework\\Core as C;\nuse Framework\\Core\\{ApplicationBuilder, Registration};\n")
+        path.write_text(path.read_text() + "\nuse Sloyka\\Core as C;\nuse Sloyka\\Core\\{ApplicationBuilder, Registration};\n")
         with contextlib.redirect_stdout(io.StringIO()):
             GATE["verify_architecture"](self.root)
 

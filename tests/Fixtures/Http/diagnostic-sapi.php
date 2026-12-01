@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

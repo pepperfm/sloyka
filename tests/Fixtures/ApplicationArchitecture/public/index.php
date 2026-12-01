@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\HttpEntrypoint;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpEntrypoint;
 
 require dirname(__DIR__, 4) . '/vendor/autoload.php';
 require dirname(__DIR__) . '/autoload.php';

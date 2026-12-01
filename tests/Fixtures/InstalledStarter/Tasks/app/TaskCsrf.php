@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
-use Framework\Http\Middleware;
-use Framework\Session\CsrfTokens;
+use Sloyka\Http\Middleware;
+use Sloyka\Session\CsrfTokens;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

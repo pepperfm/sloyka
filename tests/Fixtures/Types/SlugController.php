@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Fixtures\Types;
+namespace Sloyka\Tests\Fixtures\Types;
 
 final class SlugController
 {

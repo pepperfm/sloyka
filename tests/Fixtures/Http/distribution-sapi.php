@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
+use Sloyka\Core\Application;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
 
 $example = dirname(__DIR__, 3) . '/examples/minimal-http';
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);

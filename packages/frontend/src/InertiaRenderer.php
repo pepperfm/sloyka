@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
-use Framework\Http\RequestTransport;
-use Framework\Http\ResultResolver;
+use Sloyka\Http\RequestTransport;
+use Sloyka\Http\ResultResolver;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

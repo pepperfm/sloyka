@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
 /* Ограниченная wire-форма: map/list/scalar, без неявного экспорта объектов. */
 final class PropsSerializer

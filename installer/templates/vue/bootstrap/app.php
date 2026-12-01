@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Framework\Core\Application;
-use Framework\Database\DatabaseModule;
-use Framework\Frontend\FrontendModule;
-use Framework\Frontend\InertiaRenderer;
-use Framework\Http\DiagnosticPolicy;
-use Framework\Http\HttpModule;
-use Framework\Routing\RoutingModule;
-use Framework\Session\SessionConfig;
-use Framework\Session\SessionModule;
+use Sloyka\Core\Application;
+use Sloyka\Database\DatabaseModule;
+use Sloyka\Frontend\FrontendModule;
+use Sloyka\Frontend\InertiaRenderer;
+use Sloyka\Http\DiagnosticPolicy;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Session\SessionConfig;
+use Sloyka\Session\SessionModule;
 
 $root = dirname(__DIR__);
 /* SAPI supplies its already validated config/policy; typegen uses the same composition standalone. */

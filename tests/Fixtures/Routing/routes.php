@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Framework\Routing\Router;
-use Framework\Tests\Integration\Routing\ExampleController;
+use Sloyka\Routing\Router;
+use Sloyka\Tests\Integration\Routing\ExampleController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +19,7 @@ return static function (Router $router): void {
         'attribute' => $request->attributes->get('custom'),
     ]))->name('priority');
     $router->get('/missing-arg', static fn (string $id): Response => new Response($id))->name('missing.arg');
-    $router->get('/missing-controller', ['Framework\Tests\Integration\Routing\MissingController', 'show'])->name('missing.controller');
+    $router->get('/missing-controller', ['Sloyka\Tests\Integration\Routing\MissingController', 'show'])->name('missing.controller');
     $router->get('/missing-method', [ExampleController::class, 'missing'])->name('missing.method');
     $router->get('/bad-result', static fn (): string => 'private-result')->name('bad.result');
     $router->get('/failure', static function (): Response {

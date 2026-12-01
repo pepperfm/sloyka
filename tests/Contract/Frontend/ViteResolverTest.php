@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Contract\Frontend;
+namespace Sloyka\Tests\Contract\Frontend;
 
-use Framework\Frontend\ViteConfig;
-use Framework\Frontend\ViteResolver;
+use Sloyka\Frontend\ViteConfig;
+use Sloyka\Frontend\ViteResolver;
 use PHPUnit\Framework\TestCase;
 
 final class ViteResolverTest extends TestCase

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Routing;
+namespace Sloyka\Tests\Integration\Routing;
 
-use Framework\Core\Application;
-use Framework\Core\ApplicationBuilder;
-use Framework\Core\Registration;
-use Framework\Http\HttpEntrypoint;
-use Framework\Http\HttpModule;
-use Framework\Routing\RouteRegistry;
-use Framework\Routing\Router;
-use Framework\Routing\RoutingModule;
-use Framework\Routing\UrlGenerator;
-use Framework\Tests\Fixtures\Core\TestModule;
+use Sloyka\Core\Application;
+use Sloyka\Core\ApplicationBuilder;
+use Sloyka\Core\Registration;
+use Sloyka\Http\HttpEntrypoint;
+use Sloyka\Http\HttpModule;
+use Sloyka\Routing\RouteRegistry;
+use Sloyka\Routing\Router;
+use Sloyka\Routing\RoutingModule;
+use Sloyka\Routing\UrlGenerator;
+use Sloyka\Tests\Fixtures\Core\TestModule;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

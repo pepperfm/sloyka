@@ -138,7 +138,7 @@ def main():
         (routes / "public").mkdir()
         (routes / "sessions").mkdir(mode=0o700)
         (routes / "routes.php").write_text("""<?php
-return static function (Framework\\Routing\\Router $router): void {
+return static function (Sloyka\\Routing\\Router $router): void {
     foreach (['open', 'fail', 'lost'] as $action) {
         $router->get('/' . $action, [DatabaseController::class, $action])->name('database.' . $action);
     }

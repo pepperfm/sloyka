@@ -5,9 +5,9 @@ declare(strict_types=1);
 use App\TaskController;
 use App\TaskCsrf;
 use App\TaskId;
-use Framework\Frontend\Page;
-use Framework\Frontend\PageResult;
-use Framework\Routing\Router;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageResult;
+use Sloyka\Routing\Router;
 
 return static function (Router $router): void {
     $router->get('/', static fn (): PageResult => Page::render('Welcome'))->name('home');

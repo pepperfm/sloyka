@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Framework\Frontend\Page;
-use Framework\Frontend\PageRedirect;
-use Framework\Frontend\PageResult;
-use Framework\Routing\Router;
-use Framework\Tests\Fixtures\Frontend\ExampleProps;
+use Sloyka\Frontend\Page;
+use Sloyka\Frontend\PageRedirect;
+use Sloyka\Frontend\PageResult;
+use Sloyka\Routing\Router;
+use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 

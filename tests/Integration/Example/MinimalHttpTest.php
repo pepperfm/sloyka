@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Example;
+namespace Sloyka\Tests\Integration\Example;
 
 use PHPUnit\Framework\TestCase;
 

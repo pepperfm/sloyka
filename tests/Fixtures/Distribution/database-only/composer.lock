@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cd29698828e6bd08a93f25491b140083",
+    "content-hash": "f98e430c4f1ec6b2e3ee1a5fa1d17b26",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -227,11 +227,11 @@
         },
         {
             "name": "pepperfm/framework-core",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "3ba3253c9a8520fe9d11d8e2d8e3abe682fb2602"
+                "reference": "be2def8ba62391663501b75802e934dc5785520d"
             },
             "require": {
                 "php": "^8.5",
@@ -240,11 +240,11 @@
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Core\\": "src/"
+                    "Sloyka\\Core\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Declarative application composition",
             "transport-options": {
@@ -254,27 +254,27 @@
         },
         {
             "name": "pepperfm/framework-database",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/database",
-                "reference": "4a031f2259b9a6824fa647f24d11b7c1b598db50"
+                "reference": "00723ec73d68be60527e19fb7ffbea9e8cd658bb"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
                 "ext-pdo_pgsql": "*",
-                "pepperfm/framework-core": "^0.1",
+                "pepperfm/framework-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Framework\\Database\\": "src/"
+                    "Sloyka\\Database\\": "src/"
                 }
             },
             "license": [
-                "proprietary"
+                "MIT"
             ],
             "description": "Optional native PostgreSQL DBAL connection and explicit lifecycle",
             "transport-options": {

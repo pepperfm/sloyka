@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Frontend;
+namespace Sloyka\Frontend;
 
 /* Явный production build root или доверенный локальный dev origin. */
 final readonly class ViteConfig

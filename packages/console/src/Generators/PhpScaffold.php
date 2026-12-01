@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Console\Generators;
+namespace Sloyka\Console\Generators;
 
 /* No ORM, repository interface or dependency is implied by a class name. */
 final class PhpScaffold
@@ -27,7 +27,7 @@ final class PhpScaffold
         $class = $parts[array_key_last($parts)];
         $namespace = implode('\\', ['App', ...$base, ...array_slice($parts, 0, -1)]);
         $declaration = match ($kind) {
-            'middleware' => 'final class ' . $class . ' implements \Framework\Http\Middleware',
+            'middleware' => 'final class ' . $class . ' implements \Sloyka\Http\Middleware',
             'dto' => 'final readonly class ' . $class,
             default => 'final class ' . $class,
         };

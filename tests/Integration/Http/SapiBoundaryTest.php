@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Tests\Integration\Http;
+namespace Sloyka\Tests\Integration\Http;
 
 use PHPUnit\Framework\TestCase;
 
