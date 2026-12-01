@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Frontend\PageRedirect;
+use Sloyka\Frontend\PageNavigation;
 use Sloyka\Frontend\PageResult;
 use Sloyka\Http\ErrorMapper;
 use Sloyka\Session\FlashErrors;
@@ -15,7 +15,6 @@ final readonly class TaskController
 {
     public function __construct(
         private TaskStore $store,
-        private PageRedirect $redirect,
         private FlashErrors $errors,
     ) {
     }
@@ -32,7 +31,7 @@ final readonly class TaskController
         return $task === null ? ErrorMapper::response(404) : page('Tasks/Show', new ShowProps($task));
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): PageNavigation|Response
     {
         $payload = self::payload($request);
         if ($payload instanceof Response) {
@@ -41,18 +40,21 @@ final readonly class TaskController
         $input = CreateTaskInput::validate($payload['title'] ?? null);
         if (is_array($input)) {
             $this->errors->put($request, 'tasks.index', $input);
-        } else {
-            $this->store->create($input);
-            $this->errors->clear($request, 'tasks.index');
+            return to_route('tasks.index');
         }
 
-        return $this->redirect->toRoute('tasks.index');
+        $this->store->create($input);
+        $this->errors->clear($request, 'tasks.index');
+
+        flash('message', 'Task created.');
+
+        return to_route('tasks.index');
     }
 
-    public function complete(int $id): Response
+    public function complete(int $id): PageNavigation|Response
     {
         return $this->store->complete($id)
-            ? $this->redirect->toRoute('tasks.show', ['id' => $id])
+            ? to_route('tasks.show', ['id' => $id])
             : ErrorMapper::response(404);
     }
 

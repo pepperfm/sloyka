@@ -6,8 +6,10 @@ namespace Sloyka\Frontend;
 
 use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
+use Sloyka\Http\FlashData;
 
 use function DI\autowire;
+use function DI\get;
 use function DI\value;
 
 /*
@@ -52,7 +54,11 @@ final readonly class FrontendModule implements ModuleContract
         $registration->define(PageRegistry::class, value($registry), overridable: false);
         $registration->define(ViteConfig::class, value($this->vite), overridable: false);
         $registration->define(ViteResolver::class, autowire(), overridable: false);
-        $registration->define(InertiaRenderer::class, autowire(), overridable: false);
+        get(FlashData::class)
+            |> (fn($x) => autowire()
+                ->constructorParameter('redirect', get(PageRedirect::class))
+                ->constructorParameter('flashData', $x))
+            |> (fn($x) => $registration->define(InertiaRenderer::class, $x, false));
         $registration->define(PageRedirect::class, autowire(), overridable: false);
     }
 }

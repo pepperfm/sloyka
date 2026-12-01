@@ -48,6 +48,24 @@ class DistributionTest(unittest.TestCase):
             self.assertNotIn("src/Untracked.php", archive.namelist())
             self.assertEqual(archive.read("src/Example.php"), b"<?php // committed\n")
 
+    def test_bundled_skills_are_versioned_snapshot_resources(self):
+        module = self.repo / "packages/sloyka-core"
+        skill = module / "resources/ai/skills/sloyka-development/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\\nname: sloyka-development\\ndescription: Development\\n---\\n")
+        ignored = skill.parent / "notes.txt"
+        ignored.write_text("not shipped")
+        self.git("add", "packages")
+        self.commit()
+        committed = skill.read_bytes()
+        skill.write_text("dirty")
+        out = self.root / "dist"
+        D["build"](self.repo, out, "0.1.0")
+        with zipfile.ZipFile(out / "sloyka-core-0.1.0.zip") as archive:
+            relative = skill.relative_to(module).as_posix()
+            self.assertEqual(archive.read(relative), committed)
+            self.assertNotIn(ignored.relative_to(module).as_posix(), archive.namelist())
+
     def test_verification_fixtures_use_commit(self):
         verify = runpy.run_path(str(Path(__file__).with_name("verify-sloyka-dist.py")))
         fixture = self.repo / "fixture.json"

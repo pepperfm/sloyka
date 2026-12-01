@@ -109,6 +109,28 @@ final class AboutController
 
 Пакеты HTTP и Frontend регистрируют через Composer глобальные хелперы `json($data, $status = 200, $headers = [])` и `page($component, $props = [])` соответственно. Первый возвращает `JsonResponse`, второй — `PageResult` с тем же контрактом, что и `Page::render()`. После обновления пакетов импорт функций в контроллерах не нужен.
 
+Для навигации из Inertia-контроллера верните один из результатов:
+
+~~~php
+return to_route('tasks.index')->flash('message', 'Task created.');
+return page()->flash(['message' => 'Task saved.'])->back('/tasks');
+return page('Tasks/Show', $props)->flash('message', 'Task saved.');
+~~~
+
+`to_route()` создаёт редирект 303 на именованный GET-маршрут. `back('/tasks')` выбирает безопасный путь из исходного запроса и использует локальный fallback, если предыдущая страница отсутствует или находится на другом origin. `page('…')->flash()` передаёт данные в текущий ответ. Например, во Vue они доступны через `usePage().flash` отдельно от props.
+
+Flash можно задать отдельно перед возвратом ответа:
+
+~~~php
+flash(123);
+return page()->back();
+~~~
+
+Одиночное значение доступно как `usePage().flash.value`. Можно также передать карту `flash(['message' => 'Saved'])` или пару `flash('message', 'Saved')`. Эти данные относятся к текущему запросу и передаются с результатом страницы или её редиректа.
+
+Для flash через редирект подключите `SessionModule` и оберните HTTP-запрос в `SessionBoundary`. Flash сохраняется только при отправке запланированного редиректа и доставляется один раз на целевой URL. Prefetch и конфликт версии Inertia его не расходуют. Пользовательский `ResultResolverContract` может делегировать `PageNavigation` и `PageFlash` в `InertiaRenderer::resolve()`.
+
+
 В routes/web.php добавьте import App\Http\Controllers\AboutController и в closure:
 
 ~~~php

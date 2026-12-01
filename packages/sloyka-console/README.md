@@ -53,3 +53,13 @@ Generation requires ext-posix and a canonical, owner-controlled application root
 The threat model is an owner-controlled project, not a hostile directory concurrently writable by another process with the same UID. Portable PHP filesystem checks and exclusive creation do not guarantee race-proof path traversal protection under such hostile mutation.
 
 New applications with bootstrap/app.php use package-owned Runtime scripts for the local server, type generation and migrations. No application-level router.php or bin scripts are required. The application owns the front controller, module composition, route/export declarations and database configuration. Bake reports the installed Composer package version.
+
+## AI skills
+
+After installing Composer dependencies, run:
+
+    php bake ai:install
+    php bake ai:update
+    php bake ai:install --agent=claude
+
+Codex is the default (.agents/skills); Claude Code uses .claude/skills. The commands copy versioned Markdown skills from the installed Sloyka modules only, without bootstrapping the app or using the network. Commit the copied skills and .sloyka-skills.json together if sharing project instructions. Updates replace only unmodified, previously managed SKILL.md files; customized and existing unmanaged skills are preserved. Skills for unavailable modules are reported for manual review, not deleted. AGENTS.md and other user instructions are never changed.

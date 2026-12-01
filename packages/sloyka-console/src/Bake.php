@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Console;
 
 use Composer\InstalledVersions;
+use Sloyka\Console\Commands\AiCommands;
 use Sloyka\Console\Commands\MakeCommands;
 use Sloyka\Console\Commands\MigrationCommands;
 use Sloyka\Console\Commands\ServerCommands;
@@ -31,6 +32,7 @@ final class Bake
             : 'dev';
         $app = new Application('Sloyka Bake', $version ?? 'dev');
         ServerCommands::register($app, $root, $vue, $diagnostics);
+        AiCommands::register($app, $root);
 
         $modern = is_file("$root/bootstrap/app.php");
 

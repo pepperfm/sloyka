@@ -25,7 +25,9 @@ final class Registration
     {
     }
 
-    /* Структурные декларации могут запретить последующий override. */
+    /*
+     * Структурные декларации могут запретить последующий override.
+     */
     public function define(string $id, mixed $definition, bool $overridable = true): void
     {
         ($this->write ?? throw new \LogicException('Registration is closed.'))($id, $definition, null, $overridable);

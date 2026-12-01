@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Integration\Console;
 
 use Composer\Autoload\ClassLoader;
+use Sloyka\Console\AiSkills;
 use Sloyka\Console\Bake;
 use Sloyka\Console\Generators\ScaffoldWriter;
 use Sloyka\Http\MiddlewareContract;
@@ -57,6 +58,60 @@ final class ScaffoldTest extends TestCase
         $app->setAutoExit(false);
 
         return new ApplicationTester($app);
+    }
+
+    public function testAiCommandsInstallBundledSkillsWithoutLoadingApplication(): void
+    {
+        $instructions = "$this->root/AGENTS.md";
+        file_put_contents($instructions, 'User instructions');
+        $tester = $this->tester();
+        $this->assertSame(0, $tester->run(['command' => 'ai:install'], ['interactive' => false]));
+        $sources = AiSkills::installed();
+        $this->assertCount(9, $sources);
+        foreach ($sources as $name => $source) {
+            $this->assertSame($source, file_get_contents("$this->root/.agents/skills/$name/SKILL.md"));
+        }
+        $this->assertSame('User instructions', file_get_contents($instructions));
+        $this->assertSame(0, $tester->run(['command' => 'ai:install', '--agent' => 'claude'], ['interactive' => false]));
+        $this->assertFileExists("$this->root/.claude/skills/sloyka-development/SKILL.md");
+        $this->assertSame(1, $tester->run(['command' => 'ai:update', '--agent' => 'unknown'], ['interactive' => false]));
+        $this->assertFileDoesNotExist("$this->root/bootstrap/app.php");
+    }
+
+    public function testAiUpdatePreservesUserChangesAndUnownedFiles(): void
+    {
+        $first = "---\nname: sloyka-http\ndescription: HTTP\n---\n\nFirst\n";
+        $second = str_replace('First', 'Second', $first);
+        $source = ['sloyka-http' => $first];
+        AiSkills::sync($this->root, 'codex', false, $source);
+        $directory = "$this->root/.agents/skills";
+        $file = "$directory/sloyka-http/SKILL.md";
+        $manifest = "$directory/.sloyka-skills.json";
+        $this->assertSame($first, file_get_contents($file));
+        $this->assertSame(['Unchanged sloyka-http'], AiSkills::sync($this->root, 'codex', false, ['sloyka-http' => $second]));
+        $this->assertSame($first, file_get_contents($file));
+        $this->assertSame(['Updated sloyka-http'], AiSkills::sync($this->root, 'codex', true, ['sloyka-http' => $second]));
+        $this->assertSame($second, file_get_contents($file));
+        $state = file_get_contents($manifest);
+
+        file_put_contents($file, 'User edits');
+        mkdir("$directory/sloyka-routing");
+        file_put_contents("$directory/sloyka-routing/SKILL.md", 'My own skill');
+        $routing = "---\nname: sloyka-routing\ndescription: Routes\n---\n";
+        $messages = AiSkills::sync($this->root, 'codex', true, ['sloyka-http' => $first, 'sloyka-routing' => $routing]);
+        $this->assertSame(['Preserved user skill sloyka-http', 'Preserved user skill sloyka-routing'], $messages);
+        $this->assertSame('User edits', file_get_contents($file));
+        $this->assertSame('My own skill', file_get_contents("$directory/sloyka-routing/SKILL.md"));
+        $this->assertSame($state, file_get_contents($manifest));
+    }
+
+    public function testAiInstallRejectsLinkedDestination(): void
+    {
+        $source = ['sloyka-http' => "---\nname: sloyka-http\ndescription: HTTP\n---\n"];
+        mkdir("$this->root/outside");
+        symlink("$this->root/outside", "$this->root/.agents");
+        $this->expectException(\RuntimeException::class);
+        AiSkills::sync($this->root, 'codex', false, $source);
     }
 
     public function testGeneratorsCreateAutoloadableClassesWithoutBootstrap(): void

@@ -27,4 +27,12 @@ final readonly class PageResult
         $this->propsClass = $props instanceof PagePropsContract ? $props::class : null;
         $this->props = PropsSerializer::export($props instanceof PagePropsContract ? $props->toArray() : $props);
     }
+
+    /**
+     * @param array<string, mixed>|string $key
+     */
+    public function flash(array|string $key, mixed $value = null): PageFlash
+    {
+        return new PageFlash($this)->flash($key, $value);
+    }
 }

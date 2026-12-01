@@ -274,6 +274,18 @@ def main():
             commands = run(["php", str(app / "bake"), "list", "--raw"], work, env)
             require("serve" in commands and "dev" in commands, "Bake commands missing")
             require(("types:generate" in commands) == (preset == "vue"), "Wrong preset commands")
+            require("ai:install" in commands and "ai:update" in commands, "AI skill commands missing")
+            run(["php", "bake", "ai:install"], app, env)
+            skills = app / ".agents/skills"
+            expected_skills = {"sloyka-development", "sloyka-testing", "sloyka-http", "sloyka-routing", "sloyka-console"}
+            if preset == "vue":
+                expected_skills.update({"sloyka-inertia", "sloyka-session", "sloyka-database", "sloyka-contracts"})
+            require({p.parent.name for p in skills.glob("*/SKILL.md")} == expected_skills, "Wrong installed skills for preset")
+            preserved = skills / "sloyka-development/SKILL.md"
+            preserved.write_text("User customizations")
+            run(["php", "bake", "ai:update"], app, env)
+            require(preserved.read_text() == "User customizations", "User skill overwritten")
+            print(preset, "installed versioned AI skills and preserved user changes PASS", flush=True)
             if preset == "http":
                 require(not (app / "node_modules").exists() and not (app / "vendor/doctrine/dbal").exists(), "HTTP dependency leak")
                 http(app, env, "/", lambda body: json.loads(body)["app"] == "Sloyka")

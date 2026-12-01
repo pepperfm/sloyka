@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sloyka\Frontend;
 
+use Sloyka\Http\FlashData;
+use Sloyka\Http\FlashScope;
 use Sloyka\Http\RequestTransport;
 use Sloyka\Http\ResultResolverContract;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,25 +18,49 @@ final readonly class InertiaRenderer implements ResultResolverContract
         private PageRegistry $registry,
         private ViteResolver $vite,
         private RequestTransport $transport,
+        private ?PageRedirect $redirect = null,
+        private ?FlashData $flashData = null,
     ) {
     }
 
     public function resolve(Request $request, mixed $result): ?Response
     {
-        if (!$result instanceof PageResult) {
-            return null;
+        if ($result instanceof PageNavigation) {
+            $redirect = $this->redirect ?? throw new \LogicException('Page redirects are not configured.');
+            $response = $result->route === null
+                ? $redirect->back($this->transport->original($request), $result->fallback)
+                : $redirect->toRoute($result->route, $result->parameters);
+            $flash = $result->flash + FlashScope::data($request);
+            if ($flash !== []) {
+                $store = $this->flashData ?? throw new \LogicException('Redirect flash is not configured.');
+                $store->queue($request, $response, PropsSerializer::export($flash));
+            }
+
+            return $response;
         }
-        return $this->render($request, $result);
+        if ($result instanceof PageFlash) {
+            $page = $result->page ?? throw new \LogicException('Select a page or a redirect for flash data.');
+
+            return $this->render($request, $page, flash: $result->data);
+        }
+
+        return $result instanceof PageResult ? $this->render($request, $result) : null;
     }
 
     /**
      * @param array<string, string> $errors явные protocol props, не пользовательский export
+     * @param array<string, mixed> $flash
      */
-    public function render(Request $request, PageResult $result, array $errors = [], ?string $csrf = null): Response
-    {
+    public function render(
+        Request $request,
+        PageResult $result,
+        array $errors = [],
+        ?string $csrf = null,
+        array $flash = []
+    ): Response {
         $this->registry->assertPage($result);
-        $request = $this->transport->original($request);
-        $url = $request->getRequestUri();
+        $original = $this->transport->original($request);
+        $url = $original->getRequestUri();
         if (
             !str_starts_with($url, '/')
             || str_starts_with($url, '//')
@@ -43,15 +69,18 @@ final readonly class InertiaRenderer implements ResultResolverContract
             throw new \LogicException('Unsafe page URL.');
         }
         $assets = $this->vite->resolve();
-        $inertia = in_array(strtolower(trim($request->headers->get('X-Inertia') ?? '')), ['true', '1'], true);
+        $inertia = ''
+            |> trim(...)
+            |> strtolower(...)
+            |> (fn($x) => in_array($x, ['true', '1'], true));
         $headers = ['Vary' => 'X-Inertia', 'Cache-Control' => 'private, no-store'];
         if (
             $inertia
-            && $request->isMethod('GET')
-            && ($request->headers->get('X-Inertia-Version') ?? '') !== $assets->version
+            && $original->isMethod('GET')
+            && ($original->headers->get('X-Inertia-Version') ?? '') !== $assets->version
         ) {
             return new Response('', 409, $headers + [
-                'X-Inertia-Location' => $request->getSchemeAndHttpHost() . $url,
+                'X-Inertia-Location' => $original->getSchemeAndHttpHost() . $url,
                 'X-Inertia-Version' => $assets->version,
             ]);
         }
@@ -60,15 +89,25 @@ final readonly class InertiaRenderer implements ResultResolverContract
         if ($csrf !== null) {
             $shared['csrf'] = $csrf;
         }
+        $stored = $this->flashData?->peek($request, $original);
+        $data = PropsSerializer::export($flash + FlashScope::data($request)) + ($stored['data'] ?? []);
         $json = PageDocument::json([
             'component' => $result->component,
             'props' => (object) ($result->props + $shared),
             'url' => $url,
             'version' => $assets->version,
-        ]);
-        if ($inertia) {
-            return JsonResponse::fromJsonString($json, 200, $headers + ['X-Inertia' => 'true']);
+        ] + ($data === [] ? [] : ['flash' => (object) $data]));
+        $response = $inertia
+            ? JsonResponse::fromJsonString($json, 200, $headers + ['X-Inertia' => 'true'])
+            : new Response(
+                PageDocument::html($json, $assets),
+                200,
+                $headers + ['Content-Type' => 'text/html; charset=UTF-8']
+            );
+        if ($stored !== null) {
+            $this->flashData->delivered($request, $response, $stored);
         }
-        return new Response(PageDocument::html($json, $assets), 200, $headers + ['Content-Type' => 'text/html; charset=UTF-8']);
+
+        return $response;
     }
 }

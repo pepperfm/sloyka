@@ -80,12 +80,13 @@ def module_files(root, commit, module):
         if not path.startswith(prefix):
             raise ValueError("Invalid tree member")
         relative = path.removeprefix(prefix)
-        if relative != "composer.json" and not relative.startswith("src/"):
+        skill = re.fullmatch(r"resources/ai/skills/sloyka-[a-z-]+/SKILL\.md", relative) is not None
+        if relative != "composer.json" and not relative.startswith("src/") and not skill:
             continue
         if mode not in ("100644", "100755") or kind != "blob":
             raise ValueError(f"Non-regular snapshot member: {module}/{relative}")
         type_helper = module == "types" and relative == "src/route-helper.ts"
-        if relative != "composer.json" and not (relative.endswith(".php") or type_helper):
+        if relative != "composer.json" and not (relative.endswith(".php") or type_helper or skill):
             raise ValueError(f"Unexpected distribution file: {module}/{relative}")
         files[relative] = git(root, "cat-file", "blob", oid)
     if "composer.json" not in files or len(files) < 2:

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Sloyka\Frontend\Page;
 use Sloyka\Frontend\PageRedirect;
 use Sloyka\Frontend\PageResult;
+use Sloyka\Frontend\PageFlash;
+use Sloyka\Frontend\PageNavigation;
 use Sloyka\Routing\Router;
 use Sloyka\Tests\Fixtures\Frontend\ExampleProps;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,4 +20,19 @@ return static function (Router $router): void {
     $router->get('/bad', static fn(): PageResult => Page::render('Tasks/Show', ['bad' => INF]))->name('bad');
     $router->get('/json', static fn(): JsonResponse => new JsonResponse(['normal' => true]))->name('json');
     $router->post('/tasks', static fn(PageRedirect $redirect): RedirectResponse => $redirect->toRoute('tasks'))->name('create');
+    $router->post('/flash/back', static fn(): PageNavigation => page()->flash('message', 'Saved')->back('/tasks'))->name('flash.back');
+    $router->post('/flash/to-route', static fn(): PageNavigation => to_route('tasks')->flash('message', 'Saved'))->name('flash.route');
+    $router->get('/flash/inline', static fn(): PageFlash => page('Tasks/Show')->flash('message', 'Inline'))->name('flash.inline');
+    $router->post('/back', static fn(): PageNavigation => back('/tasks'))->name('back');
+    $router->post('/flash/standalone', static function (): PageNavigation {
+        flash(123);
+        flash('message', 'Saved');
+
+        return page()->back('/tasks');
+    })->name('flash.standalone');
+    $router->get('/flash/discard', static function (): JsonResponse {
+        flash(456);
+
+        return json(['ok' => true]);
+    })->name('flash.discard');
 };

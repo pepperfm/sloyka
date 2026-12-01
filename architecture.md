@@ -1,6 +1,6 @@
 # Architecture — PHP-first Fullstack Framework
 
-**Статус:** M0 закрыт; M1 Core/HTTP/Routing закрыт 29.11.2026, финальные review и strict verify PASS. Остальные модули — целевая архитектура.
+**Статус:** M0–M4 и M4.2 технически приняты; experimental split-дистрибуция опубликована. M5–M7 и дополнительные опциональные модули одобрены 01.12.2026; ещё не реализованные контракты являются целевой архитектурой.
 
 **Версия:** 0.4 (реализация M1).
 
@@ -22,10 +22,10 @@
 | Vue 3 + Nuxt UI, опциональный frontend | Реализован в M2 example |
 | PHP ^8.5 (low-level), ^8.6 (console/sloyka-installer/starters), PHP-DI 7.1.1 | Выбрано по ADR 0001/0003 и M4.2; испытаны PHP 8.5.13 и 8.6.0 |
 | HttpFoundation, Symfony Routing, HttpKernel 8.2.0 | Выбрано по ADR 0002; HTTP/SAPI-пробы прошли |
-| Symfony Validator, DBAL, Symfony Console | Первые кандидаты |
+| Doctrine DBAL, Symfony Console | DBAL реализован в M4; Console/Bake реализован в M4.1–M4.2, расширение прикладного CLI предстоит |
 | Inertia 3, Vite | M2 выбранные компоненты; генерация TS отдельно в M3 |
 | Новый DI graph на SAPI-запрос | Проверен в M0; shared только внутри графа |
-| Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
+| Auth, Events, Queue, Cache, Storage, Scheduler, Mail, SSR, WebSocket | Одобренные опциональные направления M5–M6; конкретные библиотеки и гарантии проверяются перед реализацией |
 | Sloyka, MIT; публичная стабильность API | Имя/лицензия приняты, split-пакеты публикуются на Packagist |
 
 [ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Реальные пакеты и публичный HTTP API описаны в [docs/m1-runtime.md](docs/m1-runtime.md); остальной API — эскизы. Optional modules, PHP-FPM/Linux и worker не испытаны.
@@ -410,8 +410,12 @@ M4 (Tasks 13–16): research-only standalone Laravel + Inertia и Nuxt/Nitro con
 
 M4 (Tasks 17–20): A3 required priority + migration/backfill/rollback, A4 route rename, A5 controlled connection failure/recovery воспроизводятся только в disposable copies. Основной пример сохраняет frozen A2. Frozen stage manifests сравниваются с реальными source changes; strict gate проверяет результаты диагностики и сценарии по стадиям. Нативные средства Laravel/Nuxt остаются самостоятельными; дополнительный glue для HTTP 404 у Nuxt учтён. Итоговый [Profile A evaluation](research/evaluation.md) не экстраполируется на auth/ownership/SSR/queue и не означает automatic go. Полный gate: `python3 -B tooling/verify-m4.py`.
 
-M4 technical acceptance 30.11.2026: 20/20, два независимых полных strict M4 exit 0, frozen source/lock/manifest digest unchanged. [Evidence](.ai-factory/plans/m4-postgresql-dx.md). M4 закрыт; Milestone A: NARROW, M5–M7 отложены.
+M4 technical acceptance 30.11.2026: 20/20, два независимых полных strict M4 exit 0, frozen source/lock/manifest digest unchanged. [Evidence](.ai-factory/plans/m4-postgresql-dx.md). M4 закрыт; Milestone A: NARROW (историческое решение 30.11.2026). 01.12.2026 автор одобрил дальнейшее развитие; см. implementation-plan.md.
 
 ### Namespace 0.2
 
 Публичные PHP API: Sloyka\\Core, Sloyka\\Http, Sloyka\\Routing, Sloyka\\Frontend, Sloyka\\Session, Sloyka\\Database, Sloyka\\Types, Sloyka\\Console и Sloyka\\Installer. Bake — CLI, App\\ — прикладной namespace. Для 0.2 нет runtime-алиасов Framework\\; Composer identities едины для dev harness и split distribution: pepperfm/sloyka-*. Исторический examples/tasks и research неизменны; актуальный consumer examples/tasks-current и отдельная проекция M4 graphs проверяют новые версии без изменения upstream зависимостей.
+
+## Текущие границы развития (01.12.2026)
+
+Core сохраняет независимость от всех расширений. Auth опирается на HTTP/session и явный identity/authorization contract; прикладное хранение identity не навязывает ORM. Console работает без HTTP; Events, Queue, Cache, Storage, Scheduler и Mail не должны требовать Vue или HTTP без конкретной интеграции. Queue и scheduler могут пользоваться Console для запуска, но доменные обработчики не зависят от CLI. SSR и WebSocket — отдельные опциональные интеграции, не замена PHP lifecycle; доступ к private channels проверяется сервером. Не обещать поддержку long-running HTTP вслед за worker. Точные Composer edges выбираются по проверенным сценариям без циклов; новые модули не расширяют минимальный HTTP graph. DBAL/SQL — единственный встроенный подход к persistence, без ORM. Сторонние API доступны напрямую; не создавать универсальные adapters заранее.

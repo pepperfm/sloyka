@@ -13,11 +13,14 @@ use Sloyka\Frontend\ViteResolver;
 use Sloyka\Frontend\ViteConfig;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
+use Sloyka\Http\FlashData;
 use Sloyka\Http\RequestTransport;
 use Sloyka\Routing\RoutingModule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 use function DI\value;
 
@@ -70,6 +73,67 @@ final class RendererTest extends TestCase
         $normal = $entry->handle(Request::create('/json', server: $server));
         $this->assertSame('{"normal":true}', $normal->getContent());
         $this->assertFalse($normal->headers->has('X-Inertia'));
+    }
+
+    public function testRedirectFlashIsDeliveredOnceToItsTarget(): void
+    {
+        $app = $this->application(new ViteConfig('/missing', devOrigin: 'http://127.0.0.1:45173'));
+        $entry = $app->get(HttpEntrypoint::class);
+        $store = $app->get(FlashData::class);
+        $session = new Session(new MockArraySessionStorage());
+        $session->start();
+        $boundary = static function (Request $request, \Closure $next) use ($session, $store): Response {
+            $request->setSession($session);
+            try {
+                $response = $next($request);
+                $store->finish($request, $response);
+
+                return $response;
+            } finally {
+                $store->forget($request);
+            }
+        };
+        $inertia = ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev'];
+        $redirect = $entry->handle(Request::create('/flash/back', 'POST', server: ['HTTP_REFERER' => 'http://localhost/tasks?q=1']), $boundary);
+        $this->assertSame(303, $redirect->getStatusCode());
+        $this->assertSame('/tasks?q=1', $redirect->headers->get('Location'));
+
+        $wrong = $entry->handle(Request::create('/tasks', server: $inertia), $boundary);
+        $this->assertStringNotContainsString('"flash"', (string) $wrong->getContent());
+        $prefetch = $entry->handle(Request::create('/tasks?q=1', server: $inertia + ['HTTP_SEC_PURPOSE' => 'prefetch']), $boundary);
+        $this->assertStringNotContainsString('"flash"', (string) $prefetch->getContent());
+        $conflict = $entry->handle(Request::create('/tasks?q=1', server: ['HTTP_X_INERTIA_VERSION' => 'old'] + $inertia), $boundary);
+        $this->assertSame(409, $conflict->getStatusCode());
+        $page = $entry->handle(Request::create('/tasks?q=1', server: $inertia), $boundary);
+        $this->assertStringContainsString('"flash":{"message":"Saved"}', (string) $page->getContent());
+        $again = $entry->handle(Request::create('/tasks?q=1', server: $inertia), $boundary);
+        $this->assertStringNotContainsString('"flash"', (string) $again->getContent());
+
+        $standalone = $entry->handle(Request::create('/flash/standalone', 'POST'), $boundary);
+        $this->assertSame(303, $standalone->getStatusCode());
+        $this->assertSame('/tasks', $standalone->headers->get('Location'));
+        $page = $entry->handle(Request::create('/tasks', server: $inertia), $boundary);
+        $this->assertStringContainsString('"message":"Saved"', (string) $page->getContent());
+        $this->assertStringContainsString('"value":123', (string) $page->getContent());
+
+        $this->assertSame(200, $entry->handle(Request::create('/flash/discard'))->getStatusCode());
+        $again = $entry->handle(Request::create('/tasks', server: $inertia), $boundary);
+        $this->assertStringNotContainsString('"flash"', (string) $again->getContent());
+    }
+
+    public function testBackFallbackAndOneResponseFlash(): void
+    {
+        $entry = $this->application(new ViteConfig('/missing', devOrigin: 'http://127.0.0.1:45173'))->get(HttpEntrypoint::class);
+        foreach (['https://external.test/tasks', '//external.test/tasks', '/\external.test/tasks', ''] as $referer) {
+            $redirect = $entry->handle(Request::create('/back', 'POST', server: ['HTTP_REFERER' => $referer]));
+            $this->assertSame(303, $redirect->getStatusCode());
+            $this->assertSame('/tasks', $redirect->headers->get('Location'));
+        }
+        $this->assertSame(500, $entry->handle(Request::create('/flash/to-route', 'POST'))->getStatusCode());
+
+        $rendered = $entry->handle(Request::create('/flash/inline', server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev']));
+        $this->assertSame(200, $rendered->getStatusCode());
+        $this->assertStringContainsString('"flash":{"message":"Inline"}', (string) $rendered->getContent());
     }
 
     public function testMetadataWithoutBuildAndMissingManifestSafeError(): void
