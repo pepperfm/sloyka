@@ -22,7 +22,7 @@ $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
 if (!class_exists(DependencyFactory::class)) {
-    fwrite(STDERR, "Migrations require the dev dependencies.\n");
+    fwrite(STDERR, "Migrations require doctrine/migrations.\n");
     exit(1);
 }
 

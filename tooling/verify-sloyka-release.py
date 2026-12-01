@@ -26,7 +26,7 @@ run = V["run"]
 def registry(work, commit):
     fixtures = work / "fixtures"
     D["extract_fixtures"](ROOT, commit, fixtures,
-        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer"])
+        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer", "packages/console", "LICENSE"])
     path = D["prepare_registry"](work, commit, fixtures)
     index = json.loads((path / "packages.json").read_text())
     source = fixtures / "installer"
@@ -41,6 +41,7 @@ def registry(work, commit):
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     manifest.update(version="0.1.0", dist={"type": "zip", "url": archive.as_uri(),
         "shasum": hashlib.sha1(archive.read_bytes()).hexdigest()})
+    V["add_console"](path, index, fixtures / "packages/console", fixtures / "LICENSE")
     index["packages"][manifest["name"]] = {"0.1.0": manifest}
     for item in json.loads((source / "composer.lock").read_text())["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
@@ -109,8 +110,8 @@ def no_dev(app, env, composer, lock):
     for package in installed:
         if package["name"].startswith("pepperfm/sloyka-"):
             require(package.get("dist", {}).get("type") == "zip", "Framework not installed from ZIP")
-    require("pepperfm/sloyka-types" not in actual and "doctrine/migrations" not in actual
-            and "laravel/prompts" not in actual, "Dev or installer leaked into runtime")
+    require("pepperfm/sloyka-console" in actual and "laravel/prompts" not in actual, "Console missing or installer leaked into runtime")
+    run(["php", "bake", "list", "--raw"], app, env)
     return actual
 
 
@@ -134,10 +135,9 @@ def main():
         browser_cache = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ROOT / "examples/tasks/.cache/playwright")).resolve()
         require(browser_cache.is_dir(), "Explicit Chromium cache required")
         env["PLAYWRIGHT_BROWSERS_PATH"] = str(browser_cache)
-        php85 = os.environ.get("SLOYKA_PHP85", "/opt/homebrew/opt/php@8.5/bin/php")
         php86 = shutil.which("php")
-        require(Path(php85).is_file() and php86 is not None, "PHP 8.5/8.6 required")
-        for version, php in (("85",php85),("86",php86)):
+        require(php86 is not None, "PHP 8.6 required")
+        for version, php in (("86", php86),):
             require(run([php,"-r","echo PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;"],work,env) == "8."+version[-1], "Wrong PHP version")
             local = dict(env, PATH=str(Path(php).parent)+os.pathsep+env["PATH"])
             composer = shutil.which("composer", path=local["PATH"])
@@ -152,8 +152,7 @@ def main():
                 require("repositories" not in json.loads((app/"composer.json").read_text()),"Local repository leaked into manifest")
                 lock=json.loads((app/"composer.lock").read_text())
                 expected=json.loads((fixtures/D["GRAPH"]).read_text())["locks"][D["PROFILES"]["tasks" if preset=="vue" else "http"]+"/composer.lock"]
-                for key, section in (("packages","runtime"),("packages-dev","dev")):
-                    require(D["graph"](lock,key)=={D["DIST"]["branded"](n):v for n,v in expected[section].items()},"Version graph drift")
+                V["verify_app_graph"](lock, expected, preset)
                 audit(app, local, composer)
                 if preset=="http":
                     actual=no_dev(app,local,composer,lock)
@@ -166,6 +165,7 @@ def main():
                     with DB["tasks_database"](local,migration_app=app) as (cluster, db_env):
                         DB["verify_tasks_target"](app,db_env,ROOT/"tests/Fixtures/Database/owned-tasks.php")
                         no_dev(app,local,composer,lock)
+                        run([php,"bake","types:generate","--check"],app,local)
                         # Runtime clone contains only PHP and prebuilt assets.
                         runtime=work/("runtime-"+version)
                         runtime.mkdir()

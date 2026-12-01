@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$autoload = __DIR__ . '/vendor/autoload.php';
+if (!is_file($autoload)) {
+    fwrite(STDERR, "Run composer install first.\n");
+    exit(1);
+}
+require $autoload;
+if (!class_exists(Framework\Console\Bake::class)) {
+    fwrite(STDERR, "Bake requires the sloyka-console package.\n");
+    exit(1);
+}
+$app = Framework\Console\Bake::application(__DIR__, vue: false);
+$app->run();

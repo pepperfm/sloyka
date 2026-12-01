@@ -6,7 +6,9 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "dev:php": "\"$SLOYKA_PHP_BINARY\" bake serve --port=\"$SLOYKA_PHP_PORT\"",
+    "dev:vite": "vite"
   },
   "dependencies": {
     "@inertiajs/vue3": "3.11.0",

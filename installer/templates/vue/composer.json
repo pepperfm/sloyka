@@ -4,13 +4,16 @@
     "type": "project",
     "require": {
         "doctrine/dbal": "^4.6",
+        "doctrine/migrations": "^3.10",
+        "pepperfm/sloyka-console": "^0.1",
         "pepperfm/sloyka-core": "0.1.0",
         "pepperfm/sloyka-database": "0.1.0",
         "pepperfm/sloyka-frontend": "0.1.0",
         "pepperfm/sloyka-http": "0.1.0",
         "pepperfm/sloyka-routing": "0.1.0",
         "pepperfm/sloyka-session": "0.1.0",
-        "php": "^8.5",
+        "pepperfm/sloyka-types": "0.1.0",
+        "php": "^8.6",
         "symfony/http-foundation": "^8.2",
         "symfony/validator": "^8.2"
     },
@@ -21,13 +24,19 @@
     },
     "config": {
         "platform": {
-            "php": "8.5.0"
+            "php": "8.6.0"
         },
         "sort-packages": true
     },
     "license": "MIT",
-    "require-dev": {
-        "doctrine/migrations": "^3.10",
-        "pepperfm/sloyka-types": "0.1.0"
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bake dev"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bake serve"
+        ]
     }
 }

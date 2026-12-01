@@ -34,4 +34,8 @@ Distribution: installer/distribution.json is the explicit allowlist for ZIP and 
 python3 -B tooling/verify-sloyka-release.py
 ```
 
-Проверяет committed Git snapshot, deterministic installer ZIP, PHP 8.5/8.6 × HTTP/Vue, Composer upstream advisory audit с публичным registry и Bun audit, no-dev graph, отдельный prebuilt runtime и браузерные create/validation/CSRF/complete/restart на временной PostgreSQL. Chromium из явно заданного PLAYWRIGHT_BROWSERS_PATH или примера Tasks; установщик не поставляет тестовые браузеры. Локальный fixture registry используется только для установки; публичная дистрибуция, portable lockfiles, собственная лицензия и реальное индексирование остаются отдельным release gate.
+Проверяет committed Git snapshot, deterministic installer ZIP, PHP 8.6 × HTTP/Vue, Composer upstream advisory audit с публичным registry и Bun audit, no-dev graph, отдельный prebuilt runtime и браузерные create/validation/CSRF/complete/restart на временной PostgreSQL. Chromium из явно заданного PLAYWRIGHT_BROWSERS_PATH или примера Tasks; установщик не поставляет тестовые браузеры. Локальный fixture registry используется только для установки; публичная дистрибуция, portable lockfiles, собственная лицензия и реальное индексирование остаются отдельным release gate.
+
+## Bake
+
+Generated projects require PHP 8.6 and include the application CLI. Run `php bake serve` or `php bake dev`; the Vue profile also exposes migration and TypeScript contract commands. Console, types and migrations are runtime Composer dependencies where applicable, including in --no-dev installations. HTTP does not require the Vue/database tooling.

@@ -1,16 +1,16 @@
 # Sloyka Vue starter
 
-A working Tasks example with PHP routing, Inertia, Vue, Nuxt UI, typed contracts and PostgreSQL. PHP ^8.5, ext-pdo_pgsql, Composer and Bun. No auth or SSR.
+A working Tasks example with PHP routing, Inertia, Vue, Nuxt UI, typed contracts and PostgreSQL. PHP ^8.6, ext-pdo_pgsql, Composer and Bun. No auth or SSR.
 
-\`\`\`bash
+```bash
 composer install
-php bin/types-generate
+php bake types:generate
 bun install --frozen-lockfile
 bun run build
 bun run typecheck
 mkdir -p storage/sessions
 chmod 700 storage/sessions
-\`\`\`
+```
 
 ## Database
 
@@ -18,17 +18,26 @@ Provision a separate database, owner role and runtime role yourself. The install
 
 For local runtime, copy config/database.local.example.php to config/database.local.php if the installer did not already create it. Fill the dedicated runtime credentials. The file is actually read by the application, ignored by Git, and must be kept private (chmod 600). Alternatively supply TASKS_DB_NAME, TASKS_DB_USER, TASKS_DB_PASSWORD, TASKS_DB_PORT and exactly one of TASKS_DB_HOST / TASKS_DB_SOCKET in process environment. If any of these variables are present, the complete explicit environment profile is required; local values are not merged. Never store owner credentials in the runtime configuration. Use owner credentials in a separate process for:
 
-\`\`\`bash
-php bin/migrate migrations:sync-metadata-storage --no-interaction
-php bin/migrate migrations:migrate latest --no-interaction
-\`\`\`
+```bash
+php bake migrate:sync --no-interaction
+php bake migrate --no-interaction
+```
 
 Use local runtime configuration or a separate complete runtime environment for the HTTP process. To use the built assets, unset TASKS_VITE_ORIGIN and run:
 
-\`\`\`bash
-php -S 127.0.0.1:45174 -t public router.php
-\`\`\`
+```bash
+php bake serve
+```
 
-For dev/HMR, start bun run dev separately and run the PHP command with TASKS_VITE_ORIGIN=http://127.0.0.1:45173. Open http://127.0.0.1:45174/tasks. Change PHP DTO/routes, regenerate with php bin/types-generate, then build/typecheck. Do not expose the dev servers publicly.
+For dev/HMR run:
 
-Sloyka is experimental. The public package release is pending; local registry installations are test-only. Without a Composer lock the first dependency resolution creates one; commit the resulting application lock only when it contains portable distribution URLs.
+```bash
+php bake dev
+```
+
+Open http://127.0.0.1:45174/tasks. Override the loopback ports with
+`php bake dev --port=8000 --vite-port=5173` if needed. Run `php bake types:generate`
+after changing contracts or routes. Use `php bake list` for available commands.
+Do not expose development servers publicly.
+
+Sloyka is experimental. Without a Composer lock the first dependency resolution creates one; commit the resulting application lock only when it contains portable distribution URLs.

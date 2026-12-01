@@ -1,0 +1,16 @@
+{
+    "name": "pepperfm/framework-console",
+    "description": "Sloyka application CLI",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "ext-pcntl": "*",
+        "php": "^8.6",
+        "symfony/console": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Framework\\Console\\": "src/"
+        }
+    }
+}

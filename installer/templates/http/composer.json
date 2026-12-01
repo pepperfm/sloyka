@@ -3,10 +3,11 @@
     "description": "Sloyka http application",
     "type": "project",
     "require": {
-        "php": "^8.5",
+        "pepperfm/sloyka-console": "^0.1",
         "pepperfm/sloyka-core": "0.1.0",
         "pepperfm/sloyka-http": "0.1.0",
         "pepperfm/sloyka-routing": "0.1.0",
+        "php": "^8.6",
         "symfony/http-foundation": "^8.2"
     },
     "autoload": {
@@ -16,9 +17,19 @@
     },
     "config": {
         "platform": {
-            "php": "8.5.0"
+            "php": "8.6.0"
         },
         "sort-packages": true
     },
-    "license": "MIT"
+    "license": "MIT",
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bake dev"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bake serve"
+        ]
+    }
 }

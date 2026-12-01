@@ -199,9 +199,10 @@ final class Project
             }
             if ($preset === 'vue') {
                 $output->writeln('Configure a dedicated PostgreSQL database and follow README.md.');
+                $output->writeln('php bake dev');
                 $output->writeln('http://127.0.0.1:45174/tasks');
             } else {
-                $output->writeln('php -S 127.0.0.1:8000 -t public router.php');
+                $output->writeln('php bake serve');
                 $output->writeln('http://127.0.0.1:8000/');
             }
             return 0;

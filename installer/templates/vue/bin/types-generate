@@ -11,12 +11,12 @@ use Framework\Types\GeneratedFiles;
 $root = dirname(__DIR__);
 $autoload = $root . '/vendor/autoload.php';
 if (!is_file($autoload)) {
-    fwrite(STDERR, "Run composer install with dev dependencies in your project.\n");
+    fwrite(STDERR, "Run composer install in your project.\n");
     exit(1);
 }
 require $autoload;
 if (!class_exists(ContractGenerator::class)) {
-    fwrite(STDERR, "The dev-only sloyka-types package is not installed. Run composer install without --no-dev.\n");
+    fwrite(STDERR, "The sloyka-types package is not installed. Run composer install.\n");
     exit(1);
 }
 if (!isset($argc, $argv) || $argc > 2 || ($argc === 2 && $argv[1] !== '--check')) {

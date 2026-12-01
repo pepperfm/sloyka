@@ -11,6 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("core", "http", "routing", "frontend", "session", "database", "types")
+OPTIONAL_MODULES = ("console",)
+ALL_MODULES = MODULES + OPTIONAL_MODULES
 OLD = "pepperfm/framework-"
 NEW = "pepperfm/sloyka-"
 
@@ -18,7 +20,7 @@ NEW = "pepperfm/sloyka-"
 def branded(name):
     if name.startswith(OLD):
         suffix = name.removeprefix(OLD)
-        if suffix not in MODULES:
+        if suffix not in ALL_MODULES:
             raise ValueError(f"Unknown internal dependency: {name}")
         return NEW + suffix
     return name
@@ -35,7 +37,7 @@ def unique_object(pairs):
 
 def manifest(content, module):
     data = json.loads(content, object_pairs_hook=unique_object)
-    if data["name"] != OLD + module or module not in MODULES or "version" in data:
+    if data["name"] != OLD + module or module not in ALL_MODULES or "version" in data:
         raise ValueError(f"Unexpected module identity: {module}")
     data["name"] = branded(data["name"])
     for section in ("require", "require-dev", "conflict", "replace", "provide", "suggest"):
@@ -78,7 +80,7 @@ def write_zip(path, files):
 
 
 def module_files(root, commit, module):
-    if module not in MODULES:
+    if module not in ALL_MODULES:
         raise ValueError("Unknown module")
     prefix = f"packages/{module}/"
     entries = git(root, "ls-tree", "-rz", "--full-tree", commit, "--", prefix)
@@ -106,11 +108,11 @@ def module_files(root, commit, module):
     return files
 
 
-def build(root, out, version, revision="HEAD"):
+def build(root, out, version, revision="HEAD", include_console=False):
     if not re.fullmatch(r"0\.\d+\.\d+", version):
         raise ValueError("Expected experimental 0.x.y version")
     commit = snapshot(root, revision)
-    modules = {module: module_files(root, commit, module) for module in MODULES}
+    modules = {module: module_files(root, commit, module) for module in (ALL_MODULES if include_console else MODULES)}
     out.mkdir(parents=False, exist_ok=False)
     index = {}
     hashes = {}
@@ -135,5 +137,6 @@ if __name__ == "__main__":
     cli.add_argument("output", type=Path, help="New directory for local archives and Composer repository index")
     cli.add_argument("--version", default="0.1.0")
     cli.add_argument("--revision", default="HEAD")
+    cli.add_argument("--include-console", action="store_true", help="Include the application console module")
     args = cli.parse_args()
-    build(ROOT, args.output, args.version, args.revision)
+    build(ROOT, args.output, args.version, args.revision, args.include_console)

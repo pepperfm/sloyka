@@ -20,7 +20,8 @@
             "routes.php",
             "src/GreetingController.php",
             "src/ResponseHeader.php",
-            "LICENSE"
+            "LICENSE",
+            "bake"
         ],
         "vue": [
             ".gitignore",
@@ -58,7 +59,8 @@
             "tsconfig.json",
             "type-exports.php",
             "vite.config.ts",
-            "LICENSE"
+            "LICENSE",
+            "bake"
         ]
     }
 }

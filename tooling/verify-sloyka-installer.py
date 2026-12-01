@@ -35,6 +35,36 @@ def run(args, cwd, env, expected=0, timeout=120):
     return result.stdout
 
 
+def verify_app_graph(lock, expected, preset):
+    desired = {DIST["DIST"]["branded"](n): v for section in ("runtime", "dev")
+               for n, v in expected[section].items()}
+    desired["pepperfm/sloyka-console"] = "0.1.0"
+    resolved = DIST["graph"](lock, "packages")
+    require(not lock["packages-dev"], "Functional dependencies must be in require")
+    require(all(resolved.get(n) == v for n, v in desired.items()), "M4 package versions differ")
+    allowed = {"symfony/console", "symfony/string", "symfony/service-contracts",
+               "symfony/polyfill-mbstring", "symfony/polyfill-intl-grapheme",
+               "symfony/polyfill-intl-normalizer", "symfony/polyfill-ctype",
+               "symfony/deprecation-contracts", "psr/container", "symfony/polyfill-php85"}
+    require(set(resolved) - set(desired) <= allowed and "symfony/console" in resolved,
+            "Unexpected console dependency")
+    require(("pepperfm/sloyka-types" in resolved) == (preset == "vue"), "Types leaked or missing")
+    require(("doctrine/migrations" in resolved) == (preset == "vue"), "Migrations leaked or missing")
+
+
+def add_console(path, index, console, license):
+    console_manifest = json.loads((console / "composer.json").read_text())
+    console_manifest["name"] = "pepperfm/sloyka-console"
+    console_manifest["version"] = "0.1.0"
+    console_zip = path / "console.zip"
+    files = {"composer.json": json.dumps({k:v for k,v in console_manifest.items() if k != "version"}).encode(),
+             "LICENSE": license.read_bytes(),
+             "src/Bake.php": (console / "src/Bake.php").read_bytes()}
+    DIST["DIST"]["write_zip"](console_zip, files)
+    console_manifest["dist"] = {"type":"zip","url":console_zip.as_uri()}
+    index["packages"][console_manifest["name"]] = {"0.1.0":console_manifest}
+
+
 def registry(work):
     commit = DIST["DIST"]["snapshot"](ROOT)
     fixtures = work / "fixtures"
@@ -50,6 +80,7 @@ def registry(work):
     paths = packer["build"](source, archive)
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == paths, "Installer archive differs from distribution manifest")
+    add_console(path, index, ROOT / "packages/console", ROOT / "LICENSE")
     manifest["version"] = "0.1.0"
     manifest["dist"] = {"type": "zip", "url": archive.as_uri()}
     index["packages"][manifest["name"]] = {"0.1.0": manifest}
@@ -92,6 +123,56 @@ def http(app, env, path, check):
         proc.terminate()
         proc.wait(timeout=5)
 
+
+
+def bake_server(app, env, vue):
+    """Test the actual CLI, from outside the application, with owned process cleanup."""
+    with socket.socket() as php, socket.socket() as vite:
+        php.bind(("127.0.0.1", 0))
+        vite.bind(("127.0.0.1", 0))
+        ports = [vite.getsockname()[1], php.getsockname()[1]] if vue else [php.getsockname()[1]]
+    command = ["php", str(app / "bake"), "dev", "--port=" + str(ports[-1]),
+               "--vite-port=" + str(ports[0])] if vue else [
+        "php", str(app / "bake"), "serve", "--port=" + str(ports[0])]
+    clean = {k:v for k,v in env.items() if k != "TASKS_VITE_ORIGIN"}
+    proc = subprocess.Popen(command, cwd=app.parent, env=clean,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            stdin=subprocess.DEVNULL, start_new_session=True)
+    def ready(url):
+        try:
+            with urllib.request.urlopen(url, timeout=1) as response:
+                return response.read()
+        except (OSError, urllib.error.URLError):
+            return None
+    try:
+        until = time.monotonic() + 30
+        while time.monotonic() < until:
+            require(proc.poll() is None, "Bake exited before readiness")
+            body = ready("http://127.0.0.1:" + str(ports[-1]) + ("/tasks" if vue else "/"))
+            vite = ready("http://127.0.0.1:" + str(ports[0]) + "/build/@vite/client") if vue else b""
+            if body is not None and vite is not None:
+                if vue:
+                    require(inertia_page(body) and ("127.0.0.1:" + str(ports[0])).encode() in body, "Bake dev did not select Vite")
+                else:
+                    require(json.loads(body)["app"] == "Sloyka", "Bake serve response differs")
+                break
+            time.sleep(.1)
+        else:
+            raise RuntimeError("Bake failed to reach readiness")
+        os.killpg(proc.pid, signal.SIGINT)
+        proc.wait(timeout=10)
+        require(proc.returncode in (0, 130, -signal.SIGINT), "Unexpected Bake shutdown code")
+        for port in ports:
+            with socket.socket() as sock:
+                sock.settimeout(.3)
+                require(sock.connect_ex(("127.0.0.1", port)) != 0, "Bake left a listener")
+        print(("Vue bake dev" if vue else "HTTP bake serve") + " readiness and Ctrl+C PASS", flush=True)
+    finally:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait(timeout=5)
 
 def inertia_page(body):
     match = re.search(rb'<script type="application/json" data-page="app">(.*?)</script>', body, re.S)
@@ -165,24 +246,31 @@ def main():
             lock = json.loads((app / "composer.lock").read_text())
             source = DIST["PROFILES"]["tasks" if preset == "vue" else "http"]
             expected = json.loads((work / "fixtures" / DIST["GRAPH"]).read_text())["locks"][source + "/composer.lock"]
-            for actual, key in (("packages", "runtime"), ("packages-dev", "dev")):
-                desired = {DIST["DIST"]["branded"](n): v for n, v in expected[key].items()}
-                require(DIST["graph"](lock, actual) == desired, "Local dependency graph differs from M4")
+            verify_app_graph(lock, expected, preset)
             require((external / "composer.json").read_bytes() == original
                     and (outside_git / "config").read_bytes() == git_before
                     and not any((external / name).exists() for name in
                                 ("composer.lock", "global-vendor", "global-bin", "env-vendor", "env-bin")),
                     "External Composer/Git path modified")
             require(not any(work.glob(".sloyka-*")), "Unexpected successful staging residue")
+            no_dev_env = {**env, "COMPOSER_VENDOR_DIR": str(app / "vendor"),
+                          "COMPOSER_BIN_DIR": str(app / "vendor/bin")}
+            run(["composer", "install", "--no-dev", "--no-interaction", "--no-plugins", "--no-scripts"], app, no_dev_env)
+            commands = run(["php", str(app / "bake"), "list", "--raw"], work, env)
+            require("serve" in commands and "dev" in commands, "Bake commands missing")
+            require(("types:generate" in commands) == (preset == "vue"), "Wrong preset commands")
             if preset == "http":
                 require(not (app / "node_modules").exists() and not (app / "vendor/doctrine/dbal").exists(), "HTTP dependency leak")
                 http(app, env, "/", lambda body: json.loads(body)["app"] == "Sloyka")
+                bake_server(app, env, False)
             else:
                 require((app / "public/build/.vite/manifest.json").is_file(), "Missing built frontend")
                 run(["php", "bin/types-generate", "--check"], app, env)
                 require((app / "config/database.local.php").is_file(), "Local configuration absent")
                 with DB["tasks_database"](env, migration_app=app) as (_, db_env):
                     http(app, db_env, "/tasks", inertia_page)
+                    run(["php", str(app / "bake"), "types:generate", "--check"], work, env)
+                    bake_server(app, db_env, True)
                     # Fill the isolated local runtime profile without emitting credentials.
                     mapping = {"name":"NAME", "user":"USER", "password":"PASSWORD", "port":"PORT",
                                "host":"HOST", "socket":"SOCKET"}
