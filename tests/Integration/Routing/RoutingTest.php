@@ -135,14 +135,14 @@ final class RoutingTest extends TestCase
     {
         $builder = $this->builder();
         $snapshot = $builder->declare();
-        $this->assertCount(21, $snapshot->metadataFor('routing', 'routes'));
+        $this->assertCount(22, $snapshot->metadataFor('routing', 'routes'));
         $this->assertSame('items.show', $snapshot->metadataFor('routing', 'routes')[0]['name']);
         $app = $builder->build();
         $this->assertSame($snapshot, $builder->declare());
         $response = $app->get(HttpEntrypoint::class)->handle($this->request('/items/42'));
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('{"id":42,"label":"native-di","same":true}', $response->getContent());
-        $this->assertCount(21, $app->get(RouteRegistry::class)->routes);
+        $this->assertCount(22, $app->get(RouteRegistry::class)->routes);
     }
 
     #[DataProvider('provideResponseContractCases')]
@@ -219,6 +219,26 @@ final class RoutingTest extends TestCase
         $response = $this->builder([ExtraResolver::class, SecondResolver::class])->build()
             ->get(HttpEntrypoint::class)->handle($this->request('/priority/12'));
         $this->assertSame(500, $response->getStatusCode());
+    }
+
+    public function testWrappedRequestUsesTheNativeRequestAndMapsInputErrors(): void
+    {
+        $entry = $this->builder()->build()->get(HttpEntrypoint::class);
+        $url = 'http://example.test/request-input/matched?name=query';
+        $request = Request::create($url, 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: '{"name":"body","key":"0042"}');
+        $response = $entry->handle($request);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('{"same":true,"body":"body","query":"query","key":42,"type":"integer"}', $response->getContent());
+
+        $form = Request::create($url, 'POST', ['name' => 'form'], server: ['CONTENT_TYPE' => 'application/x-www-form-urlencoded']);
+        $this->assertSame('{"same":true,"body":"form","query":"query","key":0,"type":"integer"}', $entry->handle($form)->getContent());
+
+        foreach (['[]', '{"name":'] as $invalid) {
+            $bad = Request::create($url, 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $invalid);
+            $this->assertSame(400, $entry->handle($bad)->getStatusCode());
+        }
+        $plain = Request::create($url, 'POST', server: ['CONTENT_TYPE' => 'text/plain'], content: 'name=body');
+        $this->assertSame(415, $entry->handle($plain)->getStatusCode());
     }
 
     public function testNamedUrlGenerationAndHost(): void

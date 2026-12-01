@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Routing;
 
 use Sloyka\Http\InputError;
+use Sloyka\Http\Request as SloykaRequest;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
@@ -67,6 +68,9 @@ final class ArgumentValueResolver implements ValueResolverInterface
         }
         if ($type === Request::class) {
             return [$request];
+        }
+        if ($type === SloykaRequest::class) {
+            return [new SloykaRequest($request)];
         }
         if (
             is_a($type, Request::class, true)

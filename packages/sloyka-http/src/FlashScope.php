@@ -62,6 +62,16 @@ final class FlashScope
         return $scope !== null && $scope->request === $request ? $scope->data : [];
     }
 
+    /**
+     * @internal
+     */
+    public static function currentRequest(): Request
+    {
+        $scope = self::current() ?? throw new \LogicException('No active HTTP request.');
+
+        return $scope->request;
+    }
+
     private static function current(): ?self
     {
         $fiber = \Fiber::getCurrent();

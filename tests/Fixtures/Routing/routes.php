@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sloyka\Http\Request as SloykaRequest;
 use Sloyka\Routing\Router;
 use Sloyka\Tests\Integration\Routing\ExampleController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,4 +39,11 @@ return static function (Router $router): void {
     $router->get('/overlap/static', static fn(): Response => new Response('static'))->name('overlap.static');
     $router->get('/upper/{id}', static fn(string $id): Response => new Response($id))->where('id', '[A-Z]+')->name('upper');
     $router->get('/protected', static fn(): Response => new Response('not allowed yet'))->name('protected')->middleware(static fn(): Response => new Response('Forbidden', 403));
+    $router->post('/request-input/{request}', static fn(SloykaRequest $request, Request $native): JsonResponse => new JsonResponse([
+        'same' => $request->native() === $native,
+        'body' => $request->input('name'),
+        'query' => $request->query()->input('name'),
+        'key' => request()->int('key'),
+        'type' => gettype(request()->int('key')),
+    ]))->name('request.input');
 };
