@@ -64,7 +64,7 @@ final class Router
             array_keys($handler) !== [0, 1]
             || !is_string($handler[0])
             || !is_string($handler[1])
-            || preg_match('/^\\?[a-zA-Z_][a-zA-Z0-9_]*(?:\\[a-zA-Z_][a-zA-Z0-9_]*)*$/D', $handler[0]) !== 1
+            || preg_match('/^\x5c?[a-zA-Z_][a-zA-Z0-9_]*(?:\x5c[a-zA-Z_][a-zA-Z0-9_]*)*$/D', $handler[0]) !== 1
             || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $handler[1]) !== 1
             || (str_starts_with($handler[1], '__') && $handler[1] !== '__invoke')
         ) {
