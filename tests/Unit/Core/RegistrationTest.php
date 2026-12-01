@@ -8,11 +8,8 @@ use Framework\Core\Application;
 use Framework\Core\ApplicationBuilder;
 use Framework\Core\Registration;
 use Framework\Tests\Fixtures\Core\TestModule;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 
 final class RegistrationTest extends TestCase
 {
@@ -60,7 +57,7 @@ final class RegistrationTest extends TestCase
             }
         });
         $builder = Application::configure(__DIR__)->with($this->base(), $other);
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage($message);
         $builder->declare();
     }
@@ -78,7 +75,7 @@ final class RegistrationTest extends TestCase
         $value = 'changed';
         self::assertSame([['owner' => 'base', 'key' => 'example', 'value' => ['nested' => ['value' => 'initial']]]], $snapshot->metadata);
         self::assertInstanceOf(Registration::class, $writer);
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Registration is closed');
         $writer->define('late', 'value');
     }
@@ -87,16 +84,16 @@ final class RegistrationTest extends TestCase
     {
         $builder = Application::configure(__DIR__);
         $builder->declare();
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $builder->with($this->base());
     }
 
     public function testMetadataRejectsObjects(): void
     {
         $module = new TestModule('base', [], static function (Registration $r): void {
-            $r->metadata('example', ['object' => new stdClass()]);
+            $r->metadata('example', ['object' => new \stdClass()]);
         });
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         Application::configure(__DIR__)->with($module)->declare();
     }
 
@@ -116,7 +113,7 @@ final class RegistrationTest extends TestCase
         $module = new TestModule('base', [], static function (Registration $r) use ($id): void {
             $r->define($id, 'replacement');
         });
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage($id);
         Application::configure(__DIR__)->with($module)->declare();
     }
@@ -126,7 +123,7 @@ final class RegistrationTest extends TestCase
     {
         $builder = Application::configure(__DIR__)->with($this->base())
             ->override($id, 'base', 'replacement');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage($id);
         $builder->declare();
     }
@@ -135,7 +132,7 @@ final class RegistrationTest extends TestCase
     {
         $builder = Application::configure(__DIR__)->with($this->base());
         $builder->declare();
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $builder->override('key', 'base', 'late');
     }
 
@@ -145,7 +142,7 @@ final class RegistrationTest extends TestCase
             $r->metadata('example', []);
             $r->metadata('example', []);
         });
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Duplicate metadata');
         Application::configure(__DIR__)->with($module)->declare();
     }
@@ -155,18 +152,18 @@ final class RegistrationTest extends TestCase
         $writer = null;
         $module = new TestModule('base', [], static function (Registration $r) use (&$writer): void {
             $writer = $r;
-            throw new LogicException('registration failed');
+            throw new \LogicException('registration failed');
         });
         $builder = Application::configure(__DIR__)->with($module);
         try {
             $builder->declare();
             self::fail('Expected registration failure.');
-        } catch (LogicException $e) {
+        } catch (\LogicException $e) {
             self::assertSame('registration failed', $e->getMessage());
         }
 
         self::assertInstanceOf(Registration::class, $writer);
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Registration is closed');
         $writer->metadata('late', []);
     }

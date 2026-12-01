@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Integration\Http;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Http\HttpEntrypoint;
@@ -84,7 +83,7 @@ final class HttpEntrypointTest extends TestCase
                 return parent::prepare($request);
             }
         };
-        $response = $this->entrypoint($page)->handle(Request::create('http://example.test', 'HEAD'), static function (Request $request, Closure $next) use ($page): Response {
+        $response = $this->entrypoint($page)->handle(Request::create('http://example.test', 'HEAD'), static function (Request $request, \Closure $next) use ($page): Response {
             self::assertSame(0, $page->preparations);
             $prepared = $next($request);
             self::assertSame($page, $prepared);
@@ -109,7 +108,7 @@ final class HttpEntrypointTest extends TestCase
         };
         $finalized = false;
         $cleaned = false;
-        $response = $this->entrypoint($page)->handle(Request::create('http://example.test'), static function (Request $request, Closure $next) use (&$finalized, &$cleaned): Response {
+        $response = $this->entrypoint($page)->handle(Request::create('http://example.test'), static function (Request $request, \Closure $next) use (&$finalized, &$cleaned): Response {
             try {
                 $prepared = $next($request);
                 $finalized = true;
@@ -130,24 +129,24 @@ final class HttpEntrypointTest extends TestCase
         $entrypoint = $this->entrypoint();
         $request = Request::create('http://example.test');
         self::assertSame(500, $entrypoint->handle($request, static fn (): Response => new Response())->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, Closure $next): Response {
+        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $next($current);
 
             return new Response();
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, Closure $next): Response {
+        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $next($current);
 
             return $next($current);
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static fn (Request $current, Closure $next): Response => $next(clone $current))->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, Closure $next): Response {
+        self::assertSame(500, $entrypoint->handle($request, static fn (Request $current, \Closure $next): Response => $next(clone $current))->getStatusCode());
+        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $response = $next($current);
             $response->setContent('unprepared body');
 
             return $response;
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, Closure $next): Response {
+        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $response = $next($current);
             $response->setStatusCode(204);
 
@@ -158,7 +157,7 @@ final class HttpEntrypointTest extends TestCase
     public function testInvalidHostDoesNotEnterPreparedBoundary(): void
     {
         $entered = false;
-        $response = $this->entrypoint()->handle(Request::create('http://evil.test'), static function (Request $request, Closure $next) use (&$entered): Response {
+        $response = $this->entrypoint()->handle(Request::create('http://evil.test'), static function (Request $request, \Closure $next) use (&$entered): Response {
             $entered = true;
 
             return $next($request);

@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Framework\Types;
 
-use LogicException;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
-use ReflectionNamedType;
-use ReflectionProperty;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpPropertyNode;
@@ -22,7 +19,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptString;
 
-/** Ограничиваем upstream transformer доказанным wire-профилем, не компилируем PHPDoc сами. */
+/* Ограничиваем upstream transformer доказанным wire-профилем, не компилируем PHPDoc сами. */
 final class DtoTransformer extends ClassTransformer
 {
     protected function shouldTransform(PhpClassNode $phpClassNode): bool
@@ -39,17 +36,22 @@ final class DtoTransformer extends ClassTransformer
     ): TypeScriptProperty {
         $reflection = $phpPropertyNode->reflection;
         $label = $context->name . '::$' . $phpPropertyNode->getName();
-        if (!$reflection instanceof ReflectionProperty) {
-            throw new LogicException('Expected native reflection: ' . $label);
+        if (!$reflection instanceof \ReflectionProperty) {
+            throw new \LogicException('Expected native reflection: ' . $label);
         }
         $type = $reflection->getType();
-        if (!$type instanceof ReflectionNamedType || $type->allowsNull() || $reflection->isVirtual() || $reflection->hasHooks()) {
-            throw new LogicException('Unsupported property: ' . $label);
+        if (
+            !$type instanceof \ReflectionNamedType
+            || $type->allowsNull()
+            || $reflection->isVirtual()
+            || $reflection->hasHooks()
+        ) {
+            throw new \LogicException('Unsupported property: ' . $label);
         }
         $native = $type->getName();
         $property = parent::createProperty($phpClassNode, $phpPropertyNode, $annotation, $context, $parsedClass);
         if ($property === null || $property->isOptional) {
-            throw new LogicException('Unsupported optional/hidden property: ' . $label);
+            throw new \LogicException('Unsupported optional/hidden property: ' . $label);
         }
         $node = $property->type;
         $valid = match ($native) {
@@ -60,7 +62,7 @@ final class DtoTransformer extends ClassTransformer
             default => !$type->isBuiltin() && $annotation === null && $node instanceof TypeScriptReference,
         };
         if (!$valid) {
-            throw new LogicException('Unsupported wire type: ' . $label);
+            throw new \LogicException('Unsupported wire type: ' . $label);
         }
 
         return $property;
@@ -68,9 +70,13 @@ final class DtoTransformer extends ClassTransformer
 
     private static function supportedList(?TypeNode $annotation, \Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode $node): bool
     {
-        if (!$annotation instanceof GenericTypeNode || (string) $annotation->type !== 'list'
-            || count($annotation->genericTypes) !== 1 || !$annotation->genericTypes[0] instanceof IdentifierTypeNode
-            || !$node instanceof TypeScriptArray || count($node->types) !== 1
+        if (
+            !$annotation instanceof GenericTypeNode
+            || (string) $annotation->type !== 'list'
+            || count($annotation->genericTypes) !== 1
+            || !$annotation->genericTypes[0] instanceof IdentifierTypeNode
+            || !$node instanceof TypeScriptArray
+            || count($node->types) !== 1
         ) {
             return false;
         }

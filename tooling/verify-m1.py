@@ -165,14 +165,18 @@ def copy_source(destination):
             excluded.update({"storage", "auto-imports.d.ts", "components.d.ts", "test-results", "playwright-report"})
         if Path(directory) == ROOT / TASKS / "public":
             excluded.add("build")
+        if (ROOT / "installer") in (Path(directory), *Path(directory).parents):
+            excluded.update({"database.local.php", "storage", "build", "dist", "test-results", "playwright-report"})
         return excluded
 
     for name in ("composer.json", "composer.lock", "phpunit.xml", "phpstan.neon", ".php-cs-fixer.dist.php"):
         source = ROOT / name
         check(not source.is_symlink(), f"Unexpected source symlink: {name}")
         shutil.copy2(source, destination / name)
-    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks"):
-        shutil.copytree(ROOT / name, destination / name, ignore=ignore)
+    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks", "installer", "tooling/php-style"):
+        source = ROOT / name
+        check(source.is_dir() and not source.is_symlink(), f"Unexpected source directory: {name}")
+        shutil.copytree(source, destination / name, ignore=ignore)
     profile = destination / "research/profile-a"
     profile.mkdir(parents=True)
     for name in ("validation-cases.json", "schema.sql", "fixtures.sql"):

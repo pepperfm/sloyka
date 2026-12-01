@@ -15,13 +15,16 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\text;
 
 require $_composer_autoload_path ?? dirname(__DIR__) . '/vendor/autoload.php';
 
-final class SetupCancelled extends ConsoleRuntimeException {}
+final class SetupCancelled extends ConsoleRuntimeException
+{
+}
 
 $app = new Application('Sloyka', InstalledVersions::getPrettyVersion('pepperfm/sloyka-installer') ?? 'dev');
 $command = new Command('new');
@@ -50,21 +53,29 @@ $command->setDescription('Create a new Sloyka application')
         $interactive = $input->isInteractive() && stream_isatty(STDIN) && stream_isatty(STDOUT);
         $affected = PHP_VERSION_ID >= 80600 && ltrim(InstalledVersions::getPrettyVersion('laravel/prompts') ?? '', 'v') === '0.3.28';
         $rich = $interactive && getenv('TERM') !== 'dumb' && $output->isDecorated();
-        if (!$interactive && (!$valid($name) || !isset($choices[$preset ?? '']) || !$input->getOption('yes'))) {
+        if (
+            !$interactive
+            && (!$valid($name) || !isset($choices[$preset ?? '']) || !$input->getOption('yes'))
+        ) {
             $style->error('Non-interactive mode requires name, --preset and --yes.');
             return 2;
         }
-        Prompt::cancelUsing(static function (): never { throw new SetupCancelled('Cancelled.'); });
-        // Prompts 0.3.28 renders correctly on PHP 8.6, but its terminal resize
-        // reflection call emits a deprecation on every redraw. Scope the workaround
-        // to the precise upstream diagnostic; do not modify vendor files.
+        Prompt::cancelUsing(static function (): never {
+            throw new \SetupCancelled('Cancelled.');
+        });
+        /* Prompts 0.3.28 renders correctly on PHP 8.6, but its terminal resize */
+        /* reflection call emits a deprecation on every redraw. Scope the workaround */
+        /* to the precise upstream diagnostic; do not modify vendor files. */
         $restoreHandler = false;
         if ($rich && $affected) {
-            $terminalFile = (new ReflectionClass(PromptsTerminal::class))->getFileName();
+            $terminalFile = (new \ReflectionClass(PromptsTerminal::class))->getFileName();
             $previousHandler = null;
             $previousHandler = set_error_handler(static function (int $severity, string $message, string $file, int $line) use ($terminalFile, &$previousHandler): bool {
-                if ($severity === E_DEPRECATED && $file === $terminalFile
-                    && $message === 'Calling ReflectionMethod::invoke() for static method Symfony\\Component\\Console\\Terminal::initDimensions() does not need an object parameter') {
+                if (
+                    $severity === E_DEPRECATED
+                    && $file === $terminalFile
+                    && $message === 'Calling ReflectionMethod::invoke() for static method Symfony\\Component\\Console\\Terminal::initDimensions() does not need an object parameter'
+                ) {
                     return true;
                 }
 
@@ -77,7 +88,9 @@ $command->setDescription('Create a new Sloyka application')
         try {
             foreach ([SIGINT, SIGTERM] as $signal) {
                 $previous[$signal] = pcntl_signal_get_handler($signal);
-                pcntl_signal($signal, static function (): never { throw new SetupCancelled('Cancelled.'); });
+                pcntl_signal($signal, static function (): never {
+                    throw new \SetupCancelled('Cancelled.');
+                });
             }
             $style->title('🥐 Sloyka');
             if ($interactive && $name === null) {
@@ -85,7 +98,7 @@ $command->setDescription('Create a new Sloyka application')
                     ? text(label: 'Project name', required: true, validate: static fn ($v) => $valid($v) ? null : 'Use a lowercase slug.')
                     : $style->ask('Project name', validator: static function ($v) use ($valid) {
                         if (!$valid($v)) {
-                            throw new InvalidArgumentException('Use a lowercase slug.');
+                            throw new \InvalidArgumentException('Use a lowercase slug.');
                         }
                         return $v;
                     });
@@ -125,15 +138,19 @@ $command->setDescription('Create a new Sloyka application')
                 'Install: ' . ($install ? 'yes' : 'no'),
                 'Database: ' . $db . ' (no database writes)',
             ]);
-            if ($interactive && !$input->getOption('yes') && !$ask('Create project?', true)) {
+            if (
+                $interactive
+                && !$input->getOption('yes')
+                && !$ask('Create project?', true)
+            ) {
                 return 130;
             }
             return (new Project())->create($name, $preset, $install, $git, $db, $output);
-        } catch (SetupCancelled) {
+        } catch (\SetupCancelled) {
             $style->warning('Cancelled.');
             return 130;
-        } catch (Throwable $error) {
-            $style->error($error instanceof RuntimeException ? $error->getMessage() : 'Installation failed. Inspect the incomplete staging directory.');
+        } catch (\Throwable $error) {
+            $style->error($error instanceof \RuntimeException ? $error->getMessage() : 'Installation failed. Inspect the incomplete staging directory.');
             return 1;
         } finally {
             foreach ($previous as $signal => $handler) {

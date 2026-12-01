@@ -10,14 +10,14 @@ use Framework\Database\DatabaseModule;
 
 require __DIR__ . '/vendor/autoload.php';
 
-final class ProbeFailure extends RuntimeException
+final class ProbeFailure extends \RuntimeException
 {
 }
 
 function verify(bool $condition, string $reason): void
 {
     if (!$condition) {
-        throw new ProbeFailure($reason);
+        throw new \ProbeFailure($reason);
     }
 }
 
@@ -26,7 +26,7 @@ function config(string $prefix = 'M4_DB_'): DatabaseConfig
     $read = static function (string $key) use ($prefix): string {
         $value = getenv($prefix . $key);
         if (!is_string($value) || $value === '') {
-            throw new RuntimeException('Owned endpoint required.');
+            throw new \RuntimeException('Owned endpoint required.');
         }
 
         return $value;
@@ -51,13 +51,13 @@ function checkIdentity(Connection $db, string $prefix): void
 
 try {
     foreach ([Application::class, DatabaseModule::class, Connection::class] as $class) {
-        $path = (new ReflectionClass($class))->getFileName();
+        $path = (new \ReflectionClass($class))->getFileName();
         verify($path !== false && str_starts_with($path, __DIR__ . '/vendor/'), 'Non-local consumer class.');
     }
     foreach (['Framework\\Http\\HttpModule', 'Framework\\Types\\ContractGenerator', 'Doctrine\\Migrations\\DependencyFactory'] as $class) {
         verify(!class_exists($class), 'Unexpected optional class.');
     }
-    $cold = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new LogicException('Config resolved.')));
+    $cold = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new \LogicException('Config resolved.')));
     $cold->declare();
     $cold->build()->get(ConnectionLifecycle::class)->close();
     $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): DatabaseConfig => config()))->build();
@@ -80,10 +80,10 @@ try {
     }
     verify(!$db->isConnected() && !$second->isConnected(), 'Connections not closed.');
     echo "Independent database consumer / lazy DI / nested rollback PASS\n";
-} catch (ProbeFailure $error) {
+} catch (\ProbeFailure $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
     exit(1);
-} catch (Throwable $error) {
+} catch (\Throwable $error) {
     fwrite(STDERR, 'Database consumer failed (' . $error::class . ') at line ' . $error->getLine() . PHP_EOL);
     exit(1);
 }

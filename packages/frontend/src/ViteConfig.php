@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Frontend;
 
-/** Явный production build root или доверенный локальный dev origin. */
+/* Явный production build root или доверенный локальный dev origin. */
 final readonly class ViteConfig
 {
     public function __construct(

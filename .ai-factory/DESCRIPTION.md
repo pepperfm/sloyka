@@ -32,3 +32,9 @@ M0 и M1 имеют раздельное evidence. M1: clean Core-only/HTTP inst
 M4: реализован optional DatabaseModule (native DBAL 4.6, PostgreSQL 17.12, explicit lifecycle), Tasks uses persistent DB and generated types. DB-only 10 runtime packages; Tasks 33 runtime / 26 dev, Core/HTTP/Frontend-only 5/21/22 unchanged. Migrations dev-only. Три независимых A2 приложения и A3–A5 воспроизводимый replay; все функциональные и security checks отдельных опытов зелёные. M4 20/20, strict дважды PASS 30.11.2026; M4 закрыт. [API](../docs/m4-database.md), [evaluation](../research/evaluation.md). Milestone A: NARROW (30.11.2026), пробное локальное приложение без автоматического расширения scope. Личный DX ещё не оценён; M5 не начинать без нового решения.
 
 Название Sloyka / Слойка согласовано; M4.1 installer и public experimental release одобрены по scope, лицензия и release layout требуют решения. См. [план M4.1](plans/m4-1-sloyka-installer.md). Пока пакеты не опубликованы.
+
+M4.2 (NARROW, в реализации): [ADR 0008](../docs/adr/0008-application-architecture.md), [план](plans/m4-2-application-architecture-dx.md). Consumer MVC convention (App\\ → app/, Vue resources/), optional Models/Services/Repositories/DTO, explicit composition, clean starters, Bake generators, local diagnostics; без ORM и логирования. Низкоуровневые packages ^8.5, console/installer/starters ^8.6; root Composer platform 8.5.0. Новые starter/CLI API пока не реализованы.
+
+PHP style M4.2: FQN глобальных классов, block comments, PHPDoc only types/contracts, multiline complex guards, concat spaces; PHP-CS-Fixer + local token rules for comments/global scripts, review for semantic guard ordering. Frozen examples/tasks и research исключены.
+
+M4.2 Tasks 1–4 выполнены, review pending: ADR 0008 composition spike, PHP style и baseline checks. M4.2 progress 4/20; starter migration/CLI/diagnostics не начинались.

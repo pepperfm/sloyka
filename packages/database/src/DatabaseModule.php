@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Database;
 
-use Closure;
 use Doctrine\DBAL\Connection;
 use Framework\Core\Module;
 use Framework\Core\Registration;
@@ -13,8 +12,8 @@ use function DI\factory;
 
 final readonly class DatabaseModule implements Module
 {
-    /** @param Closure(): DatabaseConfig $config */
-    public function __construct(private Closure $config)
+    /** @param \Closure(): DatabaseConfig $config */
+    public function __construct(private \Closure $config)
     {
     }
 

@@ -11,8 +11,6 @@ use Framework\Database\ConnectionLifecycle;
 use Framework\Database\DatabaseConfig;
 use Framework\Database\DatabaseModule;
 use Framework\Tests\Fixtures\Core\TestModule;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -64,10 +62,10 @@ final class DatabaseTest extends TestCase
 
     public function testClosingColdGraphDoesNotResolveConfiguration(): void
     {
-        $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new LogicException('Config accessed.')))->build();
+        $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new \LogicException('Config accessed.')))->build();
         $app->get(ConnectionLifecycle::class)->close();
         $app->get(ConnectionLifecycle::class)->close();
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Database operation is closed.');
         $app->get(ConnectionLifecycle::class)->connection();
     }
@@ -75,20 +73,20 @@ final class DatabaseTest extends TestCase
     public function testDuplicateModuleRejected(): void
     {
         $module = new DatabaseModule(fn (): DatabaseConfig => $this->config());
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         Application::configure(__DIR__)->with($module, $module)->declare();
     }
 
     public function testOverrideConnectionRejected(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         Application::configure(__DIR__)->with(new DatabaseModule(fn (): DatabaseConfig => $this->config()))
             ->override(Connection::class, 'database', value(null))->declare();
     }
 
     public function testDuplicateBindingRejected(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         Application::configure(__DIR__)->with(
             new DatabaseModule(fn (): DatabaseConfig => $this->config()),
             new TestModule('collision', ['database'], static fn (Registration $r) => $r->define(Connection::class, value(null))),
@@ -117,10 +115,10 @@ final class DatabaseTest extends TestCase
     {
         $params = array_replace(['database' => 'fixture', 'user' => 'fixture_user', 'password' => 'fixture-secret'], $overrides);
         try {
-            // Intentionally exercise the constructor's input boundary.
+            /* Intentionally exercise the constructor's input boundary. */
             new DatabaseConfig(...$params);
             self::fail('Invalid configuration accepted.');
-        } catch (InvalidArgumentException $error) {
+        } catch (\InvalidArgumentException $error) {
             self::assertStringNotContainsString('fixture-secret', $error->getMessage());
         }
     }

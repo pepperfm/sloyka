@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Framework\Tests\Contract\Types;
 
 use Framework\Types\ExportSelection;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +41,7 @@ final class ExportSelectionTest extends TestCase
     #[DataProvider('invalidSelections')]
     public function testRejectsInvalidConfiguration(array $types, array $routes, array $pages): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         new ExportSelection($types, $routes, $pages);
     }
 

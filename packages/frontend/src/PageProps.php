@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Frontend;
 
-/** Явный контракт экспорта публичных props. */
+/* Явный контракт экспорта публичных props. */
 interface PageProps
 {
     /** @return array<string, mixed> */

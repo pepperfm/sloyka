@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App;
 
-use Closure;
 use Framework\Http\ErrorMapper;
 use Framework\Http\Middleware;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Прикладной JS-safe диапазон до преобразования аргументов маршрута. */
+/* Прикладной JS-safe диапазон до преобразования аргументов маршрута. */
 final class TaskId implements Middleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         $id = $request->attributes->get('id');
-        if (!is_string($id) || preg_match('/^[1-9][0-9]*$/D', $id) !== 1
-            || strlen($id) > 16 || (strlen($id) === 16 && strcmp($id, '9007199254740991') > 0)
+        if (
+            !is_string($id)
+            || strlen($id) > 16
+            || preg_match('/^[1-9][0-9]*$/D', $id) !== 1
+            || (strlen($id) === 16 && strcmp($id, '9007199254740991') > 0)
         ) {
             return ErrorMapper::response(404);
         }

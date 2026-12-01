@@ -6,7 +6,7 @@ namespace App;
 
 use Framework\Frontend\PageProps;
 
-/** Публичный контракт страницы Tasks/Show. */
+/* Публичный контракт страницы Tasks/Show. */
 final readonly class ShowProps implements PageProps
 {
     public function __construct(public TaskData $task)

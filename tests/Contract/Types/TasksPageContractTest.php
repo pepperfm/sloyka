@@ -9,7 +9,6 @@ use Example\Tasks\ShowProps;
 use Example\Tasks\TaskData;
 use Framework\Frontend\Page;
 use Framework\Frontend\PageRegistry;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class TasksPageContractTest extends TestCase
@@ -37,7 +36,7 @@ final class TasksPageContractTest extends TestCase
 
     public function testUnsafeIntegerCannotEnterTypedPageSnapshot(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsafe JavaScript integer.');
         Page::render('Tasks/Show', new ShowProps(new TaskData(9007199254740992, 'Task', '2026-01-01T00:00:00Z')));
     }

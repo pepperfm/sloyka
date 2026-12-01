@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Contract\Frontend;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Frontend\FrontendModule;
 use Framework\Frontend\InertiaRenderer;
@@ -16,9 +15,7 @@ use Framework\Http\HttpEntrypoint;
 use Framework\Http\HttpModule;
 use Framework\Http\RequestTransport;
 use Framework\Routing\RoutingModule;
-use LogicException;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -85,7 +82,7 @@ final class RendererTest extends TestCase
     public function testFullFallbackAndVaryComposition(): void
     {
         $app = Application::configure(__DIR__)->with(
-            new HttpModule(middleware: [static function (Request $request, Closure $next): Response {
+            new HttpModule(middleware: [static function (Request $request, \Closure $next): Response {
                 $response = $next($request);
                 $response->setVary($request->headers->has('X-Test-Wildcard') ? '*' : 'Accept-Encoding', false);
                 return $response;
@@ -118,14 +115,14 @@ final class RendererTest extends TestCase
     public function testRejectsPostOnlyRedirect(): void
     {
         $app = $this->application(new ViteConfig('/missing'));
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $app->get(PageRedirect::class)->toRoute('create');
     }
 
     public function testRejectsFragmentRedirect(): void
     {
         $app = $this->application(new ViteConfig('/missing'));
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $app->get(PageRedirect::class)->toRoute('tasks', ['_fragment' => 'fragment']);
     }
 
@@ -138,9 +135,9 @@ final class RendererTest extends TestCase
                 new FrontendModule(__DIR__ . '/../../Fixtures/Frontend/pages.php', new ViteConfig('/missing')),
             );
             try {
-                $builder->override($binding, 'frontend', value(new stdClass()))->declare();
+                $builder->override($binding, 'frontend', value(new \stdClass()))->declare();
                 self::fail('Sealed binding was overwritten.');
-            } catch (LogicException $error) {
+            } catch (\LogicException $error) {
                 self::assertStringContainsString('not overridable', $error->getMessage());
             }
         }
@@ -149,7 +146,7 @@ final class RendererTest extends TestCase
     public function testVersionNegotiationUsesOriginalTransport(): void
     {
         $app = Application::configure(__DIR__)->with(
-            new HttpModule(middleware: [static function (Request $request, Closure $next): Response {
+            new HttpModule(middleware: [static function (Request $request, \Closure $next): Response {
                 $request->setMethod($request->isMethod('GET') ? 'HEAD' : 'GET');
                 return $next($request);
             }]),
@@ -171,7 +168,7 @@ final class RendererTest extends TestCase
     public function testVersionConflictUsesOriginalHeadersAndOrigin(): void
     {
         $app = Application::configure(__DIR__)->with(
-            new HttpModule(['localhost', '127.0.0.1'], middleware: [static function (Request $request, Closure $next): Response {
+            new HttpModule(['localhost', '127.0.0.1'], middleware: [static function (Request $request, \Closure $next): Response {
                 $request->headers->set('X-Inertia', 'false');
                 $request->headers->set('X-Inertia-Version', 'dev');
                 $request->headers->set('Host', '127.0.0.1');
@@ -196,9 +193,9 @@ final class RendererTest extends TestCase
         $transport = $app->get(RequestTransport::class);
         foreach (['/tasks' => 200, '/missing' => 404, '/bad' => 500, '/show' => 500] as $path => $status) {
             $request = Request::create('https://localhost' . $path);
-            // Reuse the same Request to prove cleanup, not only weak-key collection.
+            /* Reuse the same Request to prove cleanup, not only weak-key collection. */
             for ($attempt = 0; $attempt < 2; ++$attempt) {
-                $response = $entry->handle($request, static function (Request $current, Closure $next) use ($transport, $path): Response {
+                $response = $entry->handle($request, static function (Request $current, \Closure $next) use ($transport, $path): Response {
                     $copy = $transport->original($current);
                     $copy->setMethod('POST');
                     $copy->headers->set('Host', 'untrusted.test');
@@ -206,7 +203,7 @@ final class RendererTest extends TestCase
                     self::assertSame('GET', $original->getMethod());
                     self::assertSame('https://localhost', $original->getSchemeAndHttpHost());
                     if ($path === '/show') {
-                        throw new LogicException('Boundary fixture failure.');
+                        throw new \LogicException('Boundary fixture failure.');
                     }
                     return $next($current);
                 });
@@ -214,7 +211,7 @@ final class RendererTest extends TestCase
                 try {
                     $transport->original($request);
                     self::fail('Transport snapshot leaked after request.');
-                } catch (LogicException $error) {
+                } catch (\LogicException $error) {
                     self::assertSame('No active HTTP transport.', $error->getMessage());
                 }
             }

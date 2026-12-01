@@ -14,7 +14,7 @@ use Framework\Routing\RoutingModule;
 use Framework\Session\SessionConfig;
 use Framework\Session\SessionModule;
 
-/** Общая декларативная композиция HTTP и dev tooling, без чтения окружения. */
+/* Общая декларативная композиция HTTP и dev tooling, без чтения окружения. */
 final class TaskApplication
 {
     public static function configure(string $root, ?string $storage = null, ?string $devOrigin = null): ApplicationBuilder

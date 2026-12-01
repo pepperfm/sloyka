@@ -9,8 +9,6 @@ use Framework\Frontend\PageRedirect;
 use Framework\Frontend\PageResult;
 use Framework\Http\ErrorMapper;
 use Framework\Session\FlashErrors;
-use JsonException;
-use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -71,10 +69,10 @@ final readonly class TaskController
         }
         try {
             $raw = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
+        } catch (\JsonException) {
             return ErrorMapper::response(400);
         }
 
-        return $raw instanceof stdClass ? get_object_vars($raw) : ErrorMapper::response(400);
+        return $raw instanceof \stdClass ? get_object_vars($raw) : ErrorMapper::response(400);
     }
 }

@@ -30,7 +30,7 @@ HttpEntrypoint::serve(static function (): Application {
         http_response_code(201);
     }
     if (!str_starts_with($path, '/handler-') && str_ends_with($path, '-failure')) {
-        throw new RuntimeException('private exception');
+        throw new \RuntimeException('private exception');
     }
 
     return Application::configure(__DIR__)->with(new HttpModule(['localhost']), new TestModule('kernel', ['http'], static function (Registration $r): void {
@@ -40,12 +40,12 @@ HttpEntrypoint::serve(static function (): Application {
                 if ($request->getPathInfo() === '/handler-headers-failure') {
                     header('X-Private-Detail: private-marker');
                     setcookie('pending', 'private-value');
-                    throw new RuntimeException('private exception');
+                    throw new \RuntimeException('private exception');
                 }
                 if ($request->getPathInfo() === '/handler-flush-failure') {
                     echo 'private output';
                     ob_flush();
-                    throw new RuntimeException('private exception');
+                    throw new \RuntimeException('private exception');
                 }
 
                 $response = new Response('normal', 200, ['X-Native-Response' => 'present']);

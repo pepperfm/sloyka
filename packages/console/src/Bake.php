@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Console;
 
-use RuntimeException;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
@@ -14,12 +13,12 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 
-/** Local application console. The application decides which optional commands to register. */
+/* Local application console. The application decides which optional commands to register. */
 final class Bake
 {
     public static function application(string $root, bool $vue = false): Application
     {
-        $root = realpath($root) ?: throw new RuntimeException('Invalid application root.');
+        $root = realpath($root) ?: throw new \RuntimeException('Invalid application root.');
         $app = new Application('Sloyka Bake', '0.1.0');
 
         $app->addCommand((new Command('serve'))
@@ -41,7 +40,7 @@ final class Bake
                 }
                 $vitePort = self::port($input->getOption('vite-port'));
                 if ($port === $vitePort) {
-                    throw new RuntimeException('PHP and Vite ports must differ.');
+                    throw new \RuntimeException('PHP and Vite ports must differ.');
                 }
                 if (!is_file($root . '/node_modules/vite/bin/vite.js')) {
                     $output->writeln('<error>Run bun install first.</error>');
@@ -68,7 +67,7 @@ final class Bake
     {
         $port = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1024, 'max_range' => 65535]]);
         if ($port === false) {
-            throw new RuntimeException('Invalid loopback port.');
+            throw new \RuntimeException('Invalid loopback port.');
         }
 
         return $port;
@@ -90,7 +89,9 @@ final class Bake
             ->setDescription('Generate TypeScript contracts')
             ->addOption('check', null, InputOption::VALUE_NONE, 'Check without writing')
             ->setCode(static fn (InputInterface $input): int => self::execute(
-                $root, PHP_BINARY, ['bin/types-generate', ...($input->getOption('check') ? ['--check'] : [])],
+                $root,
+                PHP_BINARY,
+                ['bin/types-generate', ...($input->getOption('check') ? ['--check'] : [])],
             )));
 
         $app->addCommand((new Command('migrate'))
@@ -98,8 +99,11 @@ final class Bake
             ->addArgument('version', InputArgument::OPTIONAL, 'Target migration version', 'latest')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Preview migrations')
             ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root): int {
-                if (!$input->getOption('dry-run') && $input->isInteractive()
-                    && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Apply database migrations? [y/N] ', false))) {
+                if (
+                    !$input->getOption('dry-run')
+                    && $input->isInteractive()
+                    && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Apply database migrations? [y/N] ', false))
+                ) {
                     return 130;
                 }
                 return self::execute($root, PHP_BINARY, [
@@ -112,8 +116,11 @@ final class Bake
             $app->addCommand((new Command($name))
                 ->setDescription($name === 'migrate:status' ? 'Show migration status' : 'Initialize migration metadata')
                 ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $native): int {
-                    if ($native === 'migrations:sync-metadata-storage' && $input->isInteractive()
-                        && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Initialize migration metadata? [y/N] ', false))) {
+                    if (
+                        $native === 'migrations:sync-metadata-storage'
+                        && $input->isInteractive()
+                        && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Initialize migration metadata? [y/N] ', false))
+                    ) {
                         return 130;
                     }
                     return self::execute($root, PHP_BINARY, ['bin/migrate', $native, '--no-interaction']);
@@ -128,18 +135,27 @@ final class Bake
                 continue;
             }
             $path = realpath($directory . '/' . $name);
-            if ($path !== false && is_file($path) && is_executable($path)) {
+            if (
+                $path !== false
+                && is_file($path)
+                && is_executable($path)
+            ) {
                 return $path;
             }
         }
-        throw new RuntimeException('Executable required: ' . $name);
+        throw new \RuntimeException('Executable required: ' . $name);
     }
 
-    /** Replace the CLI process so signals and exit status belong to the actual command. */
+    /**
+     * Replace the CLI process so signals and exit status belong to the actual command.
+     *
+     * @param list<string> $args
+     * @param array<string, string>|null $env
+     */
     private static function execute(string $root, string $executable, array $args, ?array $env = null): int
     {
         if (!chdir($root)) {
-            throw new RuntimeException('Cannot enter application directory.');
+            throw new \RuntimeException('Cannot enter application directory.');
         }
         pcntl_exec($executable, $args, $env ?? getenv());
         return 127;

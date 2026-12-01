@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Framework\Tests\Unit\Routing;
 
 use Framework\Routing\Router;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,7 +23,7 @@ final class RouterTest extends TestCase
     {
         $router = new Router();
         $router->get($path, static fn () => null)->name('example');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 
@@ -37,7 +35,7 @@ final class RouterTest extends TestCase
         $registry = $router->freeze();
         self::assertSame(['one', 'two'], array_column($registry->metadata(), 'name'));
         self::assertSame(['Unknown\Controller', 'show'], $registry->get('one')->handler);
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $first->middleware('Late');
     }
 
@@ -45,7 +43,7 @@ final class RouterTest extends TestCase
     {
         $router = new Router();
         $router->freeze();
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $router->get('/', static fn () => null);
     }
 
@@ -54,7 +52,7 @@ final class RouterTest extends TestCase
         $router = new Router();
         $router->get('/a', static fn () => null)->name('same');
         $router->post('/b', static fn () => null)->name('same');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 
@@ -63,7 +61,7 @@ final class RouterTest extends TestCase
         $router = new Router();
         $router->get('/a', static fn () => null)->name('one');
         $router->get('/a', static fn () => null)->name('two');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 
@@ -71,7 +69,7 @@ final class RouterTest extends TestCase
     {
         $router = new Router();
         $router->get('/', static fn () => null);
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 
@@ -79,7 +77,7 @@ final class RouterTest extends TestCase
     {
         $router = new Router();
         $router->get('/{id}', static fn () => null)->name('example')->where('missing', '[0-9]+');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 
@@ -87,7 +85,7 @@ final class RouterTest extends TestCase
     {
         $router = new Router();
         $router->get('/{id}', static fn () => null)->name('example')->where('id', '[');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $router->freeze();
     }
 }

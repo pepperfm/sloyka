@@ -18,14 +18,14 @@ require dirname(__DIR__, 3) . '/vendor/autoload.php';
 function checkState(bool $condition, string $message): void
 {
     if (!$condition) {
-        throw new RuntimeException($message);
+        throw new \RuntimeException($message);
     }
 }
 
-$storage = $argv[1] ?? throw new LogicException('Expected disposable session directory.');
+$storage = $argv[1] ?? throw new \LogicException('Expected disposable session directory.');
 $public = dirname(__DIR__, 3) . '/examples/tasks/public';
 $app = Application::configure(__DIR__)->with(
-    new HttpModule(middleware: [static function (Request $request, Closure $next): Response {
+    new HttpModule(middleware: [static function (Request $request, \Closure $next): Response {
         $response = $next($request);
         if ($request->headers->has('X-Test-Replace-Body')) {
             $response->setContent('{"replacement":true}');
@@ -62,7 +62,7 @@ $assertRestored = static function () use ($stack, $ini, $handler): void {
 $request = static function (array &$jar, string $path = '/state', string $method = 'GET', int $expected = 200, array $headers = [], string $body = '') use ($entry, $boundary, $assertRestored, $stack): Response {
     $q = Request::create('https://localhost' . $path, $method, cookies: $jar, content: $body);
     $q->headers->add($headers);
-    $response = $entry->handle($q, static function (Request $current, Closure $next) use ($boundary, $stack): Response {
+    $response = $entry->handle($q, static function (Request $current, \Closure $next) use ($boundary, $stack): Response {
         checkState($stack->getCurrentRequest() === null, 'Stack is not empty at boundary.');
         return $boundary->handle($current, static function (Request $current) use ($next, $stack): Response {
             checkState($current->hasSession(true) && $current->getSession()->isStarted(), 'Missing active request session.');
@@ -78,7 +78,7 @@ $request = static function (array &$jar, string $path = '/state', string $method
         $cookie = $cookies[0];
         $id = $cookie->getValue();
         if (!is_string($id)) {
-            throw new LogicException('Missing cookie ID.');
+            throw new \LogicException('Missing cookie ID.');
         }
         checkState($cookie->isSecure() && $cookie->isHttpOnly() && $cookie->getSameSite() === 'lax', 'Unsafe cookie.');
         $jar['TASKSID'] = $id;
@@ -94,12 +94,12 @@ function state(Response $response): array
 {
     $data = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
     if (!is_array($data) || !is_int($data['count'] ?? null) || !is_string($data['csrf'] ?? null) || !is_array($data['errors'] ?? null)) {
-        throw new LogicException('Unexpected fixture state.');
+        throw new \LogicException('Unexpected fixture state.');
     }
     $errors = [];
     foreach ($data['errors'] as $field => $message) {
         if (!is_string($field) || !is_string($message)) {
-            throw new LogicException('Unexpected fixture errors.');
+            throw new \LogicException('Unexpected fixture errors.');
         }
         $errors[$field] = $message;
     }
@@ -127,19 +127,19 @@ try {
     checkState(state($request($a, headers: ['Purpose' => 'prefetch']))['errors'] === ['title' => 'required'], 'Flash lost on failure.');
     checkState(state($request($a))['count'] === 1, '500 mutation was committed.');
     checkState(state($request($a))['errors'] === [], 'Flash consumed twice.');
-    // Native files writes are not transactional: a failed serialization may reset its own data.
+    /* Native files writes are not transactional: a failed serialization may reset its own data. */
     $c = [];
     $third = state($request($c));
     $thirdToken = ['X-CSRF-Token' => $third['csrf']];
     $request($c, '/increment', 'POST', 204, $thirdToken);
     $request($c, '/increment', 'POST', 204, $thirdToken);
     $request($c, '/save-fail', 'GET', 500);
-    // PHP detects the corrupt native file on the next read, fails closed, then resets it.
+    /* PHP detects the corrupt native file on the next read, fails closed, then resets it. */
     $request($c, expected: 500);
     $recovered = state($request($c));
     checkState($recovered['count'] === 0, 'Failed client did not reset its damaged state.');
     checkState(state($request($a))['count'] === 1 && state($request($b))['count'] === 0, 'Save failure affected other clients.');
-    $old = $a['TASKSID'] ?? throw new LogicException('Missing ID.');
+    $old = $a['TASKSID'] ?? throw new \LogicException('Missing ID.');
     $request($a, '/expire', 'POST', 204, $token);
     $new = state($request($a));
     checkState($new['count'] === 0 && $a['TASKSID'] !== $old, 'Expiry did not rotate.');

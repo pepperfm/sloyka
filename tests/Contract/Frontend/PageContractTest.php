@@ -7,8 +7,6 @@ namespace Framework\Tests\Contract\Frontend;
 use Framework\Frontend\Page;
 use Framework\Tests\Fixtures\Frontend\ExampleProps;
 use Framework\Frontend\PageRegistry;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,7 +32,7 @@ final class PageContractTest extends TestCase
             ['component' => 'Tasks/Show', 'propsClass' => null],
             ['component' => 'Tasks/Index', 'propsClass' => ExampleProps::class],
         ], $registry->metadata());
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $registry->add('Late');
     }
 
@@ -57,13 +55,13 @@ final class PageContractTest extends TestCase
     #[DataProvider('invalidValues')]
     public function testRejectsUnsupportedProps(mixed $value): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         Page::render('Tasks/Show', ['value' => $value]);
     }
 
     public function testReservedPropsCannotBeSupplied(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         Page::render('Tasks/Show', ['errors' => []]);
     }
 
@@ -71,7 +69,7 @@ final class PageContractTest extends TestCase
     {
         $registry = new PageRegistry();
         $registry->add('Tasks/Show');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $registry->add('Tasks/Show');
     }
 }

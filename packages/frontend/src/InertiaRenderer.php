@@ -6,7 +6,6 @@ namespace Framework\Frontend;
 
 use Framework\Http\RequestTransport;
 use Framework\Http\ResultResolver;
-use LogicException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,19 +33,27 @@ final readonly class InertiaRenderer implements ResultResolver
         $this->registry->assertPage($result);
         $request = $this->transport->original($request);
         $url = $request->getRequestUri();
-        if (!str_starts_with($url, '/') || str_starts_with($url, '//') || preg_match('/[\\\\\\x00-\\x20\\x7f]/', $url) === 1) {
-            throw new LogicException('Unsafe page URL.');
+        if (
+            !str_starts_with($url, '/')
+            || str_starts_with($url, '//')
+            || preg_match('/[\\\\\\x00-\\x20\\x7f]/', $url) === 1
+        ) {
+            throw new \LogicException('Unsafe page URL.');
         }
         $assets = $this->vite->resolve();
         $inertia = in_array(strtolower(trim($request->headers->get('X-Inertia') ?? '')), ['true', '1'], true);
         $headers = ['Vary' => 'X-Inertia', 'Cache-Control' => 'private, no-store'];
-        if ($inertia && $request->isMethod('GET') && ($request->headers->get('X-Inertia-Version') ?? '') !== $assets->version) {
+        if (
+            $inertia
+            && $request->isMethod('GET')
+            && ($request->headers->get('X-Inertia-Version') ?? '') !== $assets->version
+        ) {
             return new Response('', 409, $headers + [
                 'X-Inertia-Location' => $request->getSchemeAndHttpHost() . $url,
                 'X-Inertia-Version' => $assets->version,
             ]);
         }
-        // Full page fallback for partial/prefetch headers; no partial prop semantics.
+        /* Full page fallback for partial/prefetch headers; no partial prop semantics. */
         $shared = ['errors' => (object) $errors];
         if ($csrf !== null) {
             $shared['csrf'] = $csrf;

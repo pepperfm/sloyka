@@ -18,6 +18,22 @@ class GateTest(unittest.TestCase):
         self.root.mkdir()
         GATE["copy_source"](self.root)
 
+    def test_isolated_copy_includes_formatter_dependencies_and_installer(self):
+        for name in (
+            "tooling/php-style/BlockCommentsFixer.php",
+            "tooling/php-style/GlobalScriptClassesFixer.php",
+            "installer/bin/sloyka",
+            "installer/templates/http/bake",
+            "installer/templates/vue/config/database.local.example.php",
+            "installer/templates/vue/bin/types-generate",
+        ):
+            with self.subTest(path=name):
+                self.assertTrue((self.root / name).is_file(), name)
+                self.assertEqual((self.root / name).read_bytes(), (GATE["ROOT"] / name).read_bytes())
+        self.assertFalse((self.root / "installer/vendor").exists())
+        self.assertFalse((self.root / "installer/templates/vue/node_modules").exists())
+        self.assertFalse((self.root / "installer/templates/vue/config/database.local.php").exists())
+
     def verify_paths(self, consumer):
         GATE["verify_manifest_paths"](self.root / consumer, self.root)
 

@@ -10,6 +10,7 @@
 - [x] M4 — PostgreSQL и сравнение DX по локальному однопользовательскому профилю A.
 - [x] Milestone A — NARROW (30.11.2026): пользователь выбрал пробное локальное приложение.
 - [ ] M4.1 — Sloyka: installer, starter и первая публичная экспериментальная дистрибуция (NARROW). [План](plans/m4-1-sloyka-installer.md).
+- [ ] M4.2 — Application Architecture & Developer Experience (NARROW). [План](plans/m4-2-application-architecture-dx.md).
 - [ ] M5 — многопользовательский сценарий и безопасность (после Milestone A).
 - [ ] M6 — Console/Queue/SSR и другие расширения по потребности; профиль B после auth/ownership и очереди.
 - [ ] M7 — модульная дистрибуция, CI, лицензирование и production gate.

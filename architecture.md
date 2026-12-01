@@ -332,6 +332,10 @@ framework/
 
 Имя vendor, namespace, формат публикации и лицензия пока открыты. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
 
+### 10.1. Прикладная архитектура M4.2
+
+[ADR 0008](docs/adr/0008-application-architecture.md) фиксирует consumer layout: App\\ → app/, app/Http/Controllers, опциональные Middleware/Models/Services/Repositories/DTO, bootstrap/app.php, config/, routes/web.php; Vue — resources/js/Pages и resources/css, явные routes/pages.php и typed exports. Это MVC-конвенция приложения, не переписывание packages/*/src. Не создавать пустые слои, ORM или автосканирование. HTTP остаётся PHP-only, Vue preset сохраняет DB/session capabilities без обязательной БД для Welcome. Реализация новых starters — последующие задачи M4.2.
+
 ## 11. Инструментарий и диагностика
 
 Единая CLI-точка входа опциональна для Core. На этапе 1 диагностика доступна через тестируемый API; на этапе 3 php bin/types-generate вызывает сервис генерации без Console; на этапе 6 Symfony Console регистрирует routes:list, modules:list и types:generate через существующие сервисы, без второй реализации. Позже dev/build/test при доказанной пользе. Не создавать второй package manager или собственный process supervisor.

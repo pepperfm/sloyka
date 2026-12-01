@@ -15,5 +15,5 @@ return static function (Router $router): void {
     $router->get('/raw', static fn (): Response => new Response('raw', headers: ['X-Raw' => 'yes']))->name('raw');
     $router->get('/json', static fn (): JsonResponse => new JsonResponse(['raw' => true]))->name('json');
     $router->post('/redirect', static fn (): RedirectResponse => new RedirectResponse('/raw', 303))->name('redirect');
-    $router->get('/short', static fn (): string => 'fail')->name('short')->middleware(static fn (Request $request, Closure $next): Response => new Response('short', 202));
+    $router->get('/short', static fn (): string => 'fail')->name('short')->middleware(static fn (Request $request, \Closure $next): Response => new Response('short', 202));
 };

@@ -8,8 +8,6 @@ use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Core\Module;
 use Framework\Tests\Fixtures\Core\TestModule;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +42,7 @@ final class ModuleRegistryTest extends TestCase
         $module->method('id')->willReturn('invalid');
         $module->method('dependencies')->willReturn([123]);
         $module->expects(self::never())->method('register');
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid dependency of module: invalid');
         Application::configure(__DIR__)->with($module)->declare();
     }
@@ -52,13 +50,13 @@ final class ModuleRegistryTest extends TestCase
     /** @return iterable<string, array{list<array{string, list<string>}>, class-string<\Throwable>, string}> */
     public static function invalidGraphs(): iterable
     {
-        yield 'duplicate' => [[['a', []], ['a', []]], LogicException::class, 'Duplicate module: a'];
-        yield 'missing' => [[['a', ['b']]], LogicException::class, 'a -> b'];
-        yield 'self' => [[['a', ['a']]], LogicException::class, 'a -> a'];
-        yield 'repeat' => [[['a', ['b', 'b']], ['b', []]], LogicException::class, 'a -> b'];
-        yield 'cycle' => [[['a', ['b']], ['b', ['c']], ['c', ['a']]], LogicException::class, 'a -> b -> c -> a'];
-        yield 'empty id' => [[[' ', []]], InvalidArgumentException::class, 'Invalid module id'];
-        yield 'empty dependency' => [[['a', ['']]], InvalidArgumentException::class, 'Invalid dependency'];
+        yield 'duplicate' => [[['a', []], ['a', []]], \LogicException::class, 'Duplicate module: a'];
+        yield 'missing' => [[['a', ['b']]], \LogicException::class, 'a -> b'];
+        yield 'self' => [[['a', ['a']]], \LogicException::class, 'a -> a'];
+        yield 'repeat' => [[['a', ['b', 'b']], ['b', []]], \LogicException::class, 'a -> b'];
+        yield 'cycle' => [[['a', ['b']], ['b', ['c']], ['c', ['a']]], \LogicException::class, 'a -> b -> c -> a'];
+        yield 'empty id' => [[[' ', []]], \InvalidArgumentException::class, 'Invalid module id'];
+        yield 'empty dependency' => [[['a', ['']]], \InvalidArgumentException::class, 'Invalid dependency'];
     }
 
     /** @param list<array{string, list<string>}> $graph

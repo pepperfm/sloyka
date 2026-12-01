@@ -9,7 +9,7 @@ $example = dirname(__DIR__, 3) . '/examples/minimal-http';
 if (($_SERVER['REQUEST_URI'] ?? '') === '/__test/failure') {
     require $example . '/vendor/autoload.php';
     HttpEntrypoint::serve(static function (): Application {
-        throw new RuntimeException('private example bootstrap detail');
+        throw new \RuntimeException('private example bootstrap detail');
     });
 
     return;

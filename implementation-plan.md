@@ -175,6 +175,10 @@
 
 **Решение 30.11.2026: NARROW (закрыто).** Пользователь предварительно выбирает ограниченное продолжение и пробует фреймворк в новом локальном приложении. Технический gate пройден; субъективная польза/скорость ещё не измерены. Это не GO на M5. Новые возможности только по конкретной прикладной потребности, без миграции действующих проектов и production claims. Возврат к M5–M7 требует отдельного решения по результатам реального использования. См. [evaluation](research/evaluation.md) и [создание локального приложения](docs/new-project.md).
 
+### 7.3. M4.2 — Application Architecture & Developer Experience
+
+Ограниченное продолжение NARROW: [план M4.2](.ai-factory/plans/m4-2-application-architecture-dx.md), [ADR 0008](docs/adr/0008-application-architecture.md). Consumer MVC-layout, явная композиция и config, чистые HTTP/Vue starters, Bake generators, безопасная local-only exception diagnostics, PHP style и документация. Не запускать M5 и не публиковать пакеты. Приёмка: независимые ZIP installs, DB-free Welcome/typegen, сохранённый Tasks regression, optional graphs и production error boundaries. Статус: в реализации, не PASS.
+
 ## 8. Этап 5 — сессии, авторизация и безопасность
 
 **Зависит от:** Milestone A и отдельного решения продолжать.

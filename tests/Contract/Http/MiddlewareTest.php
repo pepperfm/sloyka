@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Contract\Http;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Http\HttpEntrypoint;
@@ -12,8 +11,6 @@ use Framework\Http\HttpModule;
 use Framework\Http\Middleware;
 use Framework\Routing\RoutingModule;
 use Framework\Tests\Fixtures\Core\TestModule;
-use LogicException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -25,8 +22,8 @@ final class PipelineTrace
 {
     /** @var list<string> */
     public array $events = [];
-    /** @var Closure(Request): Response|null */
-    public ?Closure $savedNext = null;
+    /** @var \Closure(Request): Response|null */
+    public ?\Closure $savedNext = null;
 }
 
 final readonly class PipelineController
@@ -39,7 +36,7 @@ final readonly class PipelineController
     public function show(int $id, Request $request, RequestStack $stack): Response
     {
         if ($stack->getCurrentRequest() !== $request) {
-            throw new LogicException('Request stack not active.');
+            throw new \LogicException('Request stack not active.');
         }
         $this->trace->events[] = 'handler';
 
@@ -60,10 +57,10 @@ final readonly class RouteTraceMiddleware implements Middleware
         $trace->events[] = 'route.new';
     }
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         if ($this->stack->getCurrentRequest() !== null || !$request->attributes->has('_route')) {
-            throw new LogicException('Wrong route middleware stage.');
+            throw new \LogicException('Wrong route middleware stage.');
         }
         $this->trace->events[] = 'route.in';
         try {
@@ -86,7 +83,7 @@ final readonly class LateMiddleware implements Middleware
         $trace->events[] = 'late.new';
     }
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         return $next($request);
     }
@@ -94,7 +91,7 @@ final readonly class LateMiddleware implements Middleware
 
 final class MiddlewareTest extends TestCase
 {
-    /** @param list<Closure|string> $middleware */
+    /** @param list<\Closure|string> $middleware */
     private function app(PipelineTrace $trace, array $middleware): Application
     {
         return Application::configure(__DIR__)->with(
@@ -106,13 +103,13 @@ final class MiddlewareTest extends TestCase
         )->build();
     }
 
-    /** @return Closure(Request, Closure(Request): Response): Response */
-    private function globalTrace(PipelineTrace $trace): Closure
+    /** @return \Closure(Request, \Closure(Request): Response): Response */
+    private function globalTrace(PipelineTrace $trace): \Closure
     {
-        return static function (Request $request, Closure $next) use ($trace): Response {
+        return static function (Request $request, \Closure $next) use ($trace): Response {
             $trace->events[] = 'global.in';
             if ($request->attributes->has('_route')) {
-                throw new LogicException('Matching ran too early.');
+                throw new \LogicException('Matching ran too early.');
             }
             try {
                 $response = $next($request);
@@ -139,7 +136,7 @@ final class MiddlewareTest extends TestCase
     public function testNestedOrderAndNativeStack(): void
     {
         $trace = new PipelineTrace();
-        $inner = static function (Request $request, Closure $next) use ($trace): Response {
+        $inner = static function (Request $request, \Closure $next) use ($trace): Response {
             $trace->events[] = 'inner.in';
             try {
                 $response = $next($request);
@@ -164,7 +161,7 @@ final class MiddlewareTest extends TestCase
     public function testGlobalShortCircuitDoesNotConstructDownstream(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static fn (Request $request, Closure $next): Response => new Response('stop', 403), LateMiddleware::class]);
+        $app = $this->app($trace, [static fn (Request $request, \Closure $next): Response => new Response('stop', 403), LateMiddleware::class]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
         self::assertSame(403, $response->getStatusCode());
         self::assertSame([], $trace->events);
@@ -204,7 +201,7 @@ final class MiddlewareTest extends TestCase
     public function testSecondNextIsRejectedWithoutSecondHandlerInvocation(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static function (Request $request, Closure $next): Response {
+        $app = $this->app($trace, [static function (Request $request, \Closure $next): Response {
             $next($request);
 
             return $next($request);
@@ -217,7 +214,7 @@ final class MiddlewareTest extends TestCase
     public function testReplacementRequestIsRejected(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static fn (Request $request, Closure $next): Response => $next(clone $request)]);
+        $app = $this->app($trace, [static fn (Request $request, \Closure $next): Response => $next(clone $request)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
         self::assertSame(500, $response->getStatusCode());
         self::assertSame([], $trace->events);
@@ -226,7 +223,7 @@ final class MiddlewareTest extends TestCase
     public function testDeferredNextIsRejectedAfterReturn(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static function (Request $request, Closure $next) use ($trace): Response {
+        $app = $this->app($trace, [static function (Request $request, \Closure $next) use ($trace): Response {
             $trace->savedNext = $next;
 
             return new Response('short');
@@ -235,7 +232,7 @@ final class MiddlewareTest extends TestCase
         self::assertSame(200, $app->get(HttpEntrypoint::class)->handle($request)->getStatusCode());
         self::assertNotNull($trace->savedNext);
         self::assertSame([], $trace->events);
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         ($trace->savedNext)($request);
     }
 
@@ -291,7 +288,7 @@ final class MiddlewareTest extends TestCase
     public function testPostProcessingExceptionUnwindsFinally(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [$this->globalTrace($trace), static function (Request $request, Closure $next) use ($trace): Response {
+        $app = $this->app($trace, [$this->globalTrace($trace), static function (Request $request, \Closure $next) use ($trace): Response {
             try {
                 $next($request);
                 throw new \RuntimeException('private post-processing exception');
@@ -354,7 +351,7 @@ final class MiddlewareTest extends TestCase
 
     public function testOriginalHeadMethodSurvivesMiddlewareMutation(): void
     {
-        $app = $this->app(new PipelineTrace(), [static function (Request $request, Closure $next): Response {
+        $app = $this->app(new PipelineTrace(), [static function (Request $request, \Closure $next): Response {
             $request->setMethod('GET');
 
             return $next($request);
@@ -369,7 +366,7 @@ final class MiddlewareTest extends TestCase
 
     public function testOriginalGetMethodSurvivesPostProcessingMutation(): void
     {
-        $app = $this->app(new PipelineTrace(), [static function (Request $request, Closure $next): Response {
+        $app = $this->app(new PipelineTrace(), [static function (Request $request, \Closure $next): Response {
             $response = $next($request);
             $request->setMethod('HEAD');
 

@@ -6,7 +6,7 @@ namespace App;
 
 use Framework\Frontend\PageProps;
 
-/** Публичный контракт страницы Tasks/Index. */
+/* Публичный контракт страницы Tasks/Index. */
 final readonly class IndexProps implements PageProps
 {
     /** @param list<TaskData> $tasks */

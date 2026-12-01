@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Framework\Routing;
 
-use LogicException;
 use Psr\Container\ContainerInterface;
-use ReflectionMethod;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerResolver as NativeControllerResolver;
 
-/** Нативное разрешение callable с DI вместо самостоятельного new. */
+/* Нативное разрешение callable с DI вместо самостоятельного new. */
 final class ControllerResolver extends NativeControllerResolver
 {
     public function __construct(private readonly ContainerInterface $container)
@@ -21,9 +19,13 @@ final class ControllerResolver extends NativeControllerResolver
     public function getController(Request $request): callable|false
     {
         $handler = $request->attributes->get('_controller');
-        if (is_array($handler) && is_string($handler[0] ?? null) && is_string($handler[1] ?? null)) {
-            if (!(new ReflectionMethod($handler[0], $handler[1]))->isPublic()) {
-                throw new LogicException('Controller method is not public.');
+        if (
+            is_array($handler)
+            && is_string($handler[0] ?? null)
+            && is_string($handler[1] ?? null)
+        ) {
+            if (!(new \ReflectionMethod($handler[0], $handler[1]))->isPublic()) {
+                throw new \LogicException('Controller method is not public.');
             }
         }
 
@@ -34,7 +36,7 @@ final class ControllerResolver extends NativeControllerResolver
     {
         $controller = $this->container->get($class);
         if (!is_object($controller) || !$controller instanceof $class) {
-            throw new LogicException('Invalid controller definition.');
+            throw new \LogicException('Invalid controller definition.');
         }
 
         return $controller;

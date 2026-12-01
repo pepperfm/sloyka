@@ -23,7 +23,7 @@ return static function (Router $router): void {
     $router->get('/missing-method', [ExampleController::class, 'missing'])->name('missing.method');
     $router->get('/bad-result', static fn (): string => 'private-result')->name('bad.result');
     $router->get('/failure', static function (): Response {
-        throw new RuntimeException('private-detail');
+        throw new \RuntimeException('private-detail');
     })->name('failure');
     $router->get('/stream', static fn (): Response => new \Symfony\Component\HttpFoundation\StreamedResponse(static fn () => print 'private-stream'))->name('stream');
     $router->get('/default', static fn (string $name = 'default'): Response => new Response($name))->name('default');

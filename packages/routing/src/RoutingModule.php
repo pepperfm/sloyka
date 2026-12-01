@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Framework\Routing;
 
-use Closure;
 use Framework\Core\Module;
 use Framework\Core\Registration;
 use Framework\Http\ResultResolver;
-use InvalidArgumentException;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
@@ -20,7 +18,7 @@ use function DI\factory;
 use function DI\get;
 use function DI\value;
 
-/** Регистрирует маршруты один раз, до создания runtime-контейнера. */
+/* Регистрирует маршруты один раз, до создания runtime-контейнера. */
 final readonly class RoutingModule implements Module
 {
     /**
@@ -48,11 +46,11 @@ final readonly class RoutingModule implements Module
     public function register(Registration $registration): void
     {
         if (!is_file($this->routes) || !is_readable($this->routes)) {
-            throw new InvalidArgumentException('Routes file is not readable.');
+            throw new \InvalidArgumentException('Routes file is not readable.');
         }
         $declare = (static fn (string $file): mixed => require $file)($this->routes);
-        if (!$declare instanceof Closure) {
-            throw new InvalidArgumentException('Routes file must return a Closure.');
+        if (!$declare instanceof \Closure) {
+            throw new \InvalidArgumentException('Routes file must return a Closure.');
         }
         $router = new Router();
         try {

@@ -23,6 +23,15 @@
 | .ai-factory/RULES.md | Обязательные ограничения |
 | .ai-factory/rules/base.md | Предварительные соглашения кода |
 
+## PHP-стиль M4.2
+
+- Глобальные PHP-классы, interfaces, traits и enums — через FQN (\LogicException, \Throwable, \Closure), без use для классов без namespace. Namespaced imports и use function DI\... сохраняются. Не добавлять FQN глобальным функциям/константам автоматически; aliased global imports исправлять при ревью.
+- Обычные комментарии — /* ... */ (в том числе пояснения класса/метода без контракта). PHPDoc — только для типов, generics, array shapes, callable contracts, @throws, @internal, @deprecated и других значимых аннотаций/контрактов. Не удалять PHPDoc, используемый статическим анализом или runtime reflection. Особые tool directives и текст с */ не конвертировать механически.
+- Сложные условия if/elseif: открывающая скобка после if, каждый логический операнд на отдельной строке, ||/&& перед операндом, закрывающая скобка отдельно. Дешёвые guards раньше regex/reflection/IO только при семантической эквивалентности (сохранить порядок побочных эффектов, short circuit и null/type guards). Выносить сложное условие в приватный predicate с понятным именем, если читабельнее.
+- Конкатенация: ровно один пробел с обеих сторон точки.
+
+Проверять composer style:check, composer analyse и тесты. Поддерживаемые formatter rules находятся в .php-cs-fixer.dist.php; условия и смысл PHPDoc дополнительно проверяются при review. Не менять frozen examples/tasks и research. Logging: none.
+
 ## Рабочий процесс
 
 - M0 — завершённые технические пробы; M1 — реализация Core и минимального HTTP-приложения, не всего фреймворка. R1–R9 закрыты на уровне документации, а не работающего кода; перед реализацией проверять актуальные критерии приёмки. Новый активный AIF-план создаётся для конкретной фазы; implementation-plan.md не является таким планом.
@@ -41,3 +50,5 @@
 - M4: optional packages/database + PostgreSQL Tasks A2, research/controls Laravel/Inertia и Nuxt/Nitro; 54 mandatory A2 scenarios и A3–A5 replay всех вариантов PASS. A2 manifest заморожен, включая examples/tasks/README.md (сохранять его byte-identical). A3–A5 changes только в disposable copies. Текущий strict: `python3 -B tooling/verify-m4.py`; exact versions, prerequisites, DB roles и runtime boundaries в docs/m4-database.md. [Evaluation](research/evaluation.md), [walkthrough](research/profile-a/walkthrough.md). M4 20/20, две независимые strict M4 PASS, review fixes verified; M4 закрыт. Milestone A: NARROW, решение пользователя 30.11.2026. Пробное отдельное локальное приложение, личный DX ещё не оценён. M5–M7 отложены до доказанной потребности и отдельного решения; без автоматической миграции пользовательских проектов.
 
 - M4.1: пользователь выбрал имя Sloyka / Слойка и разрешил публичную публикацию. Активный план .ai-factory/plans/m4-1-sloyka-installer.md. Public license, release topology, installer/starter implementation и gates ещё не завершены; не публиковать dev harness или неподготовленный Git history. M5–M7 по-прежнему отложены.
+
+PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запускать formatter на PHP 8.5 (например, на macOS `PATH=/opt/homebrew/opt/php@8.5/bin:$PATH composer style:check` / `composer style:fix` с тем же PATH). Не включать unsupported version bypass. Runtime/test PHP 8.6 остаётся без изменений.

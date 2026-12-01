@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Contract\Http;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Http\HttpEntrypoint;
@@ -12,7 +11,6 @@ use Framework\Http\HttpModule;
 use Framework\Routing\RoutingModule;
 use Framework\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +37,7 @@ final readonly class LifecycleController
 
     public function fail(): Response
     {
-        throw new RuntimeException('private:' . $this->identity->value);
+        throw new \RuntimeException('private:' . $this->identity->value);
     }
 }
 
@@ -52,10 +50,10 @@ final class LifecycleTest extends TestCase
         $resources = [];
         $requests = [];
         foreach (['A', 'B', 'failure', 'cleanup', 'C'] as $identity) {
-            $middleware = static function (Request $request, Closure $next) use (&$resources, $identity): Response {
+            $middleware = static function (Request $request, \Closure $next) use (&$resources, $identity): Response {
                 $resource = tmpfile();
                 if ($resource === false) {
-                    throw new RuntimeException('Cannot open test resource.');
+                    throw new \RuntimeException('Cannot open test resource.');
                 }
                 $resources[] = $resource;
                 try {
@@ -66,7 +64,7 @@ final class LifecycleTest extends TestCase
                 } finally {
                     fclose($resource);
                     if ($identity === 'cleanup') {
-                        throw new RuntimeException('private cleanup failure');
+                        throw new \RuntimeException('private cleanup failure');
                     }
                 }
             };

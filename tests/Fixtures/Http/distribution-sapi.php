@@ -18,7 +18,7 @@ if (!in_array($path, ['/number/42', '/number/no', '/number/999999999999999999999
 require $example . '/vendor/autoload.php';
 HttpEntrypoint::serve(static function () use ($path): Application {
     if ($path === '/__test/bootstrap') {
-        throw new RuntimeException('private bootstrap failure marker');
+        throw new \RuntimeException('private bootstrap failure marker');
     }
 
     return Application::configure(__DIR__)

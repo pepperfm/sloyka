@@ -14,8 +14,6 @@ use Framework\Routing\Router;
 use Framework\Routing\RoutingModule;
 use Framework\Routing\UrlGenerator;
 use Framework\Tests\Fixtures\Core\TestModule;
-use InvalidArgumentException;
-use LogicException;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -242,7 +240,7 @@ final class RoutingTest extends TestCase
         $router = new Router();
         $router->get('/replacement', static fn (): Response => new Response('replacement'))->name('replacement');
         $builder = $this->builder()->override(RouteRegistry::class, 'routing', value($router->freeze()));
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $builder->declare();
     }
 
@@ -254,14 +252,14 @@ final class RoutingTest extends TestCase
         $builder = $this->builder()->with(new TestModule('replacement', ['routing'], static function (Registration $r) use ($replacement): void {
             $r->override(RouteRegistry::class, 'routing', value($replacement));
         }));
-        $this->expectException(LogicException::class);
+        $this->expectException(\LogicException::class);
         $builder->declare();
     }
 
     public function testInvalidRoutesFileReturnFailsInDeclarations(): void
     {
         $builder = Application::configure(__DIR__)->with(new HttpModule(), new RoutingModule(__DIR__ . '/../../Fixtures/Routing/invalid-routes.php'));
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $builder->declare();
     }
 
@@ -279,7 +277,7 @@ final class RoutingTest extends TestCase
     public function testMissingRoutesFileFailsInDeclarations(): void
     {
         $builder = Application::configure(__DIR__)->with(new HttpModule(), new RoutingModule(__DIR__ . '/nonexistent.php'));
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $builder->declare();
     }
 }

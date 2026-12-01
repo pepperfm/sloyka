@@ -14,8 +14,6 @@ use Framework\Tests\Fixtures\Types\IndexProps;
 use Framework\Types\ContractGenerator;
 use Framework\Types\ExportSelection;
 use Framework\Types\RouteGenerator;
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class GeneratorTest extends TestCase
@@ -118,11 +116,11 @@ final class GeneratorTest extends TestCase
             try {
                 $generator->generate($snapshot, $selection);
                 self::fail('Unexpected valid selection.');
-            } catch (InvalidArgumentException|LogicException $error) {
+            } catch (\InvalidArgumentException|\LogicException $error) {
                 self::assertNotSame('', $error->getMessage());
             }
         }
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         new ExportSelection([
             ['class' => TaskData::class, 'name' => 'Same'],
             ['class' => IndexProps::class, 'name' => 'Same'],
@@ -162,7 +160,7 @@ final class GeneratorTest extends TestCase
             try {
                 $generator->generate(['tasks.show' => array_replace($show, $mutation)]);
                 self::fail('Unsupported route accepted.');
-            } catch (LogicException $error) {
+            } catch (\LogicException $error) {
                 self::assertNotSame('', $error->getMessage());
             }
         }
@@ -182,7 +180,7 @@ final class GeneratorTest extends TestCase
             try {
                 $generator->generate($snapshot, new ExportSelection([$type], []));
                 self::fail('Unsupported contract accepted: ' . $type['name']);
-            } catch (LogicException $error) {
+            } catch (\LogicException $error) {
                 self::assertNotSame('', $error->getMessage());
             }
         }

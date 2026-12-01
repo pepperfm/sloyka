@@ -26,7 +26,7 @@ use Symfony\Component\Routing\RequestContext;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
-$root = $argv[1] ?? throw new InvalidArgumentException('Missing fixture root.');
+$root = $argv[1] ?? throw new \InvalidArgumentException('Missing fixture root.');
 $builder = Fixture::builder($root);
 $snapshot = $builder->declare();
 $generator = new ContractGenerator();
@@ -39,12 +39,12 @@ foreach ([
 ] as $variant => $routes) {
     $source = $generator->generate($snapshot, new \Framework\Types\ExportSelection([], $routes))['routes'];
     if (file_put_contents($root . '/src/routes-' . $variant . '.ts', $source) !== strlen($source)) {
-        throw new LogicException('Cannot write route variant.');
+        throw new \LogicException('Cannot write route variant.');
     }
 }
 (new GeneratedFiles())->synchronize($root, $files);
 if (file_exists($root . '/storage') || file_exists($root . '/public')) {
-    throw new LogicException('Runtime files created during generation.');
+    throw new \LogicException('Runtime files created during generation.');
 }
 $app = $builder->build();
 $registry = $app->get(RouteRegistry::class);
@@ -65,12 +65,12 @@ foreach ([
     $context->setMethod($method);
     $matched = (new UrlMatcher(RouteCollectionFactory::create($registry), $context))->match($request->getPathInfo());
     if (($matched['_route'] ?? null) !== $name) {
-        throw new LogicException('Native route mismatch.');
+        throw new \LogicException('Native route mismatch.');
     }
     $raw = [];
     foreach ($params as $key => $value) {
         if (!is_string($matched[$key] ?? null)) {
-            throw new LogicException('Native parameter missing.');
+            throw new \LogicException('Native parameter missing.');
         }
         $raw[$key] = $matched[$key];
     }
@@ -79,7 +79,7 @@ foreach ([
         foreach ($params as $key => $value) {
             $argument = new ArgumentMetadata($key, is_int($value) ? 'int' : 'string', false, false, null);
             if (iterator_to_array($resolver->resolve($request, $argument)) !== [$value]) {
-                throw new LogicException('Native argument mismatch.');
+                throw new \LogicException('Native argument mismatch.');
             }
         }
     } finally {
@@ -98,11 +98,11 @@ function props(InertiaRenderer $renderer, Request $request, PageResult $result, 
 {
     $response = $renderer->render($request, $result, $errors, $csrf);
     if ($response->getStatusCode() !== 200 || $response->headers->get('X-Inertia') !== 'true') {
-        throw new LogicException('Expected Inertia JSON.');
+        throw new \LogicException('Expected Inertia JSON.');
     }
     $page = json_decode((string) $response->getContent(), flags: JSON_THROW_ON_ERROR);
-    if (!$page instanceof stdClass || !($page->props ?? null) instanceof stdClass) {
-        throw new LogicException('Expected JSON object props.');
+    if (!$page instanceof \stdClass || !($page->props ?? null) instanceof \stdClass) {
+        throw new \LogicException('Expected JSON object props.');
     }
     return json_encode($page->props, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 }
@@ -116,7 +116,7 @@ try {
 }
 $input = CreateTaskInput::validate(' title ');
 if (!$input instanceof CreateTaskInput) {
-    throw new LogicException('Expected validated fixture.');
+    throw new \LogicException('Expected validated fixture.');
 }
 $source = "import type { PageMap } from './generated/pages';\n";
 $source .= "import type { CreateTaskWire } from './generated/contracts';\n";
@@ -126,5 +126,5 @@ $source .= 'export const empty = ' . $empty . " satisfies PageMap['Tasks/Index']
 $source .= 'export const show = ' . $show . " satisfies PageMap['Tasks/Show'];\n";
 $source .= 'export const wire = ' . json_encode(['title' => $input->title], JSON_THROW_ON_ERROR) . " satisfies CreateTaskWire;\n";
 if (file_put_contents($root . '/src/oracle.ts', $source) !== strlen($source)) {
-    throw new LogicException('Cannot write fixture oracle.');
+    throw new \LogicException('Cannot write fixture oracle.');
 }

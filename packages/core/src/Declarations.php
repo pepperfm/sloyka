@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Core;
 
-/** Снимок деклараций; инспекция не разрешает сервисы и не возвращает definitions. */
+/* Снимок деклараций; инспекция не разрешает сервисы и не возвращает definitions. */
 final readonly class Declarations
 {
     /**

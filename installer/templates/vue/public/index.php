@@ -19,7 +19,7 @@ $bootstrap = static function (): Application {
 };
 HttpEntrypoint::serve(
     $bootstrap,
-    static fn (Request $request, Closure $next): Response => $bootstrap()->get(SessionBoundary::class)->handle(
+    static fn (Request $request, \Closure $next): Response => $bootstrap()->get(SessionBoundary::class)->handle(
         $request,
         static function (Request $current) use ($bootstrap, $next): Response {
             try {

@@ -6,7 +6,6 @@ namespace Framework\Routing;
 
 use Framework\Http\ErrorMapper;
 use Framework\Http\MiddlewarePipeline;
-use LogicException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernel;
@@ -16,7 +15,7 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 
-/** Matching seam перед единственным HttpKernel; место для around middleware. */
+/* Matching seam перед единственным HttpKernel; место для around middleware. */
 final readonly class RoutingKernel implements HttpKernelInterface
 {
     private const array RESERVED_ATTRIBUTES = [
@@ -35,7 +34,7 @@ final readonly class RoutingKernel implements HttpKernelInterface
     public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
     {
         if ($type !== self::MAIN_REQUEST) {
-            throw new LogicException('Subrequests are not supported.');
+            throw new \LogicException('Subrequests are not supported.');
         }
 
         foreach (self::RESERVED_ATTRIBUTES as $attribute) {
@@ -53,25 +52,25 @@ final readonly class RoutingKernel implements HttpKernelInterface
 
         $name = $match['_route'] ?? null;
         if (!is_string($name)) {
-            throw new LogicException('Missing native route name.');
+            throw new \LogicException('Missing native route name.');
         }
         $route = $this->registry->get($name);
         unset($match['_route'], $match['_controller']);
         $parameters = [];
         foreach ($match as $key => $value) {
             if (!is_string($key) || !is_string($value)) {
-                throw new LogicException('Unexpected route parameter.');
+                throw new \LogicException('Unexpected route parameter.');
             }
             $parameters[$key] = $value;
         }
 
-        // Доверенный snapshot, не произвольные Request attributes.
+        /* Доверенный snapshot, не произвольные Request attributes. */
         $this->arguments->enter($request, $parameters);
         try {
             self::applyMatch($request, $route, $parameters);
 
             return $this->pipeline->run($request, $route->middleware, function (Request $current) use ($route, $parameters, $type, $catch): Response {
-                // Metadata из match остаются источником истины после route middleware.
+                /* Metadata из match остаются источником истины после route middleware. */
                 self::applyMatch($current, $route, $parameters);
 
                 return $this->kernel->handle($current, $type, $catch);

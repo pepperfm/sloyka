@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Framework\Database\DatabaseConfig;
 
-/** Explicit process environment takes precedence as a complete profile, not field by field. */
+/* Explicit process environment takes precedence as a complete profile, not field by field. */
 return static function (bool $allowLocal = true): DatabaseConfig {
     $keys = [
         'name' => 'TASKS_DB_NAME',
@@ -23,13 +23,13 @@ return static function (bool $allowLocal = true): DatabaseConfig {
     }
 
     if (!$allowLocal && $environment === []) {
-        throw new InvalidArgumentException('Migrations require an explicit database environment profile.');
+        throw new \InvalidArgumentException('Migrations require an explicit database environment profile.');
     }
 
     $local = __DIR__ . '/database.local.php';
     $values = $environment !== [] || !$allowLocal ? $environment : (is_file($local) ? require $local : []);
     if (!is_array($values)) {
-        throw new InvalidArgumentException('Invalid local database configuration.');
+        throw new \InvalidArgumentException('Invalid local database configuration.');
     }
 
     $optional = static function (string $key) use ($values): ?string {
@@ -38,15 +38,15 @@ return static function (bool $allowLocal = true): DatabaseConfig {
             return null;
         }
         if (!is_string($value)) {
-            throw new InvalidArgumentException('Invalid database setting: ' . $key);
+            throw new \InvalidArgumentException('Invalid database setting: ' . $key);
         }
         return $value;
     };
     $required = static fn (string $key): string => $optional($key)
-        ?? throw new InvalidArgumentException('Missing database setting: ' . $key);
+        ?? throw new \InvalidArgumentException('Missing database setting: ' . $key);
     $port = $required('port');
     if (!ctype_digit($port) || strlen($port) > 5) {
-        throw new InvalidArgumentException('Invalid database port.');
+        throw new \InvalidArgumentException('Invalid database port.');
     }
 
     return new DatabaseConfig(

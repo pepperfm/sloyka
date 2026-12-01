@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Framework\Routing;
 
 use Framework\Http\HostPolicy;
-use LogicException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
@@ -15,7 +14,7 @@ use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 
-/** Named URL из того же registry; абсолютный URL требует доверенного Host. */
+/* Named URL из того же registry; абсолютный URL требует доверенного Host. */
 final readonly class UrlGenerator
 {
     public function __construct(private RouteRegistry $registry, private HostPolicy $hosts)
@@ -30,10 +29,10 @@ final readonly class UrlGenerator
         int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH,
     ): string {
         if (!in_array($referenceType, [UrlGeneratorInterface::ABSOLUTE_PATH, UrlGeneratorInterface::ABSOLUTE_URL], true)) {
-            throw new LogicException('Unsupported URL reference type.');
+            throw new \LogicException('Unsupported URL reference type.');
         }
         if ($request === null && $referenceType === UrlGeneratorInterface::ABSOLUTE_URL) {
-            throw new LogicException('Absolute URL requires a validated request.');
+            throw new \LogicException('Absolute URL requires a validated request.');
         }
         $context = new RequestContext();
         if ($request !== null) {
@@ -50,7 +49,7 @@ final readonly class UrlGenerator
             throw new InvalidParameterException('Invalid generated path for route: ' . $name);
         }
 
-        // Проверяем только именованный маршрут: пересечения разных маршрутов сохраняют declaration order.
+        /* Проверяем только именованный маршрут: пересечения разных маршрутов сохраняют declaration order. */
         $single = new RouteCollection();
         $single->add($name, RouteCollectionFactory::route($route));
         $matchingContext = (clone $context)->setMethod($route->method);

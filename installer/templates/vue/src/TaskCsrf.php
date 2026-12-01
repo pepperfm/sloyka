@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App;
 
-use Closure;
 use Framework\Http\Middleware;
 use Framework\Session\CsrfTokens;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +17,7 @@ final readonly class TaskCsrf implements Middleware
     {
     }
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         return $this->csrf->protect($request, $next, self::ACTION);
     }

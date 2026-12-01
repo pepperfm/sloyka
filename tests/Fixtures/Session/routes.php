@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 return static function (Router $router): void {
     $router->get('/state', static function (Request $request, CsrfTokens $csrf, RequestStack $stack, FlashErrors $errors): JsonResponse {
         if ($stack->getCurrentRequest() !== $request || $stack->getSession() !== $request->getSession()) {
-            throw new LogicException('Native stack mismatch.');
+            throw new \LogicException('Native stack mismatch.');
         }
         $session = $request->getSession();
         $messages = $errors->peek($request, 'state');
@@ -41,7 +41,7 @@ return static function (Router $router): void {
     })->name('expire')->middleware(TaskCsrf::class);
     $router->post('/rotate', static function (Request $request): Response {
         if (!$request->getSession()->invalidate()) {
-            throw new RuntimeException('Cannot invalidate.');
+            throw new \RuntimeException('Cannot invalidate.');
         }
 
         return new Response('', 204);
@@ -53,7 +53,7 @@ return static function (Router $router): void {
     })->name('errors')->middleware(TaskCsrf::class);
     $router->get('/fail', static function (Request $request): Response {
         $request->getSession()->set('count', 999);
-        throw new RuntimeException('Fixture failure.');
+        throw new \RuntimeException('Fixture failure.');
     })->name('fail');
     $router->get('/prepare-fail', static function (Request $request): Response {
         $request->getSession()->set('count', 999);
@@ -61,7 +61,7 @@ return static function (Router $router): void {
         return new class () extends Response {
             public function prepare(Request $request): static
             {
-                throw new RuntimeException('Prepare failed.');
+                throw new \RuntimeException('Prepare failed.');
             }
         };
     })->name('prepare-fail');
@@ -70,7 +70,7 @@ return static function (Router $router): void {
             /** @return array<never, never> */
             public function __serialize(): array
             {
-                throw new RuntimeException('Save failed.');
+                throw new \RuntimeException('Save failed.');
             }
         });
 

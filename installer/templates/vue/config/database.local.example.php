@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Local runtime credentials only. Never commit database.local.php.
-// For migration owner credentials use a separate explicit process environment.
+/* Local runtime credentials only. Never commit database.local.php. */
+/* For migration owner credentials use a separate explicit process environment. */
 return [
     'name' => '',
     'user' => '',

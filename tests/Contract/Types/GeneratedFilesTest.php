@@ -6,7 +6,6 @@ namespace Framework\Tests\Contract\Types;
 
 use Framework\Types\ContractGenerator;
 use Framework\Types\GeneratedFiles;
-use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class GeneratedFilesTest extends TestCase
@@ -22,7 +21,7 @@ final class GeneratedFilesTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/framework-generated-' . bin2hex(random_bytes(12));
         self::assertTrue(mkdir($this->root . '/src', 0700, true));
-        $this->root = realpath($this->root) ?: throw new LogicException('Cannot resolve fixture root.');
+        $this->root = realpath($this->root) ?: throw new \LogicException('Cannot resolve fixture root.');
     }
 
     protected function tearDown(): void
@@ -48,7 +47,7 @@ final class GeneratedFilesTest extends TestCase
         try {
             $writer->synchronize($this->root, self::FILES, true);
             self::fail('Missing files accepted.');
-        } catch (LogicException $error) {
+        } catch (\LogicException $error) {
             self::assertStringContainsString('Missing or stale', $error->getMessage());
         }
         self::assertDirectoryDoesNotExist($directory);
@@ -59,7 +58,7 @@ final class GeneratedFilesTest extends TestCase
         try {
             $writer->synchronize($this->root, $changed, true);
             self::fail('Stale files accepted.');
-        } catch (LogicException $error) {
+        } catch (\LogicException $error) {
             self::assertStringContainsString('contracts.ts', $error->getMessage());
         }
         self::assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
@@ -92,7 +91,7 @@ final class GeneratedFilesTest extends TestCase
                 try {
                     $writer->synchronize($this->root, self::FILES, $check);
                     self::fail('Unsafe output accepted: ' . $mode);
-                } catch (LogicException $error) {
+                } catch (\LogicException $error) {
                     self::assertNotSame('', $error->getMessage());
                 }
             }
@@ -115,7 +114,7 @@ final class GeneratedFilesTest extends TestCase
                 try {
                     $writer->synchronize($path, self::FILES, $check);
                     self::fail('Unsafe project root accepted: ' . $path);
-                } catch (LogicException $error) {
+                } catch (\LogicException $error) {
                     self::assertSame('Invalid project root.', $error->getMessage());
                 }
             }

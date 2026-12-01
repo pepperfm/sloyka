@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Contract\Http;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Http\HttpEntrypoint;
@@ -13,8 +12,6 @@ use Framework\Http\ResultResolver;
 use Framework\Routing\RoutingModule;
 use Framework\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,11 +28,11 @@ final readonly class ProbeResultResolver implements ResultResolver
     public function resolve(Request $request, mixed $result): ?Response
     {
         if ($this->stack->getCurrentRequest() !== $request) {
-            throw new RuntimeException('Request stack mismatch');
+            throw new \RuntimeException('Request stack mismatch');
         }
         return match ($result) {
             'page' => new Response('resolved'),
-            'fail' => throw new RuntimeException('private failure'),
+            'fail' => throw new \RuntimeException('private failure'),
             default => null,
         };
     }
@@ -60,7 +57,7 @@ final class ResultResolverTest extends TestCase
         $count = 0;
         $responses = [];
         $app = Application::configure(__DIR__)->with(
-            new HttpModule(middleware: [static function (Request $request, Closure $next) use (&$responses): Response {
+            new HttpModule(middleware: [static function (Request $request, \Closure $next) use (&$responses): Response {
                 $response = $next($request);
                 $responses[] = $response;
                 return $response;
@@ -112,7 +109,7 @@ final class ResultResolverTest extends TestCase
                 new RoutingModule(__DIR__ . '/../../Fixtures/Routing/result-routes.php', resultResolver: UnavailableResultResolver::class),
                 new TestModule('probe', [], static function (Registration $r) use ($invalidBinding): void {
                     if ($invalidBinding) {
-                        $r->define(UnavailableResultResolver::class, value(new stdClass()));
+                        $r->define(UnavailableResultResolver::class, value(new \stdClass()));
                     }
                 }),
             )->build();

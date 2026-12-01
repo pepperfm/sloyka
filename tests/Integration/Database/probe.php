@@ -16,14 +16,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
-final class ProbeFailure extends RuntimeException
+final class ProbeFailure extends \RuntimeException
 {
 }
 
 function verify(bool $condition, string $reason): void
 {
     if (!$condition) {
-        throw new ProbeFailure($reason);
+        throw new \ProbeFailure($reason);
     }
 }
 
@@ -51,7 +51,7 @@ final readonly class DatabaseController
     {
         $this->db->beginTransaction();
         $this->db->executeStatement('INSERT INTO consumer_probe VALUES (4)');
-        throw new LogicException('private SQL detail');
+        throw new \LogicException('private SQL detail');
     }
 
     public function lost(): Response
@@ -59,8 +59,8 @@ final readonly class DatabaseController
         $this->db->beginTransaction();
         $this->db->executeStatement('INSERT INTO consumer_probe VALUES (5)');
         $this->db->beginTransaction();
-        // Deliberately invalidate DBAL's nested savepoint on this owned connection.
-        // The native rollback must now fail with a PostgreSQL savepoint error.
+        /* Deliberately invalidate DBAL's nested savepoint on this owned connection. */
+        /* The native rollback must now fail with a PostgreSQL savepoint error. */
         $this->db->releaseSavepoint('DOCTRINE_2');
 
         return new Response('lost');
@@ -68,11 +68,11 @@ final readonly class DatabaseController
 }
 
 try {
-    $root = $argv[1] ?? throw new RuntimeException('Missing owned routes.');
+    $root = $argv[1] ?? throw new \RuntimeException('Missing owned routes.');
     $read = static function (string $key): string {
         $value = getenv('M4_DB_' . $key);
         if (!is_string($value) || $value === '') {
-            throw new RuntimeException('Owned endpoint required.');
+            throw new \RuntimeException('Owned endpoint required.');
         }
 
         return $value;
@@ -85,7 +85,7 @@ try {
     verify(preg_match('~^/(?:private/)?tmp/m4-pg-[a-zA-Z0-9_-]+/sock$~D', $socket) === 1 && is_dir($socket), 'Unexpected socket.');
     verify(ctype_digit($port) && (int) $port >= 1024 && (int) $port <= 65535 && $database === 'framework' && $user === 'framework_runtime', 'Unexpected endpoint.');
     $config = new DatabaseConfig($database, $user, $read('PASSWORD'), socket: $socket, port: (int) $port);
-    $make = static fn (Closure $factory) => Application::configure($root)->with(
+    $make = static fn (\Closure $factory) => Application::configure($root)->with(
         new HttpModule(),
         new RoutingModule($root . '/routes.php'),
         new DatabaseModule($factory),
@@ -101,10 +101,10 @@ try {
         $app = $make(static fn (): DatabaseConfig => $config);
         $db = $app->get(Connection::class);
         $lifecycle = $app->get(ConnectionLifecycle::class);
-        $observation = new CleanupObservation();
+        $observation = new \CleanupObservation();
         $response = $app->get(HttpEntrypoint::class)->handle(
             Request::create('http://localhost/' . $action),
-            static function (Request $request, Closure $next) use ($lifecycle, $action, $observation): Response {
+            static function (Request $request, \Closure $next) use ($lifecycle, $action, $observation): Response {
                 try {
                     $prepared = $next($request);
                     $observation->returned = $prepared->getStatusCode() === 200 && $prepared->getContent() === $action;
@@ -133,13 +133,13 @@ try {
     $calls = 0;
     $app = $make(static function () use (&$calls): never {
         ++$calls;
-        throw new LogicException('private configuration');
+        throw new \LogicException('private configuration');
     });
     $response = $app->get(HttpEntrypoint::class)->handle(Request::create('http://invalid.example/open'));
     verify($response->getStatusCode() === 400 && $calls === 0, 'Host reject resolved DB.');
     $response = $app->get(HttpEntrypoint::class)->handle(
         Request::create('http://localhost/open'),
-        static function (Request $request, Closure $next) use ($app): Response {
+        static function (Request $request, \Closure $next) use ($app): Response {
             try {
                 return $next($request);
             } finally {
@@ -149,10 +149,10 @@ try {
     );
     verify($response->getStatusCode() === 500 && $response->getContent() === 'Internal Server Error' && $calls === 1, 'Unsafe failed factory.');
     echo "HTTP success, throw, native rollback failure, host/factory boundary PASS\n";
-} catch (ProbeFailure $error) {
+} catch (\ProbeFailure $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
     exit(1);
-} catch (Throwable $error) {
+} catch (\Throwable $error) {
     fwrite(STDERR, 'Database integration failed (' . $error::class . ') at line ' . $error->getLine() . PHP_EOL);
     exit(1);
 }

@@ -6,11 +6,7 @@ namespace Framework\Tests\Contract\Frontend;
 
 use Framework\Frontend\ViteConfig;
 use Framework\Frontend\ViteResolver;
-use LogicException;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use RuntimeException;
 
 final class ViteResolverTest extends TestCase
 {
@@ -28,10 +24,10 @@ final class ViteResolverTest extends TestCase
 
     protected function tearDown(): void
     {
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($iterator as $file) {
             if (!$file instanceof \SplFileInfo) {
-                throw new RuntimeException('Unexpected fixture path.');
+                throw new \RuntimeException('Unexpected fixture path.');
             }
             if ($file->isDir() && !$file->isLink()) {
                 rmdir($file->getPathname());
@@ -100,7 +96,7 @@ final class ViteResolverTest extends TestCase
         try {
             $resolver->resolve();
             self::fail('Unsafe Vite configuration accepted.');
-        } catch (LogicException $error) {
+        } catch (\LogicException $error) {
             self::assertNotSame('', $error->getMessage());
         }
     }
@@ -120,7 +116,7 @@ final class ViteResolverTest extends TestCase
         $this->assertRejected($resolver);
         $outside = tempnam(sys_get_temp_dir(), 'vite-outside-');
         if ($outside === false) {
-            throw new RuntimeException('Cannot create external fixture.');
+            throw new \RuntimeException('Cannot create external fixture.');
         }
         try {
             symlink($outside, $this->root . '/assets/escape.js');

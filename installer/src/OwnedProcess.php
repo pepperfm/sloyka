@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Sloyka\Installer;
 
-use Closure;
-use RuntimeException;
-
-/** POSIX CLI probe runner. Owns an isolated process group, not arbitrary PIDs. */
+/* POSIX CLI probe runner. Owns an isolated process group, not arbitrary PIDs. */
 final class OwnedProcess
 {
-    /** Run a trusted absolute executable with argv; never pass a shell command. */
-    public function run(array $argv, Closure $started, Closure $tick, float $timeout, string $cwd, array $environment): int
+    /* Run a trusted absolute executable with argv; never pass a shell command. */
+    public function run(array $argv, \Closure $started, \Closure $tick, float $timeout, string $cwd, array $environment): int
     {
         $signals = [SIGINT, SIGTERM];
         $previous = [];
@@ -32,7 +29,7 @@ final class OwnedProcess
 
             $pair = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
             if ($pair === false) {
-                throw new RuntimeException('Cannot create process readiness channel.');
+                throw new \RuntimeException('Cannot create process readiness channel.');
             }
             if ($cancelled) {
                 return 130;
@@ -41,14 +38,14 @@ final class OwnedProcess
             $pid = pcntl_fork();
             if ($pid === -1) {
                 $pid = null;
-                throw new RuntimeException('Cannot fork installer child.');
+                throw new \RuntimeException('Cannot fork installer child.');
             }
             if ($pid === 0) {
                 fclose($pair[0]);
                 foreach ($signals as $signal) {
                     pcntl_signal($signal, SIG_DFL);
                 }
-                // Do not execute anything until the parent confirms this new group.
+                /* Do not execute anything until the parent confirms this new group. */
                 if (posix_setsid() === -1 || fwrite($pair[1], 'R') !== 1) {
                     exit(125);
                 }
@@ -73,16 +70,19 @@ final class OwnedProcess
             fclose($pair[1]);
             unset($pair[1]);
             stream_set_timeout($pair[0], 5);
-            if (fread($pair[0], 1) !== 'R'
-                || posix_getpgid($pid) !== $pid || posix_getsid($pid) !== $pid) {
-                throw new RuntimeException('Child process group ownership not confirmed.');
+            if (
+                fread($pair[0], 1) !== 'R'
+                || posix_getpgid($pid) !== $pid
+                || posix_getsid($pid) !== $pid
+            ) {
+                throw new \RuntimeException('Child process group ownership not confirmed.');
             }
             $owned = true;
             if ($cancelled) {
                 return 130;
             }
             if (fwrite($pair[0], 'G') !== 1) {
-                throw new RuntimeException('Cannot start confirmed child.');
+                throw new \RuntimeException('Cannot start confirmed child.');
             }
             fclose($pair[0]);
             unset($pair[0]);
@@ -99,9 +99,9 @@ final class OwnedProcess
                 $this->reap($pid, $status);
                 if ($status !== null) {
                     $code = pcntl_wifexited($status) ? pcntl_wexitstatus($status) : 128 + pcntl_wtermsig($status);
-                    // A normal exit must not leave installer subprocesses behind.
+                    /* A normal exit must not leave installer subprocesses behind. */
                     if ($this->groupExists($pid)) {
-                        throw new RuntimeException('Child exited while its process group was still active.');
+                        throw new \RuntimeException('Child exited while its process group was still active.');
                     }
 
                     return $cancelled ? 130 : $code;
@@ -139,7 +139,7 @@ final class OwnedProcess
         if ($result === $pid) {
             $status = $raw;
         } elseif ($result === -1 && pcntl_get_last_error() !== PCNTL_EINTR) {
-            throw new RuntimeException('Cannot confirm child exit.');
+            throw new \RuntimeException('Cannot confirm child exit.');
         }
     }
 
@@ -148,14 +148,14 @@ final class OwnedProcess
         if (posix_kill(-$pid, 0)) {
             return true;
         }
-        if (posix_get_last_error() !== 3) { // POSIX ESRCH
-            throw new RuntimeException('Cannot inspect owned process group.');
+        if (posix_get_last_error() !== 3) { /* POSIX ESRCH */
+            throw new \RuntimeException('Cannot inspect owned process group.');
         }
 
         return false;
     }
 
-    /** Escalate only for this owned group; never clean up a project if exit is unconfirmed. */
+    /* Escalate only for this owned group; never clean up a project if exit is unconfirmed. */
     private function stop(int $pid, bool $owned, ?int &$status): void
     {
         foreach ([SIGTERM => 1.0, SIGKILL => 3.0] as $signal => $grace) {
@@ -177,6 +177,6 @@ final class OwnedProcess
             } while (hrtime(true) < $deadline);
         }
 
-        throw new RuntimeException('Owned process group shutdown not confirmed; preserve staging directory.');
+        throw new \RuntimeException('Owned process group shutdown not confirmed; preserve staging directory.');
     }
 }

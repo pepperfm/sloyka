@@ -12,7 +12,7 @@ use Framework\Session\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Общая CSRF scope для форм создания и завершения. */
+/* Общая CSRF scope для форм создания и завершения. */
 final readonly class TaskPageRenderer implements ResultResolver
 {
     public function __construct(
@@ -30,7 +30,10 @@ final readonly class TaskPageRenderer implements ResultResolver
         if ($result->component === 'Tasks/Show' && $request->attributes->get('_route') === 'tasks.show') {
             return $this->renderer->render($request, $result, [], $this->csrf->issue($request, TaskCsrf::ACTION));
         }
-        if ($result->component !== 'Tasks/Index' || $request->attributes->get('_route') !== 'tasks.index') {
+        if (
+            $result->component !== 'Tasks/Index'
+            || $request->attributes->get('_route') !== 'tasks.index'
+        ) {
             return $this->renderer->render($request, $result);
         }
         $errors = $this->errors->peek($request, 'tasks.index');

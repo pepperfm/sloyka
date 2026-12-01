@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Framework\Frontend;
 
-use InvalidArgumentException;
-use LogicException;
-use ReflectionClass;
-
-/** Одноразовая декларация и frozen snapshot для runtime и metadata. */
+/* Одноразовая декларация и frozen snapshot для runtime и metadata. */
 final class PageRegistry
 {
     /** @var array<string, class-string<PageProps>|null> */
@@ -19,20 +15,21 @@ final class PageRegistry
     public function add(string $component, ?string $propsClass = null): void
     {
         if ($this->frozen) {
-            throw new LogicException('Page registry is frozen.');
+            throw new \LogicException('Page registry is frozen.');
         }
-        if (preg_match('~^[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*$~D', $component) !== 1
+        if (
+            preg_match('~^[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*$~D', $component) !== 1
             || array_key_exists($component, $this->pages)
         ) {
-            throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+            throw new \InvalidArgumentException('Invalid or duplicate page declaration.');
         }
         if ($propsClass !== null) {
             if (!class_exists($propsClass) || !is_subclass_of($propsClass, PageProps::class)) {
-                throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+                throw new \InvalidArgumentException('Invalid or duplicate page declaration.');
             }
-            $reflection = new ReflectionClass($propsClass);
+            $reflection = new \ReflectionClass($propsClass);
             if ($reflection->isAbstract()) {
-                throw new InvalidArgumentException('Invalid or duplicate page declaration.');
+                throw new \InvalidArgumentException('Invalid or duplicate page declaration.');
             }
             $propsClass = $reflection->getName();
         }
@@ -57,10 +54,12 @@ final class PageRegistry
 
     public function assertPage(PageResult $page): void
     {
-        if (!$this->frozen || !array_key_exists($page->component, $this->pages)
+        if (
+            !$this->frozen
+            || !array_key_exists($page->component, $this->pages)
             || $this->pages[$page->component] !== $page->propsClass
         ) {
-            throw new LogicException('Unknown page or mismatched props contract.');
+            throw new \LogicException('Unknown page or mismatched props contract.');
         }
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Framework\Tests\Contract\Metadata;
 
-use Closure;
 use Framework\Core\Application;
 use Framework\Core\Registration;
 use Framework\Http\HttpModule;
@@ -31,7 +30,7 @@ use function DI\value;
 
 final class OriginalMiddleware implements Middleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         return new Response('original', 403);
     }
@@ -39,7 +38,7 @@ final class OriginalMiddleware implements Middleware
 
 final class ReplacementMiddleware implements Middleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, \Closure $next): Response
     {
         return new Response('replacement');
     }
@@ -63,7 +62,7 @@ final class DeclarationsTest extends TestCase
                 new RoutingModule(__DIR__ . '/../../Fixtures/Routing/metadata-routes.php'),
                 new HttpModule(['example.test'], middleware: [
                     'NotLoaded\GlobalMiddleware',
-                    static fn (Request $request, Closure $next): Response => new Response($secret),
+                    static fn (Request $request, \Closure $next): Response => new Response($secret),
                 ]),
                 new TestModule('services', [], static function (Registration $r) use (&$calls): void {
                     $r->define('private.service', factory(static function () use (&$calls): object {
@@ -117,13 +116,13 @@ final class DeclarationsTest extends TestCase
 
     public function testGlobalMiddlewareReferencesCannotChangeFrozenPipeline(): void
     {
-        $middleware = static fn (Request $request, Closure $next): Response => new Response('original', 403);
+        $middleware = static fn (Request $request, \Closure $next): Response => new Response('original', 403);
         $builder = Application::configure(__DIR__)->with(
             new HttpModule(['example.test'], middleware: [&$middleware]),
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/metadata-routes.php'),
         );
         $snapshot = $builder->declare();
-        $middleware = static fn (Request $request, Closure $next): Response => new Response('replacement');
+        $middleware = static fn (Request $request, \Closure $next): Response => new Response('replacement');
 
         $app = $builder->build();
         self::assertSame(['closure'], $snapshot->metadataFor('http', 'middleware'));

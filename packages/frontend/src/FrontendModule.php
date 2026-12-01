@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Framework\Frontend;
 
-use Closure;
 use Framework\Core\Module;
 use Framework\Core\Registration;
-use InvalidArgumentException;
 
 use function DI\autowire;
 use function DI\value;
 
-/** Опциональный frontend: декларация страниц не загружает build manifest. */
+/* Опциональный frontend: декларация страниц не загружает build manifest. */
 final readonly class FrontendModule implements Module
 {
     public function __construct(private string $pages, private ViteConfig $vite)
@@ -33,11 +31,11 @@ final readonly class FrontendModule implements Module
     public function register(Registration $registration): void
     {
         if (!is_file($this->pages) || !is_readable($this->pages)) {
-            throw new InvalidArgumentException('Pages file is not readable.');
+            throw new \InvalidArgumentException('Pages file is not readable.');
         }
         $declare = (static fn (string $file): mixed => require $file)($this->pages);
-        if (!$declare instanceof Closure) {
-            throw new InvalidArgumentException('Pages file must return a Closure.');
+        if (!$declare instanceof \Closure) {
+            throw new \InvalidArgumentException('Pages file must return a Closure.');
         }
         $registry = new PageRegistry();
         try {

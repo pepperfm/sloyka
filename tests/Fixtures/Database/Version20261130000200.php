@@ -7,7 +7,7 @@ namespace Example\Tasks\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Подключается только в изолированной копии для проверки отката. */
+/* Подключается только в изолированной копии для проверки отката. */
 final class Version20261130000200 extends AbstractMigration
 {
     public function up(Schema $schema): void

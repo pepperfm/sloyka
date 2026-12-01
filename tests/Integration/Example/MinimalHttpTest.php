@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Framework\Tests\Integration\Example;
 
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 final class MinimalHttpTest extends TestCase
 {
@@ -16,12 +15,12 @@ final class MinimalHttpTest extends TestCase
         self::assertFileExists($example . '/vendor/autoload.php', 'Install example dependencies with composer --working-dir=examples/minimal-http install --no-dev.');
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         if ($socket === false) {
-            throw new RuntimeException('Cannot reserve example port.');
+            throw new \RuntimeException('Cannot reserve example port.');
         }
         $address = stream_socket_get_name($socket, false);
         fclose($socket);
         if ($address === false) {
-            throw new RuntimeException('Cannot obtain example address.');
+            throw new \RuntimeException('Cannot obtain example address.');
         }
 
         $process = proc_open(
@@ -31,7 +30,7 @@ final class MinimalHttpTest extends TestCase
             $example,
         );
         if (!is_resource($process)) {
-            throw new RuntimeException('Cannot start example.');
+            throw new \RuntimeException('Cannot start example.');
         }
 
         try {
@@ -87,7 +86,7 @@ final class MinimalHttpTest extends TestCase
         $body = file_get_contents('http://' . $address . $path, context: $context);
         $headers = http_get_last_response_headers();
         if ($body === false || $headers === null || $headers === []) {
-            throw new RuntimeException('Missing example response.');
+            throw new \RuntimeException('Missing example response.');
         }
 
         self::assertStringContainsString(' ' . $status . ' ', $headers[0]);

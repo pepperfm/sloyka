@@ -1,12 +1,15 @@
 # Базовые правила разработки
 
-> Предварительные соглашения, выведенные из проектных документов. Реального кодового стиля пока нет; уточнить после первого технического этапа.
+> Обязательные соглашения собственного PHP-кода (M4.2). Исторические frozen sources сохраняются без изменений.
 
 ## Форматирование PHP
 
-- Вокруг оператора конкатенации — ровно один пробел: `$prefix . $name`, а не `$prefix.$name`. Это относится к исходникам, тестам и новым примерам в документации.
-- Для M1 закрепить автоматическую проверку PHP-CS-Fixer: `'concat_space' => ['spacing' => 'one']`. Пример пользовательского стиля подтверждён конфигурацией u-nas. Форматтер только dev dependency; не подключать одновременно Pint и PHP-CS-Fixer.
-- Не переносить автоматически Laravel-specific, risky и migration rules. Проверять только собственные исходники, тесты и примеры; исторические fixtures M0 и vendor не переформатировать.
+- Глобальные PHP-классы, interfaces, traits и enums — через FQN (\LogicException, \Throwable, \Closure), без use для классов без namespace. Namespaced imports и use function DI\... сохраняются. Не добавлять FQN глобальным функциям/константам автоматически; aliased global imports исправлять при ревью.
+- Обычные комментарии — /* ... */ (в том числе пояснения класса/метода без контракта). PHPDoc — только для типов, generics, array shapes, callable contracts, @throws, @internal, @deprecated и других значимых аннотаций/контрактов. Не удалять PHPDoc, используемый статическим анализом или runtime reflection. Особые tool directives и текст с */ не конвертировать механически.
+- Сложные условия if/elseif: открывающая скобка после if, каждый логический операнд на отдельной строке, ||/&& перед операндом, закрывающая скобка отдельно. Дешёвые guards раньше regex/reflection/IO только при семантической эквивалентности (сохранить порядок побочных эффектов, short circuit и null/type guards). Выносить сложное условие в приватный predicate с понятным именем, если читабельнее.
+- Конкатенация: ровно один пробел с обеих сторон точки.
+
+Автоматические проверки: .php-cs-fixer.dist.php, PSR12 + concat_space + global_namespace_import(import_classes=false) + no_unused_imports + локальные Sloyka/block_comments и Sloyka/global_script_classes. Последнее правило охватывает unimported class references в global-namespace scripts; сложные alias/multiple namespaces и семантика условий проверяются ревью. Не подключать Pint и не переносить risky bundles. Formatter только dev dependency; исключены vendor/node_modules/build/cache/research и frozen examples/tasks. PHPDoc с аннотациями сохраняется; prose-only docblocks меняют reflection metadata, поэтому только собственный код и явно согласованный стиль.
 
 ## Имена и типы
 
@@ -36,3 +39,5 @@
 - Не начинать следующую фазу при незакрытых блокерах её приёмки.
 
 Обязательные ограничения: [RULES.md](../RULES.md).
+
+PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запускать formatter на PHP 8.5 (например, на macOS `PATH=/opt/homebrew/opt/php@8.5/bin:$PATH composer style:check` / `composer style:fix` с тем же PATH). Не включать unsupported version bypass. Runtime/test PHP 8.6 остаётся без изменений.

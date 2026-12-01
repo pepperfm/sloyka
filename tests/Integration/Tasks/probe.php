@@ -9,14 +9,14 @@ use Example\Tasks\TaskApplication;
 use Example\Tasks\TaskStore;
 use Framework\Database\ConnectionLifecycle;
 
-$root = $argv[1] ?? throw new LogicException('Missing Tasks root.');
+$root = $argv[1] ?? throw new \LogicException('Missing Tasks root.');
 require $root . '/vendor/autoload.php';
 require dirname(__DIR__, 2) . '/Fixtures/Database/owned-tasks.php';
 
 function check(bool $valid, string $reason): void
 {
     if (!$valid) {
-        throw new LogicException($reason);
+        throw new \LogicException($reason);
     }
 }
 
@@ -24,7 +24,7 @@ function input(string $title): CreateTaskInput
 {
     $input = CreateTaskInput::validate($title);
 
-    return $input instanceof CreateTaskInput ? $input : throw new LogicException('Invalid fixture input.');
+    return $input instanceof CreateTaskInput ? $input : throw new \LogicException('Invalid fixture input.');
 }
 
 $app = TaskApplication::configure($root)->build();
@@ -66,8 +66,8 @@ try {
     try {
         $store->create(input('rollback first'));
         $store->create(input('rollback second'));
-        throw new DomainException('Intentional failure.');
-    } catch (DomainException $error) {
+        throw new \DomainException('Intentional failure.');
+    } catch (\DomainException $error) {
         check($error->getMessage() === 'Intentional failure.' && count($store->all()) === 25, 'Expected writes before rollback.');
     } finally {
         $db->rollBack();
@@ -77,7 +77,7 @@ try {
         $db->transactional(static function (Connection $connection): void {
             $connection->executeStatement("INSERT INTO tasks(title) VALUES ('')");
         });
-        throw new LogicException('SQL constraint did not fail.');
+        throw new \LogicException('SQL constraint did not fail.');
     } catch (DriverException $error) {
         check($error->getSQLState() === '23514', 'Wrong SQLSTATE.');
     }

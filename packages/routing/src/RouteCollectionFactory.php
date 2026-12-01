@@ -7,7 +7,7 @@ namespace Framework\Routing;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
-/** Native matcher и generator используют одну декларативную модель. */
+/* Native matcher и generator используют одну декларативную модель. */
 final class RouteCollectionFactory
 {
     public static function create(RouteRegistry $registry): RouteCollection

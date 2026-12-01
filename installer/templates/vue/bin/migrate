@@ -36,8 +36,8 @@ try {
     $loadConfig = require $root . '/config/database.php';
     try {
         $config = $loadConfig(allowLocal: false);
-    } catch (InvalidArgumentException $error) {
-        // Only our validated config messages are public; no driver exception/trace.
+    } catch (\InvalidArgumentException $error) {
+        /* Only our validated config messages are public; no driver exception/trace. */
         fwrite(STDERR, 'Invalid database configuration: ' . $error->getMessage() . PHP_EOL);
         exit(2);
     }
@@ -59,8 +59,8 @@ try {
         new Command\StatusCommand($factory),
         new Command\SyncMetadataCommand($factory),
     ]);
-    // Keep native output buffered until success. Status uses structured upstream
-    // counters rather than printing the database identity table.
+    /* Keep native output buffered until success. Status uses structured upstream */
+    /* counters rather than printing the database identity table. */
     $input = new ArgvInput();
     $output = new BufferedOutput();
     if (in_array('--dry-run', $argv, true)) {
@@ -79,7 +79,7 @@ try {
             );
         } else {
             $native = $output->fetch();
-            // The configured password must never appear in successful CLI output.
+            /* The configured password must never appear in successful CLI output. */
             $parameters = $config->parameters();
             echo str_replace($parameters['password'], '[redacted]', $native);
         }
@@ -87,7 +87,7 @@ try {
     } else {
         fwrite(STDERR, "Migration command failed.\n");
     }
-} catch (Throwable $error) {
+} catch (\Throwable $error) {
     $state = null;
     for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
         if ($cause instanceof DriverException) {
@@ -100,7 +100,7 @@ try {
 } finally {
     try {
         $lifecycle?->close();
-    } catch (Throwable) {
+    } catch (\Throwable) {
         fwrite(STDERR, "Database cleanup failed.\n");
         $code = 1;
     }

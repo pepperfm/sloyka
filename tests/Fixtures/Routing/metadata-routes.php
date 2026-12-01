@@ -14,5 +14,5 @@ return static function (Router $router): void {
         ->middleware('NotLoaded\FirstMiddleware', 'NotLoaded\SecondMiddleware');
     $router->post('/closure', static fn (): Response => new Response($secret))
         ->name('closure')
-        ->middleware(static fn (Request $request, Closure $next): Response => $next($request));
+        ->middleware(static fn (Request $request, \Closure $next): Response => $next($request));
 };

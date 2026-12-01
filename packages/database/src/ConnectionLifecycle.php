@@ -4,26 +4,24 @@ declare(strict_types=1);
 
 namespace Framework\Database;
 
-use Closure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use LogicException;
 
-/** Владелец ресурса одного application graph. Не управляет commit бизнес-операций. */
+/* Владелец ресурса одного application graph. Не управляет commit бизнес-операций. */
 final class ConnectionLifecycle
 {
     private ?Connection $connection = null;
     private bool $closed = false;
 
-    /** @param Closure(): DatabaseConfig $config */
-    public function __construct(private readonly Closure $config)
+    /** @param \Closure(): DatabaseConfig $config */
+    public function __construct(private readonly \Closure $config)
     {
     }
 
     public function connection(): Connection
     {
         if ($this->closed) {
-            throw new LogicException('Database operation is closed.');
+            throw new \LogicException('Database operation is closed.');
         }
 
         return $this->connection ??= DriverManager::getConnection(($this->config)()->parameters());
@@ -43,7 +41,7 @@ final class ConnectionLifecycle
                 $level = $connection->getTransactionNestingLevel();
                 $connection->rollBack();
                 if ($connection->getTransactionNestingLevel() >= $level) {
-                    throw new LogicException('Database rollback did not reduce transaction depth.');
+                    throw new \LogicException('Database rollback did not reduce transaction depth.');
                 }
             }
         } finally {

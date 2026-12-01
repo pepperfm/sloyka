@@ -6,7 +6,6 @@ namespace Framework\Routing;
 
 use Framework\Http\ErrorMapper;
 use Framework\Http\ResultResolver;
-use LogicException;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -16,7 +15,7 @@ use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/** Один нативный kernel; matching выполняется до него. */
+/* Один нативный kernel; matching выполняется до него. */
 final class HttpKernelFactory
 {
     /** @param class-string<ResultResolver>|null $resultResolver */
@@ -36,7 +35,7 @@ final class HttpKernelFactory
             $events->addListener(KernelEvents::VIEW, static function (ViewEvent $event) use ($container, $resultResolver): void {
                 $resolver = $container->get($resultResolver);
                 if (!$resolver instanceof ResultResolver) {
-                    throw new LogicException('Invalid result resolver.');
+                    throw new \LogicException('Invalid result resolver.');
                 }
                 $response = $resolver->resolve($event->getRequest(), $event->getControllerResult());
                 if ($response !== null) {

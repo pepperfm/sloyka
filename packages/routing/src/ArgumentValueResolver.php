@@ -5,25 +5,23 @@ declare(strict_types=1);
 namespace Framework\Routing;
 
 use Framework\Http\InputError;
-use LogicException;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
-use WeakMap;
 
-/** Приоритет: Request, текущий match, явные resolvers, DI, default. */
+/* Приоритет: Request, текущий match, явные resolvers, DI, default. */
 final class ArgumentValueResolver implements ValueResolverInterface
 {
-    /** @var WeakMap<Request, array<string, string>> */
-    private WeakMap $matches;
+    /** @var \WeakMap<Request, array<string, string>> */
+    private \WeakMap $matches;
 
     /** @param list<class-string<ValueResolverInterface>> $resolvers */
     public function __construct(private readonly ContainerInterface $container, private readonly array $resolvers)
     {
-        $this->matches = new WeakMap();
+        $this->matches = new \WeakMap();
         if (count($resolvers) !== count(array_unique($resolvers))) {
-            throw new LogicException('Duplicate argument resolver.');
+            throw new \LogicException('Duplicate argument resolver.');
         }
     }
 
@@ -46,25 +44,32 @@ final class ArgumentValueResolver implements ValueResolverInterface
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         $type = $argument->getType();
-        if ($argument->isVariadic() || $type === null || str_contains($type, '|') || str_contains($type, '&')) {
-            throw new LogicException('Unsupported handler argument: ' . $argument->getName());
+        if (
+            $argument->isVariadic()
+            || $type === null
+            || str_contains($type, '|')
+            || str_contains($type, '&')
+        ) {
+            throw new \LogicException('Unsupported handler argument: ' . $argument->getName());
         }
         if ($type === Request::class) {
             return [$request];
         }
-        if (is_a($type, Request::class, true)
+        if (
+            is_a($type, Request::class, true)
             || in_array($type, ['DI\Container', 'DI\FactoryInterface', 'Invoker\InvokerInterface', ContainerInterface::class], true)
         ) {
-            throw new LogicException('Unsupported infrastructure argument.');
+            throw new \LogicException('Unsupported infrastructure argument.');
         }
-        if (!in_array($type, ['string', 'int', 'bool', 'float', 'array'], true)
+        if (
+            !in_array($type, ['string', 'int', 'bool', 'float', 'array'], true)
             && !class_exists($type)
             && !interface_exists($type)
         ) {
-            throw new LogicException('Unsupported handler argument type.');
+            throw new \LogicException('Unsupported handler argument type.');
         }
 
-        $parameters = $this->matches[$request] ?? throw new LogicException('No matched route context.');
+        $parameters = $this->matches[$request] ?? throw new \LogicException('No matched route context.');
         $name = $argument->getName();
         if (array_key_exists($name, $parameters)) {
             return [self::convert($parameters[$name], $type)];
@@ -74,12 +79,12 @@ final class ArgumentValueResolver implements ValueResolverInterface
         foreach ($this->resolvers as $id) {
             $resolver = $this->container->get($id);
             if (!$resolver instanceof ValueResolverInterface || $resolver === $this) {
-                throw new LogicException('Invalid explicit argument resolver.');
+                throw new \LogicException('Invalid explicit argument resolver.');
             }
             foreach ($resolver->resolve($request, $argument) as $value) {
                 $values[] = $value;
                 if (count($values) > 1) {
-                    throw new LogicException('Ambiguous argument resolver: ' . $name);
+                    throw new \LogicException('Ambiguous argument resolver: ' . $name);
                 }
             }
         }
@@ -112,9 +117,12 @@ final class ArgumentValueResolver implements ValueResolverInterface
             return $value;
         }
         if ($type !== 'int') {
-            throw new LogicException('Route parameters support string and int only.');
+            throw new \LogicException('Route parameters support string and int only.');
         }
-        if (preg_match('/^-?(?:0|[1-9][0-9]*)$/D', $value) !== 1 || ($int = filter_var($value, FILTER_VALIDATE_INT)) === false) {
+        if (
+            preg_match('/^-?(?:0|[1-9][0-9]*)$/D', $value) !== 1
+            || ($int = filter_var($value, FILTER_VALIDATE_INT)) === false
+        ) {
             throw new InputError('Invalid integer route parameter.');
         }
 
@@ -132,7 +140,7 @@ final class ArgumentValueResolver implements ValueResolverInterface
             default => is_object($value) && $value instanceof $type,
         };
         if (!$valid && !($nullable && $value === null)) {
-            throw new LogicException('Unsupported or invalid resolved argument.');
+            throw new \LogicException('Unsupported or invalid resolved argument.');
         }
     }
 }

@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$build = $argv[1] ?? throw new RuntimeException('Expected prebuilt assets.');
+$build = $argv[1] ?? throw new \RuntimeException('Expected prebuilt assets.');
 $entry = Application::configure(__DIR__)->with(
     new HttpModule(),
     new RoutingModule(__DIR__ . '/routes.php', resultResolver: InertiaRenderer::class),
@@ -34,19 +34,19 @@ if ($html->getStatusCode() !== 200 || !str_contains((string) $html->getContent()
     || ($page['props'] ?? null) !== ['title' => 'Read-only', 'errors' => []]
     || ($page['version'] ?? null) !== $version
 ) {
-    throw new RuntimeException('Read-only frontend contract failed.');
+    throw new \RuntimeException('Read-only frontend contract failed.');
 }
 
 foreach ([Application::class, HttpEntrypoint::class, RoutingModule::class, InertiaRenderer::class] as $class) {
-    $source = (new ReflectionClass($class))->getFileName();
+    $source = (new \ReflectionClass($class))->getFileName();
     $vendor = realpath(__DIR__ . '/vendor');
     if ($source === false || $vendor === false || !str_starts_with($source, $vendor . DIRECTORY_SEPARATOR)) {
-        throw new RuntimeException('Unexpected autoload source: ' . $class);
+        throw new \RuntimeException('Unexpected autoload source: ' . $class);
     }
 }
 foreach (['Framework\Session\SessionModule', 'Symfony\Component\Validator\Validation', 'Symfony\Component\Security\Csrf\CsrfTokenManager', 'PHPUnit\Framework\TestCase', 'Doctrine\DBAL\Connection', 'Framework\Database\DatabaseModule'] as $class) {
     if (class_exists($class)) {
-        throw new RuntimeException('Unexpected optional class: ' . $class);
+        throw new \RuntimeException('Unexpected optional class: ' . $class);
     }
 }
 echo "Frontend-only HTML/JSON, no session/cookie/validation and consumer autoload PASS\n";

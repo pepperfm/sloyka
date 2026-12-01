@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace Framework\Core;
 
 use DI\ContainerBuilder;
-use InvalidArgumentException;
-use LogicException;
 
-/** Владеет декларативной сборкой одного графа приложения. */
+/* Владеет декларативной сборкой одного графа приложения. */
 final class ApplicationBuilder
 {
     public const string USER_OWNER = '@user';
 
-    // PHP-DI самостоятельно регистрирует эти четыре идентификатора.
+    /* PHP-DI самостоятельно регистрирует эти четыре идентификатора. */
     private const array RESERVED_BINDINGS = [
         'DI\\Container',
         'Psr\\Container\\ContainerInterface',
@@ -37,7 +35,7 @@ final class ApplicationBuilder
     public function __construct(private readonly string $projectPath)
     {
         if (trim($projectPath) === '') {
-            throw new InvalidArgumentException('Project path is empty.');
+            throw new \InvalidArgumentException('Project path is empty.');
         }
     }
 
@@ -158,22 +156,22 @@ final class ApplicationBuilder
             || str_contains($id, '*')
             || in_array($id, self::RESERVED_BINDINGS, true)
         ) {
-            throw new InvalidArgumentException('Invalid binding id: ' . $id);
+            throw new \InvalidArgumentException('Invalid binding id: ' . $id);
         }
 
         $current = $bindings[$id]['owner'] ?? null;
         if ($expectedOwner === null && $current !== null) {
-            throw new LogicException('Duplicate binding: ' . $id . ' (' . $current . ', ' . $owner . ')');
+            throw new \LogicException('Duplicate binding: ' . $id . ' (' . $current . ', ' . $owner . ')');
         }
         if ($expectedOwner !== null && (
             $current !== $expectedOwner
             || ($owner !== self::USER_OWNER && !in_array($expectedOwner, $dependencies, true))
         )) {
-            throw new LogicException('Invalid override: ' . $id . ' by ' . $owner . ' expected ' . $expectedOwner);
+            throw new \LogicException('Invalid override: ' . $id . ' by ' . $owner . ' expected ' . $expectedOwner);
         }
 
         if (isset($sealed[$id])) {
-            throw new LogicException('Binding is not overridable: ' . $id);
+            throw new \LogicException('Binding is not overridable: ' . $id);
         }
         if (!$overridable) {
             $sealed[$id] = true;
@@ -190,11 +188,11 @@ final class ApplicationBuilder
     private static function recordMetadata(array &$metadata, string $owner, string $key, array $value): void
     {
         if (trim($key) === '') {
-            throw new InvalidArgumentException('Empty metadata key for ' . $owner);
+            throw new \InvalidArgumentException('Empty metadata key for ' . $owner);
         }
         foreach ($metadata as $item) {
             if ($item['owner'] === $owner && $item['key'] === $key) {
-                throw new LogicException('Duplicate metadata: ' . $owner . ' / ' . $key);
+                throw new \LogicException('Duplicate metadata: ' . $owner . ' / ' . $key);
             }
         }
         $metadata[] = ['owner' => $owner, 'key' => $key, 'value' => self::copyMetadata($value)];
@@ -207,7 +205,7 @@ final class ApplicationBuilder
     private static function copyMetadata(array $value, int $depth = 0): array
     {
         if ($depth > 64) {
-            throw new InvalidArgumentException('Metadata is too deeply nested.');
+            throw new \InvalidArgumentException('Metadata is too deeply nested.');
         }
         $copy = [];
         foreach ($value as $key => $item) {
@@ -216,7 +214,7 @@ final class ApplicationBuilder
             } elseif (is_scalar($item) || $item === null) {
                 $copy[$key] = $item;
             } else {
-                throw new InvalidArgumentException('Metadata must contain only scalar values, null or arrays.');
+                throw new \InvalidArgumentException('Metadata must contain only scalar values, null or arrays.');
             }
         }
 
@@ -226,7 +224,7 @@ final class ApplicationBuilder
     private function ensureOpen(): void
     {
         if ($this->frozen) {
-            throw new LogicException('Application declarations are frozen.');
+            throw new \LogicException('Application declarations are frozen.');
         }
     }
 

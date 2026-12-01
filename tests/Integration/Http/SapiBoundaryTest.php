@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Framework\Tests\Integration\Http;
 
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 final class SapiBoundaryTest extends TestCase
 {
@@ -13,12 +12,12 @@ final class SapiBoundaryTest extends TestCase
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         if ($socket === false) {
-            throw new RuntimeException('Cannot reserve loopback port.');
+            throw new \RuntimeException('Cannot reserve loopback port.');
         }
         $address = stream_socket_get_name($socket, false);
         fclose($socket);
         if ($address === false) {
-            throw new RuntimeException('Cannot obtain loopback address.');
+            throw new \RuntimeException('Cannot obtain loopback address.');
         }
 
         $process = proc_open(
@@ -27,7 +26,7 @@ final class SapiBoundaryTest extends TestCase
             $pipes,
         );
         if (!is_resource($process)) {
-            throw new RuntimeException('Cannot start PHP SAPI.');
+            throw new \RuntimeException('Cannot start PHP SAPI.');
         }
 
         try {
@@ -84,7 +83,7 @@ final class SapiBoundaryTest extends TestCase
         $body = file_get_contents('http://' . $address . $path, context: $context);
         $headers = http_get_last_response_headers();
         if ($body === false || $headers === null || $headers === []) {
-            throw new RuntimeException('Missing SAPI response.');
+            throw new \RuntimeException('Missing SAPI response.');
         }
 
         return [$body, $headers];
