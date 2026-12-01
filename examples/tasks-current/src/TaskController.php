@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Frontend\Page;
 use Sloyka\Frontend\PageRedirect;
 use Sloyka\Frontend\PageResult;
 use Sloyka\Http\ErrorMapper;
@@ -23,14 +22,14 @@ final readonly class TaskController
 
     public function index(): PageResult
     {
-        return Page::render('Tasks/Index', new IndexProps($this->store->all()));
+        return page('Tasks/Index', new IndexProps($this->store->all()));
     }
 
     public function show(int $id): PageResult|Response
     {
         $task = $this->store->find($id);
 
-        return $task === null ? ErrorMapper::response(404) : Page::render('Tasks/Show', new ShowProps($task));
+        return $task === null ? ErrorMapper::response(404) : page('Tasks/Show', new ShowProps($task));
     }
 
     public function create(Request $request): Response

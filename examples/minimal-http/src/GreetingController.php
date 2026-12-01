@@ -18,7 +18,7 @@ final readonly class GreetingController
 
     public function show(string $name): JsonResponse
     {
-        return new JsonResponse([
+        return json([
             'message' => "Hello, $name",
             'url' => $this->urls->generate('hello', ['name' => $name]),
         ]);

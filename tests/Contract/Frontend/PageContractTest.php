@@ -17,7 +17,7 @@ final class PageContractTest extends TestCase
         $title = 'before';
         $nested = ['title' => &$title];
         $props = ['nested' => &$nested];
-        $page = Page::render('Tasks/Show', $props);
+        $page = page('Tasks/Show', $props);
         $title = 'after';
         $nested['extra'] = 1;
         $this->assertSame(['nested' => ['title' => 'before']], $page->props);

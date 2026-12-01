@@ -912,7 +912,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-frontend",
-                "reference": "0b9d7e63c38c15888c630d3e9f84f66147adcf0a"
+                "reference": "d7f158ce15ec5ed3a952870359937471f14cf709"
             },
             "require": {
                 "pepperfm/sloyka-core": "^0.2.12",
@@ -924,6 +924,9 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "psr-4": {
                     "Sloyka\\Frontend\\": "src/"
                 }
@@ -943,7 +946,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-http",
-                "reference": "991ac232aae6742c95e542a4d236169fa39ed3d3"
+                "reference": "8a02927063536d4fa0ea70a219ac00035b13306c"
             },
             "require": {
                 "pepperfm/sloyka-core": "^0.2.12",
@@ -955,6 +958,9 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "psr-4": {
                     "Sloyka\\Http\\": "src/"
                 }

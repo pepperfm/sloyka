@@ -101,7 +101,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/sloyka-http",
-                "reference": "b878cd3ddaf0e9aef93af93f89ae70fd3d16040a"
+                "reference": "dc9be7e9dd92f134eb46976cf685389f06499f4d"
             },
             "require": {
                 "pepperfm/sloyka-core": "^0.2.12",
@@ -113,6 +113,9 @@
             },
             "type": "library",
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "psr-4": {
                     "Sloyka\\Http\\": "src/"
                 }

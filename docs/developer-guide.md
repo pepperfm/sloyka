@@ -107,6 +107,8 @@ final class AboutController
 }
 ~~~
 
+Пакеты HTTP и Frontend регистрируют через Composer глобальные хелперы `json($data, $status = 200, $headers = [])` и `page($component, $props = [])` соответственно. Первый возвращает `JsonResponse`, второй — `PageResult` с тем же контрактом, что и `Page::render()`. После обновления пакетов импорт функций в контроллерах не нужен.
+
 В routes/web.php добавьте import App\Http\Controllers\AboutController и в closure:
 
 ~~~php

@@ -11,6 +11,9 @@
         "symfony/http-foundation": "^8.2"
     },
     "autoload": {
+        "files": [
+            "src/helpers.php"
+        ],
         "psr-4": {
             "Sloyka\\Frontend\\": "src/"
         }
