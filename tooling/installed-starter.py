@@ -70,6 +70,43 @@ def apply_overlay(app, fixtures, name, env):
     print(name + " overlay: generated contracts, typecheck and production build PASS", flush=True)
 
 
+def verify_typegen_without_database(app, env, welcome):
+    """Cold typegen, read-only stale check and byte-identical regeneration."""
+    db = app / "config/database.php"
+    original_db = db.read_bytes()
+    directory = app / "resources/js/generated"
+    names = ("contracts.ts", "pages.ts", "routes.ts")
+    before = {name:(directory/name).read_bytes() for name in names}
+    def bake(*args, expected=0):
+        result = subprocess.run(["php", "bake", "types:generate", *args], cwd=app,
+                                env=env, capture_output=True, text=True, timeout=30)
+        check(result.returncode == expected, "Unexpected typegen status")
+        if expected:
+            check("Missing or stale generated files" in result.stderr, "Wrong typegen failure")
+    try:
+        db.write_text("<?php throw new LogicException('Database must not be resolved.');\n")
+        welcome()
+        times = {name:(directory/name).stat().st_mtime_ns for name in names}
+        bake("--check")
+        check(times == {name:(directory/name).stat().st_mtime_ns for name in names}, "Check rewrote contracts")
+        target = directory / "contracts.ts"
+        stale = before["contracts.ts"] + b"\n// stale probe\n"
+        target.write_bytes(stale)
+        bake("--check", expected=1)
+        check(target.read_bytes() == stale, "Stale check rewrote contracts")
+        bake()
+        check(before == {name:(directory/name).read_bytes() for name in names}, "Generated contract drift")
+        target.unlink()
+        bake("--check", expected=1)
+        check(not target.exists(), "Missing check created output")
+        bake()
+        check(before == {name:(directory/name).read_bytes() for name in names}, "Regeneration drift")
+        bake("--check")
+    finally:
+        db.write_bytes(original_db)
+    print("Installed Welcome/typegen with throwing DB config, stale/missing read-only checks PASS", flush=True)
+
+
 def verify_generators(app, preset, env):
     names = {
         "controller": ("Fixture/ProbeController", "Http/Controllers/Fixture/ProbeController"),

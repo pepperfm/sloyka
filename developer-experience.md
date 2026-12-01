@@ -101,13 +101,13 @@ Page::render возвращает самостоятельный PageResult — 
 
 Стартовый шаблон подключает Vue/Nuxt UI и их необходимые стили, создаёт entrypoint и конфигурацию сборки. Разработчик может открыть и изменить эти файлы. Автоимпорты компонентов и composables допустимы, если IDE и статический анализ видят те же имена.
 
-### 2.3. Прикладной DX M4.2 (целевой контракт)
+### 2.3. Прикладной DX M4.2 (реализованный контракт)
 
-[ADR 0008](docs/adr/0008-application-architecture.md): отдельные app/ и resources/, App\\Http\\Controllers, необязательные Models/Services/Repositories/DTO. bootstrap/app.php — явная композиция, routes/web.php — PHP authority; Vue literal page через InertiaRenderer, typed page через PageProps и opt-in ExportSelection. Цель: чистая Welcome без Tasks, пользователь добавляет реальные слои командами bake make:*. Пока это контракт M4.2, не существующие starter/CLI команды.
+[ADR 0008](docs/adr/0008-application-architecture.md): отдельные app/ и resources/, App\\Http\\Controllers, необязательные Models/Services/Repositories/DTO. bootstrap/app.php — явная композиция, routes/web.php — PHP authority; Vue literal page через InertiaRenderer, typed page через PageProps и opt-in ExportSelection. Цель: чистая Welcome без Tasks, пользователь добавляет реальные слои командами bake make:*. Реализовано в новых installer templates и Bake. См. [структуру приложения](docs/application-architecture.md) и [developer handbook](docs/developer-guide.md). Финальная strict-приёмка 14/14 PASS (01.12.2026); [evidence M4.2](.ai-factory/plans/m4-2-application-architecture-dx.md). Это подтверждение воспроизводимого workflow, не доказательство превосходства над Laravel.
 
 ## 3. Маршруты, контроллеры и middleware
 
-В M1 — явное объявление get/post, name, where, middleware. Следующий пример с group(), CurrentUser и PageResult — будущий DX, этих API пока нет. Предварительный default — явное объявление в PHP. Атрибуты допустимы как альтернативный способ регистрации, но не второй независимый источник маршрутов.
+В M1 — явное объявление get/post, name, where, middleware. Следующий пример с group() и CurrentUser — будущий DX, этих API пока нет; PageResult реализован в M2. Предварительный default — явное объявление в PHP. Атрибуты допустимы как альтернативный способ регистрации, но не второй независимый источник маршрутов.
 
 ~~~php
 return static function (Router $router): void {

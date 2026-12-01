@@ -12,6 +12,7 @@ import time
 
 DIST = runpy.run_path(str(Path(__file__).with_name("build-sloyka-dist.py")))
 ROOT = DIST["ROOT"]
+M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
 VERSION = "0.1.0"
 GRAPH = "tests/Fixtures/Distribution/m4-graphs.json"
 PROFILES = {
@@ -24,12 +25,16 @@ PROFILES = {
 
 
 def run(args, cwd, env, timeout=90):
-    result = subprocess.run(args, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, timeout=timeout)
-    if result.returncode:
+    with tempfile.TemporaryFile() as output:
+        with M1["owned_group"](args, cwd=cwd, env=env, stdout=output,
+                               stderr=subprocess.STDOUT) as process:
+            process.wait(timeout=timeout)
+        output.seek(0)
+        text = output.read().decode(errors="replace")
+    if process.returncode:
         # Only known executable and return status; do not dump credential-bearing output.
-        raise RuntimeError(f"{args[0]} {args[1]} failed: {result.returncode}")
-    return result.stdout
+        raise RuntimeError(f"{args[0]} {args[1]} failed: {process.returncode}")
+    return text
 
 
 def graph(lock, key):
@@ -169,4 +174,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    M1["run_cli"](main)

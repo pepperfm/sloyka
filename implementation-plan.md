@@ -177,7 +177,7 @@
 
 ### 7.3. M4.2 — Application Architecture & Developer Experience
 
-Ограниченное продолжение NARROW: [план M4.2](.ai-factory/plans/m4-2-application-architecture-dx.md), [ADR 0008](docs/adr/0008-application-architecture.md). Consumer MVC-layout, явная композиция и config, чистые HTTP/Vue starters, Bake generators, безопасная local-only exception diagnostics, PHP style и документация. Не запускать M5 и не публиковать пакеты. Приёмка: независимые ZIP installs, DB-free Welcome/typegen, сохранённый Tasks regression, optional graphs и production error boundaries. Статус: в реализации, не PASS.
+Ограниченное продолжение NARROW: [план M4.2](.ai-factory/plans/m4-2-application-architecture-dx.md), [ADR 0008](docs/adr/0008-application-architecture.md). Consumer MVC-layout, явная композиция и config, чистые HTTP/Vue starters, Bake generators, безопасная local-only exception diagnostics, PHP style и документация. Не запускать M5 и не публиковать пакеты. Приёмка: независимые ZIP installs, DB-free Welcome/typegen, сохранённый Tasks regression, optional graphs и production error boundaries. Статус M4.2: техническая приёмка PASS 01.12.2026, 20/20; полный tooling/verify-m4-2.py exit 0 (14/14 mandatory, два независимых release gate, PHP 8.5/8.6 и 288/1386). Handbook проверен на независимом приложении. Final checkpoint review/commit pending. Historical M4 replay supplementary SKIP; archive/frozen integrity PASS. NARROW сохраняется; публичная публикация M4.1 и M5 не закрыты.
 
 ## 8. Этап 5 — сессии, авторизация и безопасность
 

@@ -2,7 +2,7 @@
 
 Экспериментальный модульный PHP-first фреймворк: явная композиция приложения, серверные маршруты и нативные типы HTTP. Vue и Nuxt UI работают как опциональный frontend, а не обязательные зависимости ядра.
 
-**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Экспериментальный проект, исходники открыты для просмотра; не production-ready. Installer реализован и локально принят; стабильный Composer-релиз и installer пока не опубликованы. Собственный код распространяется по [MIT](LICENSE); для upstream fixtures см. [Third-party notices](THIRD_PARTY_NOTICES.md).
+**Статус:** M1 Core/HTTP завершён 29.11.2026: 16/16 задач, review и strict verify PASS. M2 завершён 30.11.2026: 20/20, final review и strict verify PASS (PHP 8.6.0; style-check PHP 8.5.13). M3 завершён 30.11.2026: 16/16, final review без блокеров, strict verify PASS. M4: 20/20 задач реализованы, две независимые strict-проверки PASS 30.11.2026; M4 закрыт. M4.2: 20/20, техническая приёмка PASS 01.12.2026 (14/14 mandatory gates, final checkpoint commit pending). Milestone A: NARROW (30.11.2026), пробное локальное приложение; M5 отложен. Экспериментальный проект, исходники открыты для просмотра; не production-ready. Installer реализован и локально принят; стабильный Composer-релиз и installer пока не опубликованы. Собственный код распространяется по [MIT](LICENSE); для upstream fixtures см. [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Что уже работает
 
@@ -13,13 +13,23 @@
 
 - **Frontend/Session:** optional Inertia page renderer, Vite assets, native files session/CSRF, Vue/Nuxt UI tasks example.
 - **Database:** опциональный native Doctrine DBAL Connection с явным lifecycle, PostgreSQL и Doctrine Migrations (dev/CLI); Tasks сохраняет данные между запросами и перезапусками.
-- **Types (dev-only):** явные PHP DTO, generated PageMap и named routes; фактические Vue-страницы используют generated TS, production не загружает генератор.
+- **Types:** явные PHP DTO, generated PageMap и named routes. Старый Tasks использует dev-only генератор; в новом Vue starter команда доступна и после --no-dev, но HTTP не запускает генерацию.
 
 ## Новые приложения
 
-Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. Публичный Composer-релиз пока не опубликован. [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
+Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. Публичный Composer-релиз пока не опубликован. [Создание приложения](docs/new-project.md) · [Архитектура приложения](docs/application-architecture.md) · [Developer handbook](docs/developer-guide.md). [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
 
-## Быстрый старт
+После установки совместимого installer из локального registry:
+
+~~~sh
+sloyka new dashboard --preset vue --yes --no-interaction
+cd dashboard
+php bake dev
+~~~
+
+Откройте http://127.0.0.1:45174/. Для HTTP используйте --preset http и php bake serve (порт 8000). Vue требует Bun и ext-pdo_pgsql, но не работающий сервер PostgreSQL. Низкоуровневые пакеты поддерживают PHP ^8.5; CLI и новые starters требуют ^8.6. Это локальный dev workflow, не публичная установка с Packagist.
+
+## Исторический минимальный HTTP пример
 
 PHP ^8.5, Composer 2.11.1 (проверенные версии окружения: PHP 8.5.13, macOS arm64). Пример использует локальные пакеты из этого репозитория.
 
@@ -50,11 +60,16 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 
 [examples/tasks](examples/tasks/README.md) — PHP routes/pages, native session, CSRF, серверная валидация, Inertia form и SPA navigation. PostgreSQL хранит задачи, сессия только flash/CSRF. Development: Bun + Vite и PHP CLI; production-like build: PHP обслуживает prebuilt assets без Vite.
 
-## Новое приложение
-
-[Sloyka installer](installer/README.md) реализован и проверен локально: команды `sloyka new`, HTTP/Vue presets, независимые Composer ZIP-пакеты, явная конфигурация PostgreSQL, Bun build и typed contracts. Публичная установка пока недоступна: пакеты не опубликованы. Для старого локального path-repository workflow см. [создание проекта вручную](docs/new-project.md).
-
 ## Проверка
+
+Новый M4.2 gate запускается на чистом committed checkout с PHP 8.6 в PATH, совместимым PHP 8.5 для formatter и low-level проверки, Bun, Chromium, PostgreSQL binaries и доступом к upstream registry/audit:
+
+~~~sh
+PHP_CS_FIXER_PHP_DIR=/path/to/php85/bin python3 -B tooling/verify-m4-2.py
+~~~
+
+Проверяются текущие M1–M3/DB contracts, distribution/installer, две независимые release-shaped установки каждого preset, реальные браузерные сценарии, генераторы и диагностика. Historical M4 replay — отдельная supplementary проверка с --historical-m4, не подмена текущего gate. См. [developer handbook](docs/developer-guide.md).
+
 
 Из корня репозитория на POSIX с Python 3, PHP CLI, Composer и доступом к пакетам/audit:
 

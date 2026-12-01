@@ -20,13 +20,13 @@
 | --- | --- |
 | Собственное композиционное ядро, PHP-first маршрутизация | Реализованы в M1 |
 | Vue 3 + Nuxt UI, опциональный frontend | Реализован в M2 example |
-| PHP ^8.5, PHP-DI 7.1.1 | Выбрано по ADR 0001/0003; испытан PHP 8.5.13 |
+| PHP ^8.5 (low-level), ^8.6 (console/installer/starters), PHP-DI 7.1.1 | Выбрано по ADR 0001/0003 и M4.2; испытаны PHP 8.5.13 и 8.6.0 |
 | HttpFoundation, Symfony Routing, HttpKernel 8.2.0 | Выбрано по ADR 0002; HTTP/SAPI-пробы прошли |
 | Symfony Validator, DBAL, Symfony Console | Первые кандидаты |
 | Inertia 3, Vite | M2 выбранные компоненты; генерация TS отдельно в M3 |
 | Новый DI graph на SAPI-запрос | Проверен в M0; shared только внутри графа |
 | Auth, очереди, SSR, long-running runtime | Расширения после проверки базовой модели |
-| Название, лицензия, публичная стабильность API | Открыто |
+| Sloyka, MIT; публичная стабильность API | Имя/лицензия приняты, публичный release остаётся открытым |
 
 [ADR 0001](docs/adr/0001-di-container.md), [ADR 0002](docs/adr/0002-http-lifecycle.md), [ADR 0003](docs/adr/0003-php-baseline.md) и [результаты M0](research/spikes.md) подтверждают выбранные компоненты и ограниченные HTTP/DI/metadata сценарии. Воспроизводимая установка и PHP cli-server проверены. Реальные пакеты и публичный HTTP API описаны в [docs/m1-runtime.md](docs/m1-runtime.md); остальной API — эскизы. Optional modules, PHP-FPM/Linux и worker не испытаны.
 
@@ -330,13 +330,13 @@ framework/
 
 Один composer.json с обязательными зависимостями всех будущих модулей не обеспечивает второй принцип. Для технической пробы допускается root manifest с тестовыми зависимостями. На этапе 1 проверены чистые Core-only и HTTP installs (5 и 21 runtime-пакетов, dev=0, root vendor отсутствует при consumer execution); в конце этапа 2 — приложение с Frontend и без него, в конце этапа 3 — production install --no-dev. Допустимы временные fixture manifests и path repositories, но проверки используют реально реализованные модули, их фактические зависимости и запуск, а не фиктивные пустые пакеты. Устранять нарушения до следующей фазы. Финальная упаковка остаётся этапом 7. Dev-tools (Spatie, PHPStan, тесты) не должны быть обязательными в production graph.
 
-Имя vendor, namespace, формат публикации и лицензия пока открыты. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
+Для исходников принято имя Sloyka и MIT; namespace Framework и локальный split ZIP contract проверены. Публичная публикация, portable release locks и итоговая release-проверка notices остаются открытыми. Проверка лицензий зависимостей и upstream notices обязательна до распространения. Версии протокола Inertia и JS-клиента фиксируются как совместимая пара; пример приложения имеет lockfiles.
 
 ### 10.1. Прикладная архитектура M4.2
 
-[ADR 0008](docs/adr/0008-application-architecture.md) фиксирует consumer layout: App\\ → app/, app/Http/Controllers, опциональные Middleware/Models/Services/Repositories/DTO, bootstrap/app.php, config/, routes/web.php; Vue — resources/js/Pages и resources/css, явные routes/pages.php и typed exports. Это MVC-конвенция приложения, не переписывание packages/*/src. Не создавать пустые слои, ORM или автосканирование. HTTP остаётся PHP-only, Vue preset сохраняет DB/session capabilities без обязательной БД для Welcome. Оба installer templates реализуют этот layout: HomeController и единственный root route; Vue использует InertiaRenderer напрямую, пустые explicit exports, database/migrations/.gitkeep и config/migrations.php (default metadata sloyka_migrations.versions в dedicated DB). Тестовые TypedPage и Tasks overlays находятся в tests/Fixtures/InstalledStarter, никогда не включаются в installer ZIP. Исторический examples/tasks не меняется.
+[ADR 0008](docs/adr/0008-application-architecture.md) фиксирует consumer layout: App\\ → app/, app/Http/Controllers, опциональные Middleware/Models/Services/Repositories/DTO, bootstrap/app.php, config/, routes/web.php; Vue — resources/js/Pages и resources/css, явные routes/pages.php и typed exports. Это MVC-конвенция приложения, не переписывание packages/*/src. Не создавать пустые слои, ORM или автосканирование. HTTP остаётся PHP-only, Vue preset сохраняет DB/session capabilities без обязательной БД для Welcome. Оба installer templates реализуют этот layout: HomeController и единственный root route; Vue использует InertiaRenderer напрямую, пустые explicit exports, database/migrations/.gitkeep и config/migrations.php (default metadata sloyka_migrations.versions в dedicated DB). Тестовые GeneratedPage, TypedPage и Tasks overlays находятся в tests/Fixtures/InstalledStarter, никогда не включаются в installer ZIP. Исторический examples/tasks не меняется. Strict M4.2 technical acceptance 14/14 PASS; [план и evidence](.ai-factory/plans/m4-2-application-architecture-dx.md), [handbook](docs/developer-guide.md).
 
-Bake сохраняет legacy application(root, vue), а новый entrypoint передаёт types/migrations/generators явно. Console не импортируется Core. Команды сервера, typegen и migrations используют единый Process::execute (pcntl_exec). Make-генераторы пишут только в разрешённые App/Pages каталоги, не загружают bootstrap и не изменяют routes/pages/exports. Optional PHP classes остаются plain PHP. Router принимает явно указанный __invoke для invokable controller; остальные magic methods по-прежнему запрещены. Генерация требует owner-controlled tree и ext-posix; exclusive creation без overwrite, проверка имён/links/case, cleanup только owned partials. Подробнее в packages/console/README.md.
+Bake сохраняет legacy application(root, vue), а новый entrypoint передаёт types/migrations/generators/diagnostics явно. Console не импортируется Core. Команды сервера, typegen и migrations используют единый Process::execute (pcntl_exec). Make-генераторы пишут только в разрешённые App/Pages каталоги, не загружают bootstrap и не изменяют routes/pages/exports. Optional PHP classes остаются plain PHP. Router принимает явно указанный __invoke для invokable controller; остальные magic methods по-прежнему запрещены. Генерация требует owner-controlled tree и ext-posix; exclusive creation без overwrite, проверка имён/links/case, cleanup только owned partials. Подробнее в packages/console/README.md.
 
 ## 11. Инструментарий и диагностика
 

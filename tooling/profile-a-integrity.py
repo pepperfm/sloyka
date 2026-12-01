@@ -53,3 +53,7 @@ def verify_tools(env,profile=PROFILE):
         match=re.search(r"PostgreSQL\) (\d+\.\d+)(?:\s|$)",r.stdout.strip())
         check(match is not None and match[1]==manifest["postgresql"],"PostgreSQL tool drift: "+binary)
     print("Frozen tool versions PASS",flush=True)
+
+
+if __name__ == "__main__":
+    verify_sources()

@@ -15,6 +15,7 @@ import urllib.error
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
 DIST = runpy.run_path(str(ROOT / "tooling/verify-sloyka-dist.py"))
 DB = runpy.run_path(str(ROOT / "tooling/tasks-db.py"))
 ST = runpy.run_path(str(ROOT / "tooling/installed-starter.py"))
@@ -26,14 +27,19 @@ def require(condition, message):
 
 
 def run(args, cwd, env, expected=0, timeout=120):
-    result = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, timeout=timeout)
-    if result.returncode != expected:
+    # The installer can own a separate dependency-install group. Let it unwind
+    # its SIGTERM handler before escalating; a regular file cannot hold a pipe open.
+    with tempfile.TemporaryFile() as output:
+        with M1["owned_group"](args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                               stdout=output, stderr=subprocess.STDOUT, cleanup_grace=10) as process:
+            process.wait(timeout=timeout)
+        output.seek(0)
+        text = output.read().decode(errors="replace")
+    if process.returncode != expected:
         # Only disposable fixture output; no DB commands are printed here.
-        print(result.stdout[-2500:], flush=True)
-        raise RuntimeError(f"{Path(args[0]).name} exit {result.returncode}, expected {expected}")
-    return result.stdout
+        print(text[-2500:], flush=True)
+        raise RuntimeError(f"{Path(args[0]).name} exit {process.returncode}, expected {expected}")
+    return text
 
 
 def verify_app_graph(lock, expected, preset):
@@ -95,9 +101,8 @@ def http(app, env, path, check):
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     command = ["php", "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"]
-    proc = subprocess.Popen(command, cwd=app, env=env, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
-    try:
+    with M1["owned_group"](command, cwd=app, env=env, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL) as proc:
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             try:
@@ -124,9 +129,6 @@ def http(app, env, path, check):
             require(error.code == 405 and "GET" in (error.headers.get("Allow") or ""), "Wrong method contract")
         else:
             raise RuntimeError("POST on root was accepted")
-    finally:
-        proc.terminate()
-        proc.wait(timeout=5)
 
 
 
@@ -145,16 +147,15 @@ def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=
     if debug:
         command.append("--debug")
     clean = {k:v for k,v in env.items() if k not in ("TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
-    proc = subprocess.Popen(command, cwd=app.parent, env=clean,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            stdin=subprocess.DEVNULL, start_new_session=True)
     def ready(url):
         try:
             with urllib.request.urlopen(url, timeout=1) as response:
                 return response.read()
         except (OSError, urllib.error.URLError):
             return None
-    try:
+    with M1["owned_group"](command, cwd=app.parent, env=clean,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           stdin=subprocess.DEVNULL) as proc:
         until = time.monotonic() + 30
         while time.monotonic() < until:
             require(proc.poll() is None, "Bake exited before readiness")
@@ -181,12 +182,7 @@ def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=
                 sock.settimeout(.3)
                 require(sock.connect_ex(("127.0.0.1", port)) != 0, "Bake left a listener")
         print(("Vue bake dev" if vue else "HTTP composer serve" if composer_script else "HTTP bake serve") + " readiness and Ctrl+C PASS", flush=True)
-    finally:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.wait(timeout=5)
+
 
 def inertia_page(body):
     match = re.search(rb'<script type="application/json" data-page="app">(.*?)</script>', body, re.S)
@@ -376,7 +372,11 @@ def main():
         print("Shared parent rejected and concurrent target preserved PASS", flush=True)
 
         cli = runpy.run_path(str(ROOT / "research/spikes/m4-1/verify-cli.py"))
-        terminal = cli["terminal"]
+        # The frozen PTY helper already has bounded cleanup. Defer external
+        # cancellation through the fork/handle-acquisition window and its cleanup.
+        def terminal(*args, **kwargs):
+            with M1["defer_cancellation"]():
+                return cli["terminal"](*args, **kwargs)
         out = terminal(work, env, ["new", "--no-install", "--git", "--database=skip"],
                        [(b"Project name", b"rich-app\r"), (b"Choose a preset", b"\x1b[B"),
                         (b"Choose a preset", b"\r"), (b"Create project", b"\r")],
@@ -441,4 +441,4 @@ pcntl_waitpid($pid, $status);
 
 
 if __name__ == "__main__":
-    main()
+    M1["run_cli"](main)

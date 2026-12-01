@@ -1,6 +1,6 @@
 # ADR 0008 — Архитектура приложения и Developer Experience
 
-Дата: 01.12.2026. Статус: принято для M4.2 (Milestone A: NARROW). Реализация новых starters и CLI выполняется последующими задачами.
+Дата: 01.12.2026. Статус: принято для M4.2 (Milestone A: NARROW). Новые starters и CLI реализованы; [developer handbook](../developer-guide.md), [переход старого layout](../new-project.md). Техническая приёмка M4.2 PASS 01.12.2026; [evidence](../../.ai-factory/plans/m4-2-application-architecture-dx.md).
 
 ## Контекст и границы
 
@@ -34,7 +34,7 @@ Controller переводит HTTP в действие/результат. Vue �
 
 ## Переход существующих локальных проектов
 
-Автоматической миграции нет. Сменить Composer App PSR-4 src/ на app/, namespace/imports и bootstrap/route paths, Vite entry/glob/CSS/tsconfig, explicit generated target, migration directory/metadata и config/env согласованно; перегенерировать TS и build, проверить HTTP/DB roles. Не менять существующую БД/schema автоматически. Legacy defaults src/app.ts и src/generated не менять глобально; новый starter передаёт paths явно. Старый проект может остаться на прежнем layout. Полный upgrade walkthrough — Task 18.
+Автоматической миграции нет. Сменить Composer App PSR-4 src/ на app/, namespace/imports и bootstrap/route paths, Vite entry/glob/CSS/tsconfig, explicit generated target, migration directory/metadata и config/env согласованно; перегенерировать TS и build, проверить HTTP/DB roles. Не менять существующую БД/schema автоматически. Legacy defaults src/app.ts и src/generated не менять глобально; новый starter передаёт paths явно. Старый проект может остаться на прежнем layout. Проверенный checklist переноса: [создание приложения](../new-project.md).
 
 ## Результат composition spike (Task 3)
 

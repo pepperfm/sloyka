@@ -16,6 +16,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 V = runpy.run_path(str(ROOT / "tooling/verify-sloyka-installer.py"))
+M1 = V["M1"]
 D = V["DIST"]
 DB = V["DB"]
 ST = V["ST"]
@@ -57,9 +58,9 @@ def serve(app, env, php, *, path="/"):
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
-    proc = subprocess.Popen([php, "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"],
-                            cwd=app, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
+    with M1["owned_group"]([php, "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"],
+                           cwd=app, env=env, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL) as proc:
         until = time.monotonic() + 10
         while time.monotonic() < until:
             if proc.poll() is not None:
@@ -77,14 +78,7 @@ def serve(app, env, php, *, path="/"):
         else:
             raise RuntimeError("Starter did not start")
         yield origin
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait(timeout=5)
+
 
 
 def verify_diagnostics(app, preset, env, php):
@@ -260,6 +254,8 @@ def main():
                         run(["bun","run","scenario.mjs",origin,"welcome",
                             str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
                     print("Fresh Vue production browser, no DB PASS", flush=True)
+                    ST["verify_typegen_without_database"](app, hmr_env,
+                        lambda: V["http"](app, hmr_env, "/", lambda body: b"Welcome" in body))
                     verify_diagnostics(app, preset, hmr_env, php)
                     ST["verify_generators"](app, preset, hmr_env)
                     generated = app / "resources/js/Pages/Admin/Generated.vue"
@@ -323,4 +319,4 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    M1["run_cli"](main)
