@@ -25,7 +25,10 @@ class GateTest(unittest.TestCase):
             "installer/bin/sloyka",
             "installer/templates/http/bake",
             "installer/templates/vue/config/database.local.example.php",
-            "installer/templates/vue/bin/types-generate",
+            "packages/console/src/Runtime/types-generate.php",
+            "packages/console/src/Runtime/migrate.php",
+            "packages/console/src/Runtime/http-server.php",
+            "packages/console/src/Runtime/vue-server.php",
         ):
             with self.subTest(path=name):
                 self.assertTrue((self.root / name).is_file(), name)

@@ -22,11 +22,23 @@ def check(condition, message):
         raise RuntimeError(message)
 
 
+def server_command(app, php, port):
+    # Synthetic legacy fixtures retain their own router. New applications and
+    # prebuilt runtime copies use the installed package's actual router.
+    if (app / "bootstrap/app.php").is_file():
+        name = "vue-server.php" if (app / "config/frontend.php").is_file() else "http-server.php"
+        router = app / "vendor/pepperfm/sloyka-console/src/Runtime" / name
+        check(router.is_file(), "Missing installed console router")
+    else:
+        router = app / "router.php"
+    return [php, "-S", f"127.0.0.1:{port}", "-t", str(app / "public"), str(router)]
+
+
 def verify_clean(app, preset):
     manifest = json.loads((app / "composer.json").read_text())
     check(manifest["autoload"]["psr-4"] == {"App\\": "app/"}, "Incorrect app PSR-4")
     check((app / "app/Http/Controllers/HomeController.php").is_file(), "Missing home controller")
-    for path in ("src", "routes.php", "pages.php", "bootstrap.php", "migrations"):
+    for path in ("src", "routes.php", "pages.php", "bootstrap.php", "migrations", "router.php", "bin"):
         check(not (app / path).exists(), "Legacy starter path: " + path)
     if preset == "http":
         for path in ("resources", "database", "node_modules", "config/database.php", "package.json"):
@@ -195,8 +207,8 @@ def profile(cluster, base, role):
     return env
 
 
-def migration(app, env, *args, expected=0, bake=False):
-    result = subprocess.run(["php", "bake" if bake else "bin/migrate", *args, "--no-interaction"],
+def migration(app, env, *args, expected=0):
+    result = subprocess.run(["php", "bake", *args, "--no-interaction"],
                             cwd=app, env=env, capture_output=True, text=True, timeout=60)
     for key, value in env.items():
         if key.endswith(("_PASSWORD", "_MARKER")) and value:
@@ -211,10 +223,10 @@ def sql(cluster, statement, role="framework_owner"):
 
 def initialize_metadata(app, cluster, owner):
     check(sql(cluster, f"SELECT to_regnamespace('{SCHEMA}') IS NULL;") == "t", "Metadata schema already exists")
-    migration(app, owner, "migrations:sync-metadata-storage", expected=1)
+    migration(app, owner, "migrate:sync", expected=1)
     check(sql(cluster, f"SELECT to_regnamespace('{SCHEMA}') IS NULL;") == "t", "CLI provisioned schema implicitly")
     sql(cluster, f"CREATE SCHEMA {SCHEMA}; REVOKE ALL ON SCHEMA {SCHEMA} FROM PUBLIC;")
-    migration(app, owner, "migrate:sync", bake=True)
+    migration(app, owner, "migrate:sync")
     check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "0", "Unexpected initial metadata")
     check(sql(cluster, f"SELECT has_schema_privilege(current_user, '{SCHEMA}', 'USAGE');", "framework_runtime") == "f",
           "Runtime has metadata access")
@@ -224,10 +236,10 @@ def verify_empty_migrations(app, env):
     with disposable() as cluster:
         owner = profile(cluster, env, "framework_owner")
         initialize_metadata(app, cluster, owner)
-        status = migration(app, owner, "migrate:status", bake=True)
+        status = migration(app, owner, "migrate:status")
         check("Executed: 0" in status and "Available: 0" in status and "New: 0" in status,
               "Starter migration set not empty")
-        migration(app, owner, "migrations:migrate", "latest", "--allow-no-migration", "--dry-run")
+        migration(app, owner, "migrate", "latest", "--allow-no-migration", "--dry-run")
         check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "0", "Empty dry-run mutated metadata")
         check(sql(cluster, "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';") == "0",
               "Empty starter created application tables")
@@ -240,17 +252,17 @@ def installed_tasks_database(base, app):
         owner = profile(cluster, base, "framework_owner")
         runtime = profile(cluster, base, "framework_runtime")
         initialize_metadata(app, cluster, owner)
-        status = migration(app, owner, "migrate:status", bake=True)
+        status = migration(app, owner, "migrate:status")
         check("Available: 1" in status and "New: 1" in status, "User migration not discovered")
-        dry = migration(app, owner, "migrate", "latest", "--dry-run", bake=True)
+        dry = migration(app, owner, "migrate", "latest", "--dry-run")
         check("CREATE TABLE tasks" in dry and sql(cluster, "SELECT to_regclass('tasks') IS NULL;") == "t",
               "User migration dry-run changed schema")
         check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "0", "Dry-run changed metadata")
-        migration(app, owner, "migrate", "latest", bake=True)
+        migration(app, owner, "migrate", "latest")
         check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "1", "User migration metadata mismatch")
         # Status may see an empty metadata catalog when the role cannot inspect the schema.
         # Assert actual permissions, not the driver's interpretation of an empty catalog.
-        migration(app, runtime, "migrations:sync-metadata-storage", expected=1)
+        migration(app, runtime, "migrate:sync", expected=1)
         denied = cluster.sql(f"SELECT count(*) FROM {METADATA};", "framework", "framework_runtime", check=False)
         check(denied.returncode != 0 and "42501:" in denied.stderr, "Runtime can read metadata")
         denied = cluster.sql("CREATE TABLE forbidden_runtime_ddl (id bigint);", "framework", "framework_runtime", check=False)

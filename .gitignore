@@ -18,3 +18,4 @@ research/spikes/**/var/
 
 __pycache__/
 *.pyc
+.idea

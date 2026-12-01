@@ -15,7 +15,6 @@ Sloyka использует MVC как соглашение, а не обяза�
     config/app.php
     routes/web.php
     public/index.php
-    router.php
     bake
     composer.json
 
@@ -34,9 +33,8 @@ Vue добавляет:
     resources/css/main.css
     type-exports.php
     storage/sessions/        # private runtime directory
-    bin/{types-generate,migrate}
 
-Composer App\ → app/. Пакеты framework сохраняют свои src/. Не создавайте пустые слои ради симметрии: генераторы создают каталоги по необходимости.
+Composer App\ → app/. Bake — единственный прикладной CLI entrypoint; server router, typegen и migration runner находятся в пакете sloyka-console/src/Runtime, а не в корне или bin приложения. Пакеты framework сохраняют свои src/. Не создавайте пустые слои ради симметрии: генераторы создают каталоги по необходимости.
 
 ## Границы
 
@@ -45,7 +43,7 @@ Composer App\ → app/. Пакеты framework сохраняют свои src/.
 - bootstrap/app.php возвращает ApplicationBuilder, модули подключаются явно через Application::configure(...)->with(...). HTTP запускает build(), typegen читает declare(). Не выполнять запросы БД при объявлении модулей.
 - routes/web.php — Router и именованные маршруты, routes/pages.php — явный PageRegistry для Inertia. Нет filesystem auto-routing. Vue runtime использует прямой InertiaRenderer; typed props требуют PageProps DTO, явного экспорта.
 - Vue preset подключает DB/session capabilities явно, но DB lazy: Welcome и typegen не открывают соединение. DatabaseModule даёт нативный Doctrine\DBAL\Connection; bootstrap/request.php закрывает graph/transaction до commit native session, при ошибке abort. Не удалять эту границу при рефакторинге bootstrap.
-- public/index.php — единственная SAPI-точка отправки ответа; router.php проверяет static assets и host. Document root — public/, не корень проекта. Direct send/flush/header manipulation внутри приложения не поддерживается.
+- public/index.php — единственная SAPI-точка отправки ответа; Локальный router принадлежит пакету sloyka-console; он проверяет static assets и host. Document root — public/, не корень проекта. Direct send/flush/header manipulation внутри приложения не поддерживается.
 - Локальная диагностика [ADR 0009](adr/0009-local-exception-diagnostics.md) не является логированием. Не добавлять глобальный logger; приложение решает это самостоятельно.
 
 ## PHP стиль

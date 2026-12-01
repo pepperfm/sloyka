@@ -41,10 +41,10 @@ def registry(work, commit):
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == entries, "Installer dist allowlist drift")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    manifest.update(version="0.2.0", dist={"type": "zip", "url": archive.as_uri(),
+    manifest.update(version=V["INSTALLER_VERSION"], dist={"type": "zip", "url": archive.as_uri(),
         "shasum": hashlib.sha1(archive.read_bytes()).hexdigest()})
     V["add_console"](path, index, commit, fixtures / "LICENSE")
-    index["packages"][manifest["name"]] = {"0.2.0": manifest}
+    index["packages"][manifest["name"]] = {V["INSTALLER_VERSION"]: manifest}
     for item in json.loads((source / "composer.lock").read_text())["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
     (path / "packages.json").write_text(json.dumps(index))
@@ -58,7 +58,7 @@ def serve(app, env, php, *, path="/"):
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     origin = f"http://127.0.0.1:{port}"
-    with M1["owned_group"]([php, "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"],
+    with M1["owned_group"](ST["server_command"](app, php, port),
                            cwd=app, env=env, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL) as proc:
         until = time.monotonic() + 10
@@ -222,7 +222,7 @@ def main():
             local = dict(env, PATH=str(Path(php).parent)+os.pathsep+env["PATH"])
             composer = shutil.which("composer", path=local["PATH"])
             require(composer is not None, "Composer missing")
-            run([composer,"global","require","pepperfm/sloyka-installer:0.2.0","--no-plugins","--no-scripts","--no-interaction","--no-audit"],work,local)
+            run([composer,"global","require","pepperfm/sloyka-installer:"+V["INSTALLER_VERSION"],"--no-plugins","--no-scripts","--no-interaction","--no-audit"],work,local)
             binary = Path(local["COMPOSER_HOME"]) / "vendor/bin/sloyka"
             require(binary.is_file(),"Composer proxy missing")
             for preset in ("http","vue"):
@@ -243,7 +243,7 @@ def main():
                     ST["verify_generators"](app, preset, local)
                     verify_diagnostics(app, preset, local, php)
                 else:
-                    run([php,"bin/types-generate","--check"],app,local)
+                    run([php,"bake","types:generate","--check"],app,local)
                     run(["bun","audit"],app,{k:v for k,v in local.items() if k!="COMPOSER_DISABLE_NETWORK"},timeout=60)
                     hmr_env = {k:v for k,v in local.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))
                                and k not in ("TASKS_SESSION_DIR", "SLOYKA_SESSION_DIR", "TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
@@ -294,7 +294,7 @@ def main():
                         # Runtime clone contains only PHP and prebuilt assets.
                         runtime=work/("runtime-"+version)
                         runtime.mkdir()
-                        for n in ("bootstrap","routes","router.php","vendor","public","app"):
+                        for n in ("bootstrap","routes","vendor","public","app"):
                             src=app/n
                             if src.is_dir():
                                 shutil.copytree(src,runtime/n)

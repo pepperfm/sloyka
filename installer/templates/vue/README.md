@@ -32,7 +32,7 @@ Add your own Doctrine migration classes to database/migrations with namespace Ap
     php bake migrate --dry-run --no-interaction
     php bake migrate --no-interaction
 
-For an intentionally empty migration set, pass --allow-no-migration to the native bin/migrate migrations:migrate command. Use php bake list for commands. No existing database is migrated automatically. Existing projects keep their previous schema and layout until manually migrated.
+For an intentionally empty migration set, use php bake migrate --allow-no-migration. Use php bake list for commands. No existing database is migrated automatically. Existing projects keep their previous schema and layout until manually migrated.
 
 ## Configuration
 

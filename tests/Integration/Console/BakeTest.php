@@ -52,6 +52,8 @@ final class BakeTest extends TestCase
         self::assertFalse($onlyTypes->has('migrate'));
         self::assertFalse($onlyMigrations->has('types:generate'));
         self::assertTrue($onlyMigrations->has('migrate'));
+        self::assertTrue($onlyMigrations->get('migrate')->getDefinition()->hasOption('allow-no-migration'));
+        self::assertFalse($vue->get('migrate')->getDefinition()->hasOption('allow-no-migration'));
         $missing = Bake::application(self::ROOT, vue: true, types: true, migrations: true);
         self::assertFalse($missing->has('types:generate'));
         self::assertFalse($missing->has('migrate'));

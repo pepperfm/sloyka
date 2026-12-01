@@ -19,6 +19,8 @@ M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
 DIST = runpy.run_path(str(ROOT / "tooling/verify-sloyka-dist.py"))
 DB = runpy.run_path(str(ROOT / "tooling/tasks-db.py"))
 ST = runpy.run_path(str(ROOT / "tooling/installed-starter.py"))
+CONSOLE_VERSION = "0.2.11"
+INSTALLER_VERSION = "0.2.11"
 
 
 def require(condition, message):
@@ -45,7 +47,7 @@ def run(args, cwd, env, expected=0, timeout=120):
 def verify_app_graph(lock, expected, preset):
     desired = {DIST["DIST"]["branded"](n): v for section in ("runtime", "dev")
                for n, v in expected[section].items()}
-    desired["pepperfm/sloyka-console"] = "0.2.0"
+    desired["pepperfm/sloyka-console"] = CONSOLE_VERSION
     resolved = DIST["graph"](lock, "packages")
     require(not lock["packages-dev"], "Functional dependencies must be in require")
     require(all(resolved.get(n) == v for n, v in desired.items()), "M4 package versions differ")
@@ -63,11 +65,11 @@ def add_console(path, index, commit, license):
     files = DIST["DIST"]["module_files"](ROOT, commit, "console")
     files["LICENSE"] = license.read_bytes()
     console_manifest = json.loads(files["composer.json"])
-    console_manifest["version"] = "0.2.0"
+    console_manifest["version"] = CONSOLE_VERSION
     console_zip = path / "console.zip"
     DIST["DIST"]["write_zip"](console_zip, files)
     console_manifest["dist"] = {"type":"zip","url":console_zip.as_uri()}
-    index["packages"][console_manifest["name"]] = {"0.2.0":console_manifest}
+    index["packages"][console_manifest["name"]] = {CONSOLE_VERSION:console_manifest}
 
 
 def registry(work):
@@ -86,9 +88,9 @@ def registry(work):
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == paths, "Installer archive differs from distribution manifest")
     add_console(path, index, commit, fixtures / "LICENSE")
-    manifest["version"] = "0.2.0"
+    manifest["version"] = INSTALLER_VERSION
     manifest["dist"] = {"type": "zip", "url": archive.as_uri()}
-    index["packages"][manifest["name"]] = {"0.2.0": manifest}
+    index["packages"][manifest["name"]] = {INSTALLER_VERSION: manifest}
     lock = json.loads((source / "composer.lock").read_text())
     for item in lock["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
@@ -100,7 +102,7 @@ def http(app, env, path, check):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    command = ["php", "-S", f"127.0.0.1:{port}", "-t", "public", "router.php"]
+    command = ST["server_command"](app, "php", port)
     with M1["owned_group"](command, cwd=app, env=env, stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL) as proc:
         deadline = time.monotonic() + 10
@@ -201,7 +203,7 @@ def main():
         data = json.loads(config.read_text())
         data["repositories"] = [{"type": "composer", "url": repo.as_uri()}, {"packagist.org": False}]
         config.write_text(json.dumps(data))
-        run(["composer", "global", "require", "pepperfm/sloyka-installer:0.2.0",
+        run(["composer", "global", "require", "pepperfm/sloyka-installer:" + INSTALLER_VERSION,
              "--no-plugins", "--no-scripts", "--no-interaction", "--no-audit"], work, env)
         binary = Path(env["COMPOSER_HOME"]) / "vendor/bin/sloyka"
         require(binary.is_file(), "Missing Composer proxy")
@@ -267,6 +269,8 @@ def main():
             no_dev_env = {**env, "COMPOSER_VENDOR_DIR": str(app / "vendor"),
                           "COMPOSER_BIN_DIR": str(app / "vendor/bin")}
             run(["composer", "install", "--no-dev", "--no-interaction", "--no-plugins", "--no-scripts"], app, no_dev_env)
+            version = run(["php", str(app / "bake"), "--version"], work, env)
+            require(CONSOLE_VERSION in version, "Incorrect Bake package version")
             commands = run(["php", str(app / "bake"), "list", "--raw"], work, env)
             require("serve" in commands and "dev" in commands, "Bake commands missing")
             require(("types:generate" in commands) == (preset == "vue"), "Wrong preset commands")
@@ -277,7 +281,7 @@ def main():
                 bake_server(app, env, False, composer_script=True)
             else:
                 require((app / "public/build/.vite/manifest.json").is_file(), "Missing built frontend")
-                run(["php", "bin/types-generate", "--check"], app, env)
+                run(["php", "bake", "types:generate", "--check"], app, env)
                 require((app / "config/database.local.php").is_file(), "Local configuration absent")
                 # A freshly generated starter must be reachable before configuring a database.
                 clean = {k:v for k,v in env.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))}
@@ -318,14 +322,14 @@ def main():
                     # The runtime profile is valid, but the migration CLI must
                     # reject absent or partial explicit env before touching it.
                     for migration_env in (clean, partial):
-                        out = run(["php", "bin/migrate", "migrations:status", "--no-interaction"],
+                        out = run(["php", "bake", "migrate:status", "--no-interaction"],
                                   app, migration_env, 2)
                         require("Invalid database configuration:" in out, "Migration did not reject missing explicit profile")
                     # An executable local file must not even be evaluated by migrations.
                     original_local = local.read_bytes()
                     try:
                         local.write_text("<?php throw new RuntimeException('Unexpected local config evaluation');")
-                        out = run(["php", "bin/migrate", "migrations:status", "--no-interaction"],
+                        out = run(["php", "bake", "migrate:status", "--no-interaction"],
                                   app, clean, 2)
                         require("Migrations require an explicit database environment profile." in out,
                                 "Migration CLI evaluated local configuration")

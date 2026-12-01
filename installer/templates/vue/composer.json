@@ -5,7 +5,7 @@
     "require": {
         "doctrine/dbal": "^4.6",
         "doctrine/migrations": "^3.10",
-        "pepperfm/sloyka-console": "0.2.0",
+        "pepperfm/sloyka-console": "0.2.11",
         "pepperfm/sloyka-core": "0.2.0",
         "pepperfm/sloyka-database": "0.2.0",
         "pepperfm/sloyka-frontend": "0.2.0",

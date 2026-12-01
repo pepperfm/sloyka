@@ -46,7 +46,8 @@ class InstallerDistributionTest(unittest.TestCase):
 
     def test_ignored_files_never_package_or_copy(self):
         extras = ("config/database.local.php", ".env", "auth.json", "vendor/extra.php",
-                  "node_modules/extra.js", "public/build/extra.js", "app/Unexpected.php")
+                  "node_modules/extra.js", "public/build/extra.js", "app/Unexpected.php",
+                  "router.php", "bin/migrate", "bin/types-generate")
         for path in extras:
             dest = self.source / "templates/vue" / path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -70,6 +71,8 @@ class InstallerDistributionTest(unittest.TestCase):
             for preset, files in manifest["templates"].items():
                 self.assertIn("app/Http/Controllers/HomeController.php", files)
                 self.assertIn(".gitignore", files)
+                self.assertNotIn("router.php", files)
+                self.assertFalse(any(path.startswith("bin/") for path in files))
                 self.assertNotIn("src/", {p.split("/")[0] + "/" for p in files})
                 self.assertFalse(any("Tasks" in p or "TaskController" in p for p in files))
                 for path in files:
@@ -81,8 +84,9 @@ class InstallerDistributionTest(unittest.TestCase):
             self.assertFalse(any("tests/Fixtures/InstalledStarter" in p for p in z.namelist()))
         self.copy(0)
         self.assertEqual(list((self.target / "database/migrations").iterdir()), [self.target / "database/migrations/.gitkeep"])
-        for path in ("bake", "bin/types-generate", "bin/migrate"):
-            self.assertEqual((self.target / path).stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.target / "bake").stat().st_mode & 0o777, 0o700)
+        self.assertFalse((self.target / "bin").exists())
+        self.assertFalse((self.target / "router.php").exists())
 
     def test_installer_subprocess_environment_does_not_inherit_app_profile(self):
         env = dict(__import__("os").environ)

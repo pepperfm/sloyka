@@ -117,7 +117,7 @@ final class Project
             $commands[] = [self::executable('composer'), 'update', '--no-interaction', '--no-plugins', '--no-scripts', '--prefer-dist'];
             if ($preset === 'vue') {
                 $bun = self::executable('bun');
-                $commands[] = [PHP_BINARY, 'bin/types-generate'];
+                $commands[] = [PHP_BINARY, 'bake', 'types:generate'];
                 $commands[] = [$bun, 'install', '--frozen-lockfile'];
                 $commands[] = [$bun, 'run', 'build'];
                 $commands[] = [$bun, 'run', 'typecheck'];

@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
@@ -7,7 +6,7 @@ use Sloyka\Types\ContractGenerator;
 use Sloyka\Types\ExportSelection;
 use Sloyka\Types\GeneratedFiles;
 
-$root = dirname(__DIR__);
+$root = getcwd() ?: throw new \RuntimeException('Cannot determine application directory.');
 $autoload = $root . '/vendor/autoload.php';
 if (!is_file($autoload)) {
     fwrite(STDERR, "Run composer install in your project.\n");
@@ -23,7 +22,7 @@ if (
     || $argc > 2
     || ($argc === 2 && $argv[1] !== '--check')
 ) {
-    fwrite(STDERR, "Usage: php bin/types-generate [--check]\n");
+    fwrite(STDERR, "Usage: php bake types:generate [--check]\n");
     exit(1);
 }
 try {

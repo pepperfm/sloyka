@@ -18,11 +18,11 @@ final class ServerCommands
         $serve = (new Command('serve'))
             ->setDescription('Start the local PHP development server')
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Loopback port', $vue ? '45174' : '8000')
-            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $diagnostics): int {
+            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $vue, $diagnostics): int {
                 $port = self::port($input->getOption('port'));
                 $debug = $diagnostics ? self::debug($input) : null;
 
-                return self::serve($root, $port, $output, $debug);
+                return self::serve($root, $port, $output, $vue, $debug);
             });
         $dev = (new Command('dev'))
             ->setDescription($vue ? 'Start PHP and Vite together' : 'Start the local PHP server')
@@ -32,7 +32,7 @@ final class ServerCommands
                 $port = self::port($input->getOption('port'));
                 $debug = $diagnostics ? self::debug($input) : null;
                 if (!$vue) {
-                    return self::serve($root, $port, $output, $debug);
+                    return self::serve($root, $port, $output, $vue, $debug);
                 }
                 $vitePort = self::port($input->getOption('vite-port'));
                 if ($port === $vitePort) {
@@ -88,9 +88,12 @@ final class ServerCommands
         return $port;
     }
 
-    private static function serve(string $root, int $port, OutputInterface $output, ?bool $debug = null): int
+    private static function serve(string $root, int $port, OutputInterface $output, bool $vue, ?bool $debug = null): int
     {
-        if (!is_dir($root . '/public') || !is_file($root . '/router.php')) {
+        $router = is_file($root . '/bootstrap/app.php')
+            ? dirname(__DIR__) . '/Runtime/' . ($vue ? 'vue-server.php' : 'http-server.php')
+            : $root . '/router.php';
+        if (!is_dir($root . '/public') || !is_file($router)) {
             $output->writeln('<error>Missing application public directory or router.</error>');
 
             return 1;
@@ -101,6 +104,6 @@ final class ServerCommands
         }
         $output->writeln('Application: http://127.0.0.1:' . $port);
 
-        return Process::execute($root, PHP_BINARY, ['-S', '127.0.0.1:' . $port, '-t', 'public', 'router.php'], $env);
+        return Process::execute($root, PHP_BINARY, ['-S', '127.0.0.1:' . $port, '-t', $root . '/public', $router], $env);
     }
 }

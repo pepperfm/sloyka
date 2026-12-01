@@ -13,5 +13,12 @@ if (!class_exists(Sloyka\Console\Bake::class)) {
     fwrite(STDERR, "Bake requires the sloyka-console package.\n");
     exit(1);
 }
-$app = Sloyka\Console\Bake::application(__DIR__, vue: false, types: false, migrations: false, generators: true, diagnostics: true);
+$app = Sloyka\Console\Bake::application(
+    root: __DIR__,
+    vue: false,
+    types: false,
+    migrations: false,
+    generators: true,
+    diagnostics: true
+);
 $app->run();

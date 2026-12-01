@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Console;
 
+use Composer\InstalledVersions;
 use Sloyka\Console\Commands\MakeCommands;
 use Sloyka\Console\Commands\MigrationCommands;
 use Sloyka\Console\Commands\ServerCommands;
@@ -23,17 +24,26 @@ final class Bake
     ): Application {
         $generatorRoot = $root;
         $root = realpath($root) ?: throw new \RuntimeException('Invalid application root.');
-        $app = new Application('Sloyka Bake', '0.1.0');
+        $version = InstalledVersions::isInstalled('pepperfm/sloyka-console')
+            ? InstalledVersions::getPrettyVersion('pepperfm/sloyka-console')
+            : 'dev';
+        $app = new Application('Sloyka Bake', $version ?? 'dev');
         ServerCommands::register($app, $root, $vue, $diagnostics);
+
+        $modern = is_file($root . '/bootstrap/app.php');
 
         /* The two-argument API keeps its original command list for existing consumers. */
         if ($types === null ? $vue : (
-            $types && is_file($root . '/bin/types-generate') && class_exists('Sloyka\\Types\\ContractGenerator')
+            $types && ($modern ? is_file($root . '/type-exports.php') : is_file($root . '/bin/types-generate'))
+            && class_exists('Sloyka\\Types\\ContractGenerator')
         )) {
             TypeCommands::register($app, $root);
         }
         if ($migrations === null ? $vue : (
-            $migrations && is_file($root . '/bin/migrate') && class_exists('Doctrine\\Migrations\\DependencyFactory')
+            $migrations && ($modern ? (
+                is_file($root . '/config/database.php') && is_file($root . '/config/migrations.php')
+            ) : is_file($root . '/bin/migrate'))
+            && class_exists('Doctrine\\Migrations\\DependencyFactory')
             && class_exists('Sloyka\\Database\\DatabaseModule')
         )) {
             MigrationCommands::register($app, $root);

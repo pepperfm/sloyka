@@ -219,7 +219,7 @@ final class Version20261201000100 extends AbstractMigration
     php bake migrate --dry-run --no-interaction
     php bake migrate --no-interaction
 
-Dry-run перед применением; --no-interaction отключает подтверждение, применять только после проверки. Для пустого набора: php bin/migrate migrations:migrate latest --allow-no-migration --dry-run --no-interaction. CLI не использует database.local.php; не создаёт metadata schema самостоятельно. Не считать успешный status под runtime доказательством доступа. Runtime получает native Doctrine\DBAL\Connection через DI, использует параметры SQL, explicit transactions. Request boundary закрывает соединение и откатывает незавершённые транзакции. Не открывать DB в bootstrap/declare.
+Dry-run перед применением; --no-interaction отключает подтверждение, применять только после проверки. Для пустого набора: php bake migrate latest --allow-no-migration --dry-run --no-interaction. CLI не использует database.local.php; не создаёт metadata schema самостоятельно. Не считать успешный status под runtime доказательством доступа. Runtime получает native Doctrine\DBAL\Connection через DI, использует параметры SQL, explicit transactions. Request boundary закрывает соединение и откатывает незавершённые транзакции. Не открывать DB в bootstrap/declare.
 
 ## Development / production-like build
 

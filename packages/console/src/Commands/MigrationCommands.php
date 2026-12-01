@@ -18,11 +18,13 @@ final class MigrationCommands
 {
     public static function register(Application $app, string $root): void
     {
-        $app->addCommand((new Command('migrate'))
+        $modern = is_file($root . '/bootstrap/app.php');
+        $script = $modern ? dirname(__DIR__) . '/Runtime/migrate.php' : 'bin/migrate';
+        $migrate = (new Command('migrate'))
             ->setDescription('Apply migrations using explicit database owner environment')
             ->addArgument('version', InputArgument::OPTIONAL, 'Target migration version', 'latest')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Preview migrations')
-            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root): int {
+            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $script, $modern): int {
                 if (
                     !$input->getOption('dry-run')
                     && $input->isInteractive()
@@ -31,15 +33,20 @@ final class MigrationCommands
                     return 130;
                 }
                 return Process::execute($root, PHP_BINARY, [
-                    'bin/migrate', 'migrations:migrate', (string) $input->getArgument('version'),
+                    $script, 'migrations:migrate', (string) $input->getArgument('version'),
                     '--no-interaction', ...($input->getOption('dry-run') ? ['--dry-run'] : []),
+                    ...($modern && $input->getOption('allow-no-migration') ? ['--allow-no-migration'] : []),
                 ]);
-            }));
+            });
+        if ($modern) {
+            $migrate->addOption('allow-no-migration', null, InputOption::VALUE_NONE, 'Allow an empty migration set');
+        }
+        $app->addCommand($migrate);
 
         foreach (['migrate:status' => 'migrations:status', 'migrate:sync' => 'migrations:sync-metadata-storage'] as $name => $native) {
             $app->addCommand((new Command($name))
                 ->setDescription($name === 'migrate:status' ? 'Show migration status' : 'Initialize migration metadata')
-                ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $native): int {
+                ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $native, $script): int {
                     if (
                         $native === 'migrations:sync-metadata-storage'
                         && $input->isInteractive()
@@ -47,7 +54,7 @@ final class MigrationCommands
                     ) {
                         return 130;
                     }
-                    return Process::execute($root, PHP_BINARY, ['bin/migrate', $native, '--no-interaction']);
+                    return Process::execute($root, PHP_BINARY, [$script, $native, '--no-interaction']);
                 }));
         }
     }

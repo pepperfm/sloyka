@@ -69,3 +69,7 @@ PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запус�
 ## Namespace 0.2
 
 В текущем runtime, installer, генераторах, новых примерах и тестах используется корневой PHP namespace Sloyka\\. Bake остаётся Sloyka\\Console\\Bake. Не добавлять runtime-алиасы Framework\\. Исторические examples/tasks и research не менять; текущие M1–M4 проверки используют examples/tasks-current и отдельную проекцию исторических lock graphs. PHP namespaces сторонних библиотек (например PHPUnit\\Framework) не переименовывать. Split release 0.2.0 требует согласованных 0.2.x зависимостей; internal Composer names pepperfm/framework-* остаются только локальными.
+
+## Starter infrastructure ownership
+
+New starters keep only application-owned entrypoints, composition and configuration. The root bake script uses named multiline arguments. CLI server routers, typegen and migration execution belong to packages/console/src/Runtime, not application router.php or bin/. Bake launches the installed package scripts; installer invokes bake types:generate. The Console requirement must match the release that supplies these scripts (0.2.11, Git tag v0.2.11); the seven other modules remain at 0.2.0. Frozen evidence and legacy regression consumers remain unchanged.

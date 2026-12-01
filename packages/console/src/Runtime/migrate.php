@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
@@ -16,7 +15,7 @@ use Symfony\Component\Console\Application as Console;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-$root = dirname(__DIR__);
+$root = getcwd() ?: throw new \RuntimeException('Cannot determine application directory.');
 require $root . '/vendor/autoload.php';
 
 if (!class_exists(DependencyFactory::class)) {
