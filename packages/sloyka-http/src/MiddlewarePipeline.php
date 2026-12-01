@@ -47,7 +47,7 @@ final readonly class MiddlewarePipeline
         $next = static function (Request $candidate) use (&$expectedRequest, &$continuation): Response {
             $invoke = $continuation;
             $expected = $expectedRequest;
-            // После любого вызова next больше не удерживает graph/request.
+            /* После любого вызова next больше не удерживает graph/request. */
             $continuation = null;
             $expectedRequest = null;
             if ($invoke === null || $candidate !== $expected) {

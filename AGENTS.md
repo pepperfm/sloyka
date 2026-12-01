@@ -72,7 +72,7 @@
 
 ## Starter infrastructure ownership
 
-New starters keep only application-owned entrypoints, composition and configuration. The root bake script uses named multiline arguments. CLI server routers, typegen and migration execution belong to packages/sloyka-console/src/Runtime, not application router.php or bin/. Bake launches the installed package scripts; installer invokes bake types:generate. The Console requirement must match the release that supplies these scripts (0.2.11, Git tag v0.2.11); the seven other modules remain at 0.2.0. Frozen evidence and legacy regression consumers remain unchanged.
+New starters keep only application-owned entrypoints, composition and configuration. The root bake script uses named multiline arguments. CLI server routers, typegen and migration execution belong to packages/sloyka-console/src/Runtime, not application router.php or bin/. Bake launches the installed package scripts; installer invokes bake types:generate. The current starter pins all modules to 0.2.12 (Git tag v0.2.12); the renamed contracts require a coordinated release. Frozen evidence and legacy regression consumers remain unchanged.
 
 ## Unified package identities and current PHP workflow
 

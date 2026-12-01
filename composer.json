@@ -6,13 +6,13 @@
         "doctrine/migrations": "^3.10",
         "laravel/prompts": "0.3.28",
         "nikic/php-parser": "^5.10",
-        "pepperfm/sloyka-core": "0.2.0",
-        "pepperfm/sloyka-database": "0.2.0",
-        "pepperfm/sloyka-frontend": "0.2.0",
-        "pepperfm/sloyka-http": "0.2.0",
-        "pepperfm/sloyka-routing": "0.2.0",
-        "pepperfm/sloyka-session": "0.2.0",
-        "pepperfm/sloyka-types": "0.2.0",
+        "pepperfm/sloyka-core": "0.2.12",
+        "pepperfm/sloyka-database": "0.2.12",
+        "pepperfm/sloyka-frontend": "0.2.12",
+        "pepperfm/sloyka-http": "0.2.12",
+        "pepperfm/sloyka-routing": "0.2.12",
+        "pepperfm/sloyka-session": "0.2.12",
+        "pepperfm/sloyka-types": "0.2.12",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
         "symfony/validator": "8.2.0"
@@ -25,7 +25,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.12"
                 }
             }
         },
@@ -36,7 +36,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-http": "0.2.0"
+                    "pepperfm/sloyka-http": "0.2.12"
                 }
             }
         },
@@ -47,7 +47,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-routing": "0.2.0"
+                    "pepperfm/sloyka-routing": "0.2.12"
                 }
             }
         },
@@ -58,7 +58,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-frontend": "0.2.0"
+                    "pepperfm/sloyka-frontend": "0.2.12"
                 }
             }
         },
@@ -69,7 +69,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-session": "0.2.0"
+                    "pepperfm/sloyka-session": "0.2.12"
                 }
             }
         },
@@ -80,7 +80,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-types": "0.2.0"
+                    "pepperfm/sloyka-types": "0.2.12"
                 }
             }
         },
@@ -91,7 +91,7 @@
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-database": "0.2.0"
+                    "pepperfm/sloyka-database": "0.2.12"
                 }
             }
         }

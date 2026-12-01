@@ -3,10 +3,10 @@
     "description": "Sloyka http application",
     "type": "project",
     "require": {
-        "pepperfm/sloyka-console": "0.2.11",
-        "pepperfm/sloyka-core": "0.2.0",
-        "pepperfm/sloyka-http": "0.2.0",
-        "pepperfm/sloyka-routing": "0.2.0",
+        "pepperfm/sloyka-console": "0.2.12",
+        "pepperfm/sloyka-core": "0.2.12",
+        "pepperfm/sloyka-http": "0.2.12",
+        "pepperfm/sloyka-routing": "0.2.12",
         "php": "^8.6",
         "symfony/http-foundation": "^8.2"
     },

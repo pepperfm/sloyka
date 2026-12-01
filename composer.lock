@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f272db7b683f55b2711d441b3f9ebf61",
+    "content-hash": "95ecd2ac8fda7957981812ba0dd99ed6",
     "packages": [],
     "packages-dev": [
         {
@@ -851,11 +851,11 @@
         },
         {
             "name": "pepperfm/sloyka-core",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-core",
-                "reference": "78f7169a2044fb1ec0c43f7b3d6bc237351d27d5"
+                "reference": "74a9c9475bece40b728ce0c9c082d200e206a96c"
             },
             "require": {
                 "php": "^8.5",
@@ -878,16 +878,16 @@
         },
         {
             "name": "pepperfm/sloyka-database",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-database",
-                "reference": "47e5034f758630e5de579325bc9d0d5ce6524992"
+                "reference": "c7951f195c0c48d619e14f72d74d88b3735bdd37"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
                 "ext-pdo_pgsql": "*",
-                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1"
             },
@@ -908,16 +908,16 @@
         },
         {
             "name": "pepperfm/sloyka-frontend",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-frontend",
-                "reference": "048b17041a66210d530167d987e7dcad48bcaa6b"
+                "reference": "0b9d7e63c38c15888c630d3e9f84f66147adcf0a"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
-                "pepperfm/sloyka-http": "^0.2",
-                "pepperfm/sloyka-routing": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-http": "^0.2.12",
+                "pepperfm/sloyka-routing": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2"
@@ -939,14 +939,14 @@
         },
         {
             "name": "pepperfm/sloyka-http",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-http",
-                "reference": "64296a3eafe991ef03f23d300ed982f72a368af0"
+                "reference": "991ac232aae6742c95e542a4d236169fa39ed3d3"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -970,15 +970,15 @@
         },
         {
             "name": "pepperfm/sloyka-routing",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-routing",
-                "reference": "fd82cfa86c063b56a37e5498feb110d18207b7e2"
+                "reference": "d7ad8cbbf28b561e42cd3339ac3f68b7d4219844"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
-                "pepperfm/sloyka-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-http": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -1004,16 +1004,16 @@
         },
         {
             "name": "pepperfm/sloyka-session",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-session",
-                "reference": "0b94013ea9d42f81c035a5f4e836a738e889ef94"
+                "reference": "a78c0f9c9ae9fc9bbfddcd71bb85fd605a4a9a72"
             },
             "require": {
                 "ext-session": "*",
-                "pepperfm/sloyka-core": "^0.2",
-                "pepperfm/sloyka-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-http": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2",
@@ -1036,15 +1036,15 @@
         },
         {
             "name": "pepperfm/sloyka-types",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "packages/sloyka-types",
-                "reference": "c46af96ab29bbb85758ef8c05786c21f220bc122"
+                "reference": "c5fe431188550df062efe030f0a107045a112cf2"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
-                "pepperfm/sloyka-frontend": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-frontend": "^0.2.12",
                 "php": "^8.5",
                 "phpstan/phpdoc-parser": "^2.5",
                 "spatie/typescript-transformer": "^3.3"

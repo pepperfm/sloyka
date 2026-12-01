@@ -4,9 +4,9 @@
     "type": "project",
     "require": {
         "php": "^8.5",
-        "pepperfm/sloyka-core": "0.2.0",
-        "pepperfm/sloyka-http": "0.2.0",
-        "pepperfm/sloyka-routing": "0.2.0",
+        "pepperfm/sloyka-core": "0.2.12",
+        "pepperfm/sloyka-http": "0.2.12",
+        "pepperfm/sloyka-routing": "0.2.12",
         "symfony/http-foundation": "^8.2"
     },
     "repositories": [
@@ -17,7 +17,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.12"
                 }
             }
         },
@@ -28,7 +28,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-http": "0.2.0"
+                    "pepperfm/sloyka-http": "0.2.12"
                 }
             }
         },
@@ -39,7 +39,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-routing": "0.2.0"
+                    "pepperfm/sloyka-routing": "0.2.12"
                 }
             }
         }

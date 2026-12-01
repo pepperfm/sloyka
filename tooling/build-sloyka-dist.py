@@ -121,7 +121,7 @@ def build(root, out, version, revision="HEAD", include_console=False):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path, help="New directory for local archives and Composer repository index")
-    cli.add_argument("--version", default="0.2.0")
+    cli.add_argument("--version", default="0.2.12")
     cli.add_argument("--revision", default="HEAD")
     cli.add_argument("--include-console", action="store_true", help="Include the application console module")
     args = cli.parse_args()

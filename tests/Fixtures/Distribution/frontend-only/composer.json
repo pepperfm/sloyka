@@ -3,10 +3,10 @@
     "description": "Isolated read-only Inertia consumer contract",
     "type": "project",
     "require": {
-        "pepperfm/sloyka-core": "0.2.0",
-        "pepperfm/sloyka-frontend": "0.2.0",
-        "pepperfm/sloyka-http": "0.2.0",
-        "pepperfm/sloyka-routing": "0.2.0",
+        "pepperfm/sloyka-core": "0.2.12",
+        "pepperfm/sloyka-frontend": "0.2.12",
+        "pepperfm/sloyka-http": "0.2.12",
+        "pepperfm/sloyka-routing": "0.2.12",
         "php": "^8.5",
         "symfony/http-foundation": "^8.2"
     },
@@ -18,7 +18,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.12"
                 }
             }
         },
@@ -29,7 +29,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-http": "0.2.0"
+                    "pepperfm/sloyka-http": "0.2.12"
                 }
             }
         },
@@ -40,7 +40,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-routing": "0.2.0"
+                    "pepperfm/sloyka-routing": "0.2.12"
                 }
             }
         },
@@ -51,7 +51,7 @@
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/sloyka-frontend": "0.2.0"
+                    "pepperfm/sloyka-frontend": "0.2.12"
                 }
             }
         }

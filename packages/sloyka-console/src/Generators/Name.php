@@ -41,7 +41,7 @@ final class Name
 
     private static function reserved(string $part): bool
     {
-        // Keywords have dedicated lexer tokens; scalar/pseudo types may be T_STRING.
+        /* Keywords have dedicated lexer tokens; scalar/pseudo types may be T_STRING. */
         $tokens = token_get_all('<?php ' . $part);
         return !isset($tokens[1])
             || !is_array($tokens[1])

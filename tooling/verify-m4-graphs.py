@@ -42,7 +42,7 @@ def verify(root):
     def current_path(path):
         return path.replace("examples/tasks/", "examples/tasks-current/")
     def current_versions(graph):
-        return {name.replace("pepperfm/framework-", "pepperfm/sloyka-", 1) if name.startswith("pepperfm/framework-") else name: "0.2.0" if name.startswith("pepperfm/framework-") else version
+        return {name.replace("pepperfm/framework-", "pepperfm/sloyka-", 1) if name.startswith("pepperfm/framework-") else name: "0.2.12" if name.startswith("pepperfm/framework-") else version
                 for name, version in graph.items()}
     projected = {current_path(path): {label: current_versions(graph) for label, graph in groups.items()}
                  for path, groups in historical_m4["locks"].items()}

@@ -19,8 +19,8 @@ M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
 DIST = runpy.run_path(str(ROOT / "tooling/verify-sloyka-dist.py"))
 DB = runpy.run_path(str(ROOT / "tooling/tasks-db.py"))
 ST = runpy.run_path(str(ROOT / "tooling/installed-starter.py"))
-CONSOLE_VERSION = "0.2.11"
-INSTALLER_VERSION = "0.2.11"
+CONSOLE_VERSION = "0.2.12"
+INSTALLER_VERSION = "0.2.12"
 
 
 def require(condition, message):

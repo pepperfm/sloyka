@@ -89,7 +89,7 @@ final readonly class ViteResolver
         $visited = [];
         $active = [];
         self::walk($entry, $normalized, $styles, $visited, $active);
-        // Проверяем циклы и в недостижимых статических ветках.
+        /* Проверяем циклы и в недостижимых статических ветках. */
         foreach (array_keys($normalized) as $key) {
             $unused = [];
             self::walk($key, $normalized, $unused, $visited, $active);

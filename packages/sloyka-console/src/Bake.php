@@ -34,7 +34,7 @@ final class Bake
 
         $modern = is_file("$root/bootstrap/app.php");
 
-        // The two-argument API keeps its original command list for existing consumers.
+        /* The two-argument API keeps its original command list for existing consumers. */
         if ($types === null ? $vue : (
             $types && ($modern ? is_file("$root/type-exports.php") : is_file("$root/bin/types-generate"))
             && class_exists('Sloyka\Types\ContractGenerator')

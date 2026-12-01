@@ -13,7 +13,7 @@ import time
 DIST = runpy.run_path(str(Path(__file__).with_name("build-sloyka-dist.py")))
 ROOT = DIST["ROOT"]
 M1 = runpy.run_path(str(ROOT / "tooling/verify-m1.py"))
-VERSION = "0.2.0"
+VERSION = "0.2.12"
 GRAPH = "tests/Fixtures/Distribution/sloyka-0.2-graphs.json"
 PROFILES = {
     "core": "tests/Fixtures/Distribution/core-only",

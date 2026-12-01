@@ -7,7 +7,7 @@
         "php": "^8.5",
         "ext-pdo_pgsql": "*",
         "doctrine/dbal": "^4.6",
-        "pepperfm/sloyka-core": "^0.2",
+        "pepperfm/sloyka-core": "^0.2.12",
         "php-di/php-di": "^7.1"
     },
     "autoload": {

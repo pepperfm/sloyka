@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a95a75458619ac4dc4253b6d487170c0",
+    "content-hash": "102e582e5de10b7e551b47beb81e5f0f",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -70,11 +70,11 @@
         },
         {
             "name": "pepperfm/sloyka-core",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "../../packages/sloyka-core",
-                "reference": "093a14821d7db2e73ffb3ecede5f90cbe8700752"
+                "reference": "4a3b719a46645d9709f3108905beb908b903bf6e"
             },
             "require": {
                 "php": "^8.5",
@@ -97,14 +97,14 @@
         },
         {
             "name": "pepperfm/sloyka-http",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "../../packages/sloyka-http",
-                "reference": "72e5d561e8a59cc34c6260426a6fe71b0d73f492"
+                "reference": "b878cd3ddaf0e9aef93af93f89ae70fd3d16040a"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -128,15 +128,15 @@
         },
         {
             "name": "pepperfm/sloyka-routing",
-            "version": "0.2.0",
+            "version": "0.2.12",
             "dist": {
                 "type": "path",
                 "url": "../../packages/sloyka-routing",
-                "reference": "b102a32ea51f38e0f3f51fcdc6ead41e43f1f3c0"
+                "reference": "00230f332eb2aefaa3ead7b8f6f0659586ee71fc"
             },
             "require": {
-                "pepperfm/sloyka-core": "^0.2",
-                "pepperfm/sloyka-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2.12",
+                "pepperfm/sloyka-http": "^0.2.12",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
