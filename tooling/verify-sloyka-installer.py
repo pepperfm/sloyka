@@ -267,6 +267,10 @@ def main():
                 require((app / "public/build/.vite/manifest.json").is_file(), "Missing built frontend")
                 run(["php", "bin/types-generate", "--check"], app, env)
                 require((app / "config/database.local.php").is_file(), "Local configuration absent")
+                # A freshly generated starter must be reachable before configuring a database.
+                clean = {k:v for k,v in env.items() if not k.startswith("TASKS_DB_")}
+                http(app, clean, "/", lambda body: b'"component":"Welcome"' in body)
+                print("Fresh Vue welcome page without database PASS", flush=True)
                 with DB["tasks_database"](env, migration_app=app) as (_, db_env):
                     http(app, db_env, "/tasks", inertia_page)
                     run(["php", str(app / "bake"), "types:generate", "--check"], work, env)

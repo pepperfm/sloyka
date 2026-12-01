@@ -41,6 +41,7 @@
             "routes.php",
             "src/CreateTaskInput.php",
             "src/IndexProps.php",
+            "src/Pages/Welcome.vue",
             "src/Pages/Tasks/Index.vue",
             "src/Pages/Tasks/Show.vue",
             "src/ShowProps.php",

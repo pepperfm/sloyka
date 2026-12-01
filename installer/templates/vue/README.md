@@ -35,7 +35,7 @@ For dev/HMR run:
 php bake dev
 ```
 
-Open http://127.0.0.1:45174/tasks. Override the loopback ports with
+Open http://127.0.0.1:45174/ for the welcome page (no database required). The tasks example lives at /tasks. Override the loopback ports with
 `php bake dev --port=8000 --vite-port=5173` if needed. Run `php bake types:generate`
 after changing contracts or routes. Use `php bake list` for available commands.
 Do not expose development servers publicly.

@@ -4,7 +4,7 @@ import ui from '@nuxt/ui/vue-plugin'
 import 'vite/modulepreload-polyfill'
 import './css/main.css'
 
-const pages = import.meta.glob<DefineComponent>('./Pages/Tasks/*.vue', { eager: true, import: 'default' })
+const pages = import.meta.glob<DefineComponent>('./Pages/**/*.vue', { eager: true, import: 'default' })
 
 createInertiaApp({
   resolve: name => {
