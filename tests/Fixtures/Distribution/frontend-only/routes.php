@@ -7,5 +7,5 @@ use Sloyka\Frontend\PageResult;
 use Sloyka\Routing\Router;
 
 return static function (Router $router): void {
-    $router->get('/', static fn (): PageResult => Page::render('ReadOnly/Index', ['title' => 'Read-only']))->name('index');
+    $router->get('/', static fn(): PageResult => Page::render('ReadOnly/Index', ['title' => 'Read-only']))->name('index');
 };

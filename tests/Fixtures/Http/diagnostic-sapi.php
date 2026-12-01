@@ -46,7 +46,7 @@ if (in_array($path, ['/invalid-policy-null', '/invalid-policy-scalar', '/invalid
     return;
 }
 
-$state = new class () {
+$state = new class {
     public ?DiagnosticPolicy $policy = null;
 };
 HttpEntrypoint::serve(

@@ -22,6 +22,7 @@ final class PipelineTrace
 {
     /** @var list<string> */
     public array $events = [];
+
     /** @var \Closure(Request): Response|null */
     public ?\Closure $savedNext = null;
 }
@@ -128,9 +129,9 @@ final class MiddlewareTest extends TestCase
         $trace = new PipelineTrace();
         $app = $this->app($trace, [$this->globalTrace($trace)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/missing'));
-        self::assertSame(404, $response->getStatusCode());
-        self::assertSame('yes', $response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertSame('yes', $response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
     }
 
     public function testNestedOrderAndNativeStack(): void
@@ -150,21 +151,21 @@ final class MiddlewareTest extends TestCase
         };
         $app = $this->app($trace, [$this->globalTrace($trace), $inner]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('inner:route:7', $response->getContent());
-        self::assertSame('yes', $response->headers->get('X-Route'));
-        self::assertSame('yes', $response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'inner.in', 'route.new', 'route.in', 'controller.new', 'handler', 'route.out', 'route.finally', 'inner.out', 'inner.finally', 'global.out', 'global.finally'], $trace->events);
-        self::assertNull($app->get(RequestStack::class)->getCurrentRequest());
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('inner:route:7', $response->getContent());
+        $this->assertSame('yes', $response->headers->get('X-Route'));
+        $this->assertSame('yes', $response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'inner.in', 'route.new', 'route.in', 'controller.new', 'handler', 'route.out', 'route.finally', 'inner.out', 'inner.finally', 'global.out', 'global.finally'], $trace->events);
+        $this->assertNull($app->get(RequestStack::class)->getCurrentRequest());
     }
 
     public function testGlobalShortCircuitDoesNotConstructDownstream(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static fn (Request $request, \Closure $next): Response => new Response('stop', 403), LateMiddleware::class]);
+        $app = $this->app($trace, [static fn(Request $request, \Closure $next): Response => new Response('stop', 403), LateMiddleware::class]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame([], $trace->events);
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame([], $trace->events);
     }
 
     public function testRouteShortCircuitDoesNotConstructDownstream(): void
@@ -172,8 +173,8 @@ final class MiddlewareTest extends TestCase
         $trace = new PipelineTrace();
         $app = $this->app($trace, [$this->globalTrace($trace)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/short'));
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
     }
 
     public function testKernelErrorIsResponseInsideMiddleware(): void
@@ -181,10 +182,10 @@ final class MiddlewareTest extends TestCase
         $trace = new PipelineTrace();
         $app = $this->app($trace, [$this->globalTrace($trace)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/error'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('route:Internal Server Error', $response->getContent());
-        self::assertSame('yes', $response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'route.new', 'route.in', 'controller.new', 'handler.failure', 'route.out', 'route.finally', 'global.out', 'global.finally'], $trace->events);
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('route:Internal Server Error', $response->getContent());
+        $this->assertSame('yes', $response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'route.new', 'route.in', 'controller.new', 'handler.failure', 'route.out', 'route.finally', 'global.out', 'global.finally'], $trace->events);
     }
 
     public function testThrownMiddlewareUnwindsWithoutPostProcessing(): void
@@ -192,10 +193,10 @@ final class MiddlewareTest extends TestCase
         $trace = new PipelineTrace();
         $app = $this->app($trace, [$this->globalTrace($trace)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/route-error'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
-        self::assertNull($response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'global.finally'], $trace->events);
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
+        $this->assertNull($response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'global.finally'], $trace->events);
     }
 
     public function testSecondNextIsRejectedWithoutSecondHandlerInvocation(): void
@@ -207,17 +208,17 @@ final class MiddlewareTest extends TestCase
             return $next($request);
         }]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame(1, count(array_filter($trace->events, static fn (string $event): bool => $event === 'handler')));
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertCount(1, array_filter($trace->events, static fn(string $event): bool => $event === 'handler'));
     }
 
     public function testReplacementRequestIsRejected(): void
     {
         $trace = new PipelineTrace();
-        $app = $this->app($trace, [static fn (Request $request, \Closure $next): Response => $next(clone $request)]);
+        $app = $this->app($trace, [static fn(Request $request, \Closure $next): Response => $next(clone $request)]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame([], $trace->events);
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame([], $trace->events);
     }
 
     public function testDeferredNextIsRejectedAfterReturn(): void
@@ -229,9 +230,9 @@ final class MiddlewareTest extends TestCase
             return new Response('short');
         }]);
         $request = Request::create('https://example.test/ok/7');
-        self::assertSame(200, $app->get(HttpEntrypoint::class)->handle($request)->getStatusCode());
-        self::assertNotNull($trace->savedNext);
-        self::assertSame([], $trace->events);
+        $this->assertSame(200, $app->get(HttpEntrypoint::class)->handle($request)->getStatusCode());
+        $this->assertNotNull($trace->savedNext);
+        $this->assertSame([], $trace->events);
         $this->expectException(\LogicException::class);
         ($trace->savedNext)($request);
     }
@@ -241,35 +242,36 @@ final class MiddlewareTest extends TestCase
         $trace = new PipelineTrace();
         $app = $this->app($trace, []);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/spoof/7'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('7', $response->getContent());
-        self::assertSame(['controller.new', 'handler'], $trace->events);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('7', $response->getContent());
+        $this->assertSame(['controller.new', 'handler'], $trace->events);
     }
+
     public function testInputErrorAndMethodNotAllowedReturnThroughPipeline(): void
     {
         $trace = new PipelineTrace();
         $app = $this->app($trace, [$this->globalTrace($trace)]);
         $entrypoint = $app->get(HttpEntrypoint::class);
         $response = $entrypoint->handle(Request::create('https://example.test/input/no'));
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('route:Bad Request', $response->getContent());
-        self::assertSame('yes', $response->headers->get('X-Route'));
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('route:Bad Request', $response->getContent());
+        $this->assertSame('yes', $response->headers->get('X-Route'));
 
         $trace->events = [];
         $response = $entrypoint->handle(Request::create('https://example.test/ok/7', 'POST'));
-        self::assertSame(405, $response->getStatusCode());
-        self::assertSame('GET, HEAD', $response->headers->get('Allow'));
-        self::assertSame('yes', $response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
+        $this->assertSame(405, $response->getStatusCode());
+        $this->assertSame('GET, HEAD', $response->headers->get('Allow'));
+        $this->assertSame('yes', $response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'global.out', 'global.finally'], $trace->events);
     }
 
     public function testUntrustedExceptionStatusAndHeadersAreNotUsed(): void
     {
         $app = $this->app(new PipelineTrace(), []);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/http-exception'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
-        self::assertNull($response->headers->get('X-Private'));
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
+        $this->assertNull($response->headers->get('X-Private'));
     }
 
     public function testDeferredResponsesRejectedWithoutRunningCallback(): void
@@ -279,10 +281,10 @@ final class MiddlewareTest extends TestCase
         $entrypoint = $app->get(HttpEntrypoint::class);
         foreach (['/stream', '/binary'] as $path) {
             $response = $entrypoint->handle(Request::create('https://example.test' . $path));
-            self::assertSame(500, $response->getStatusCode());
-            self::assertSame('Internal Server Error', $response->getContent());
+            $this->assertSame(500, $response->getStatusCode());
+            $this->assertSame('Internal Server Error', $response->getContent());
         }
-        self::assertSame([], $trace->events);
+        $this->assertSame([], $trace->events);
     }
 
     public function testPostProcessingExceptionUnwindsFinally(): void
@@ -297,10 +299,10 @@ final class MiddlewareTest extends TestCase
             }
         }]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
-        self::assertNull($response->headers->get('X-Global'));
-        self::assertSame(['global.in', 'route.new', 'route.in', 'controller.new', 'handler', 'route.out', 'route.finally', 'post.finally', 'global.finally'], $trace->events);
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
+        $this->assertNull($response->headers->get('X-Global'));
+        $this->assertSame(['global.in', 'route.new', 'route.in', 'controller.new', 'handler', 'route.out', 'route.finally', 'post.finally', 'global.finally'], $trace->events);
     }
 
     public function testHeadPreparedAfterMiddleware(): void
@@ -309,8 +311,8 @@ final class MiddlewareTest extends TestCase
         $entrypoint = $app->get(HttpEntrypoint::class);
         foreach (['/ok/7' => 200, '/short' => 403, '/error' => 500, '/route-error' => 500, '/missing' => 404] as $path => $status) {
             $response = $entrypoint->handle(Request::create('https://example.test' . $path, 'HEAD'));
-            self::assertSame($status, $response->getStatusCode());
-            self::assertSame('', $response->getContent());
+            $this->assertSame($status, $response->getStatusCode());
+            $this->assertSame('', $response->getContent());
         }
     }
 
@@ -321,10 +323,10 @@ final class MiddlewareTest extends TestCase
         $entrypoint = $app->get(HttpEntrypoint::class);
         foreach (['DELETE', 'BAD!', 'GET'] as $override) {
             $response = $entrypoint->handle(Request::create('https://example.test/ok/7', 'POST', server: ['HTTP_X_HTTP_METHOD_OVERRIDE' => $override]));
-            self::assertSame(400, $response->getStatusCode());
-            self::assertSame('Bad Request', $response->getContent());
+            $this->assertSame(400, $response->getStatusCode());
+            $this->assertSame('Bad Request', $response->getContent());
         }
-        self::assertSame([], $trace->events);
+        $this->assertSame([], $trace->events);
     }
 
     public function testInvalidGlobalMiddlewareConfigurationRejectedDuringDeclaration(): void
@@ -340,8 +342,8 @@ final class MiddlewareTest extends TestCase
         $app = $this->app($trace, [LateMiddleware::class]);
         self::assertTraceEmpty($trace);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('late.new', $trace->events[0]);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('late.new', $trace->events[0]);
     }
 
     private static function assertTraceEmpty(PipelineTrace $trace): void
@@ -359,8 +361,8 @@ final class MiddlewareTest extends TestCase
         $entrypoint = $app->get(HttpEntrypoint::class);
         foreach (['/ok/7' => 200, '/short' => 403, '/error' => 500, '/route-error' => 500, '/missing' => 404] as $path => $status) {
             $response = $entrypoint->handle(Request::create('https://example.test' . $path, 'HEAD'));
-            self::assertSame($status, $response->getStatusCode());
-            self::assertSame('', $response->getContent());
+            $this->assertSame($status, $response->getStatusCode());
+            $this->assertSame('', $response->getContent());
         }
     }
 
@@ -373,7 +375,7 @@ final class MiddlewareTest extends TestCase
             return $response;
         }]);
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/ok/7'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('route:7', $response->getContent());
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('route:7', $response->getContent());
     }
 }

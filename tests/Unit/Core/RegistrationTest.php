@@ -28,25 +28,16 @@ final class RegistrationTest extends TestCase
         $builder = Application::configure(__DIR__)->with($other, $this->base())
             ->override('key', 'other', 'user-value');
         $snapshot = $builder->declare();
-        self::assertSame([
+        $this->assertSame([
             ['id' => 'key', 'owner' => ApplicationBuilder::USER_OWNER, 'overrides' => 'other'],
         ], $snapshot->bindings);
-        self::assertStringNotContainsString('secret-value', print_r($snapshot, true));
-        self::assertStringNotContainsString('user-value', print_r($snapshot, true));
-        self::assertSame('user-value', $builder->build()->get('key'));
-    }
-
-    /** @return iterable<string, array{list<string>, ?string, string, string}> */
-    public static function invalidBindings(): iterable
-    {
-        yield 'duplicate' => [['base'], null, 'key', 'Duplicate binding'];
-        yield 'unrelated' => [[], 'base', 'key', 'Invalid override'];
-        yield 'wrong owner' => [['base'], 'wrong', 'key', 'Invalid override'];
-        yield 'unknown target' => [['base'], 'base', 'missing', 'Invalid override'];
+        $this->assertStringNotContainsString('secret-value', print_r($snapshot, true));
+        $this->assertStringNotContainsString('user-value', print_r($snapshot, true));
+        $this->assertSame('user-value', $builder->build()->get('key'));
     }
 
     /** @param list<string> $dependencies */
-    #[DataProvider('invalidBindings')]
+    #[DataProvider('provideInvalidBindingDeclarationsCases')]
     public function testInvalidBindingDeclarations(array $dependencies, ?string $owner, string $id, string $message): void
     {
         $other = new TestModule('other', $dependencies, static function (Registration $r) use ($owner, $id): void {
@@ -62,6 +53,15 @@ final class RegistrationTest extends TestCase
         $builder->declare();
     }
 
+    /** @return iterable<string, array{list<string>, ?string, string, string}> */
+    public static function provideInvalidBindingDeclarationsCases(): iterable
+    {
+        yield 'duplicate' => [['base'], null, 'key', 'Duplicate binding'];
+        yield 'unrelated' => [[], 'base', 'key', 'Invalid override'];
+        yield 'wrong owner' => [['base'], 'wrong', 'key', 'Invalid override'];
+        yield 'unknown target' => [['base'], 'base', 'missing', 'Invalid override'];
+    }
+
     public function testWriterCannotBeReusedAndMetadataIsCopied(): void
     {
         $writer = null;
@@ -73,8 +73,8 @@ final class RegistrationTest extends TestCase
         $builder = Application::configure(__DIR__)->with($module);
         $snapshot = $builder->declare();
         $value = 'changed';
-        self::assertSame([['owner' => 'base', 'key' => 'example', 'value' => ['nested' => ['value' => 'initial']]]], $snapshot->metadata);
-        self::assertInstanceOf(Registration::class, $writer);
+        $this->assertSame([['owner' => 'base', 'key' => 'example', 'value' => ['nested' => ['value' => 'initial']]]], $snapshot->metadata);
+        $this->assertInstanceOf(Registration::class, $writer);
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Registration is closed');
         $writer->define('late', 'value');
@@ -97,16 +97,6 @@ final class RegistrationTest extends TestCase
         Application::configure(__DIR__)->with($module)->declare();
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function forbiddenIds(): iterable
-    {
-        yield 'container' => [\DI\Container::class];
-        yield 'psr' => [\Psr\Container\ContainerInterface::class];
-        yield 'factory' => [\DI\FactoryInterface::class];
-        yield 'invoker' => [\Invoker\InvokerInterface::class];
-        yield 'wildcard' => ['Example\\*'];
-    }
-
     #[DataProvider('forbiddenIds')]
     public function testForbiddenBindingIds(string $id): void
     {
@@ -126,6 +116,16 @@ final class RegistrationTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage($id);
         $builder->declare();
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function forbiddenIds(): iterable
+    {
+        yield 'container' => [\DI\Container::class];
+        yield 'psr' => [\Psr\Container\ContainerInterface::class];
+        yield 'factory' => [\DI\FactoryInterface::class];
+        yield 'invoker' => [\Invoker\InvokerInterface::class];
+        yield 'wildcard' => ['Example\*'];
     }
 
     public function testLateOverrideIsRejected(): void
@@ -157,12 +157,12 @@ final class RegistrationTest extends TestCase
         $builder = Application::configure(__DIR__)->with($module);
         try {
             $builder->declare();
-            self::fail('Expected registration failure.');
+            $this->fail('Expected registration failure.');
         } catch (\LogicException $e) {
-            self::assertSame('registration failed', $e->getMessage());
+            $this->assertSame('registration failed', $e->getMessage());
         }
 
-        self::assertInstanceOf(Registration::class, $writer);
+        $this->assertInstanceOf(Registration::class, $writer);
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Registration is closed');
         $writer->metadata('late', []);

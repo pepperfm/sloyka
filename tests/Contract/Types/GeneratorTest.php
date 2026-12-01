@@ -23,7 +23,7 @@ final class GeneratorTest extends TestCase
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/framework-types-' . bin2hex(random_bytes(12));
-        self::assertTrue(mkdir($this->root, 0700));
+        $this->assertTrue(mkdir($this->root, 0700));
     }
 
     protected function tearDown(): void
@@ -41,27 +41,27 @@ final class GeneratorTest extends TestCase
         $generator = new ContractGenerator();
         $selection = Fixture::selection();
         $files = $generator->generate($snapshot, $selection);
-        self::assertSame($files, $generator->generate($snapshot, new ExportSelection(
+        $this->assertSame($files, $generator->generate($snapshot, new ExportSelection(
             array_reverse($selection->types),
             array_reverse($selection->routes),
             array_reverse($selection->pages),
         )));
-        self::assertStringContainsString('export type CreateTaskWire', $files['contracts']);
-        self::assertStringContainsString('readonly tasks: TaskData[]', $files['contracts']);
-        self::assertStringNotContainsString('internal', $files['contracts']);
-        self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
-        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
-        self::assertStringNotContainsString('Literal', $files['pages']);
-        self::assertStringContainsString('"probe.slug"', $files['routes']);
-        self::assertStringNotContainsString('probe.closure', $files['routes']);
-        self::assertStringNotContainsString('TaskController', $files['routes']);
-        self::assertDirectoryDoesNotExist($this->root . '/storage');
-        self::assertDirectoryDoesNotExist($this->root . '/public');
+        $this->assertStringContainsString('export type CreateTaskWire', $files['contracts']);
+        $this->assertStringContainsString('readonly tasks: TaskData[]', $files['contracts']);
+        $this->assertStringNotContainsString('internal', $files['contracts']);
+        $this->assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
+        $this->assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
+        $this->assertStringNotContainsString('Literal', $files['pages']);
+        $this->assertStringContainsString('"probe.slug"', $files['routes']);
+        $this->assertStringNotContainsString('probe.closure', $files['routes']);
+        $this->assertStringNotContainsString('TaskController', $files['routes']);
+        $this->assertDirectoryDoesNotExist($this->root . '/storage');
+        $this->assertDirectoryDoesNotExist($this->root . '/public');
 
         $application = $builder->build();
-        self::assertSame($snapshot, $application->declarations());
-        self::assertSame($snapshot->metadataFor('routing', 'routes'), $application->get(RouteRegistry::class)->metadata());
-        self::assertSame($snapshot->metadataFor('frontend', 'pages'), $application->get(PageRegistry::class)->metadata());
+        $this->assertSame($snapshot, $application->declarations());
+        $this->assertSame($snapshot->metadataFor('routing', 'routes'), $application->get(RouteRegistry::class)->metadata());
+        $this->assertSame($snapshot->metadataFor('frontend', 'pages'), $application->get(PageRegistry::class)->metadata());
         $this->expectExceptionMessage('Runtime resolution forbidden.');
         $application->get(TaskController::class);
     }
@@ -70,13 +70,13 @@ final class GeneratorTest extends TestCase
     {
         $root = dirname(__DIR__, 3) . '/examples/tasks-current';
         $selection = require $root . '/type-exports.php';
-        self::assertInstanceOf(ExportSelection::class, $selection);
+        $this->assertInstanceOf(ExportSelection::class, $selection);
         $snapshot = TaskApplication::configure($root)->declare();
         $files = (new ContractGenerator())->generate($snapshot, $selection);
-        self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
-        self::assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
-        self::assertStringNotContainsString('backUrl', $files['contracts']);
-        self::assertStringNotContainsString('action:', $files['contracts']);
+        $this->assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
+        $this->assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
+        $this->assertStringNotContainsString('backUrl', $files['contracts']);
+        $this->assertStringNotContainsString('action:', $files['contracts']);
         $literal = Fixture::builder($this->root)->declare();
         $this->expectExceptionMessage('Literal page cannot be typed');
         (new ContractGenerator())->generate($literal, new ExportSelection([], [], [['component' => 'Literal', 'csrf' => false]]));
@@ -84,7 +84,7 @@ final class GeneratorTest extends TestCase
 
     public function testPageClassIdentityAgreesWithRuntime(): void
     {
-        self::assertTrue(class_exists(IndexProps::class));
+        $this->assertTrue(class_exists(IndexProps::class));
         $registry = new PageRegistry();
         $registry->add('Tasks/Index', strtolower(IndexProps::class));
         $registry->add('Tasks/Alternate', '\\' . IndexProps::class);
@@ -92,7 +92,7 @@ final class GeneratorTest extends TestCase
         foreach (['Tasks/Index', 'Tasks/Alternate'] as $component) {
             $registry->assertPage(new \Sloyka\Frontend\PageResult($component, new IndexProps([])));
         }
-        self::assertSame([IndexProps::class, IndexProps::class], array_column($registry->metadata(), 'propsClass'));
+        $this->assertSame([IndexProps::class, IndexProps::class], array_column($registry->metadata(), 'propsClass'));
         $snapshot = new \Sloyka\Core\Declarations($this->root, [], [], [
             ['owner' => 'frontend', 'key' => 'pages', 'value' => $registry->metadata()],
         ]);
@@ -100,7 +100,7 @@ final class GeneratorTest extends TestCase
             ['class' => IndexProps::class, 'name' => 'IndexProps'],
             ['class' => TaskData::class, 'name' => 'TaskData'],
         ], [], [['component' => 'Tasks/Index', 'csrf' => false]]));
-        self::assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps;', $files['pages']);
+        $this->assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps;', $files['pages']);
     }
 
     public function testUnknownAndDuplicateExportsFail(): void
@@ -115,9 +115,9 @@ final class GeneratorTest extends TestCase
         ] as $selection) {
             try {
                 $generator->generate($snapshot, $selection);
-                self::fail('Unexpected valid selection.');
+                $this->fail('Unexpected valid selection.');
             } catch (\InvalidArgumentException|\LogicException $error) {
-                self::assertNotSame('', $error->getMessage());
+                $this->assertNotSame('', $error->getMessage());
             }
         }
         $this->expectException(\InvalidArgumentException::class);
@@ -130,9 +130,9 @@ final class GeneratorTest extends TestCase
     public function testDuplicateCanonicalClassFailsEvenWithDifferentCase(): void
     {
         $snapshot = Fixture::builder($this->root)->declare();
-        self::assertTrue(class_exists(TaskData::class));
+        $this->assertTrue(class_exists(TaskData::class));
         $alias = strtolower(TaskData::class);
-        self::assertTrue(class_exists($alias));
+        $this->assertTrue(class_exists($alias));
         $this->expectExceptionMessage('Duplicate canonical type export');
         (new ContractGenerator())->generate($snapshot, new ExportSelection([
             ['class' => TaskData::class, 'name' => 'TaskData'],
@@ -149,7 +149,7 @@ final class GeneratorTest extends TestCase
                 $show = $route;
             }
         }
-        self::assertIsArray($show);
+        $this->assertIsArray($show);
         $generator = new RouteGenerator();
         foreach ([
             ['path' => '/x/../tasks/{id}'],
@@ -159,9 +159,9 @@ final class GeneratorTest extends TestCase
         ] as $mutation) {
             try {
                 $generator->generate(['tasks.show' => array_replace($show, $mutation)]);
-                self::fail('Unsupported route accepted.');
+                $this->fail('Unsupported route accepted.');
             } catch (\LogicException $error) {
-                self::assertNotSame('', $error->getMessage());
+                $this->assertNotSame('', $error->getMessage());
             }
         }
     }
@@ -179,9 +179,9 @@ final class GeneratorTest extends TestCase
         ] as $type) {
             try {
                 $generator->generate($snapshot, new ExportSelection([$type], []));
-                self::fail('Unsupported contract accepted: ' . $type['name']);
+                $this->fail('Unsupported contract accepted: ' . $type['name']);
             } catch (\LogicException $error) {
-                self::assertNotSame('', $error->getMessage());
+                $this->assertNotSame('', $error->getMessage());
             }
         }
     }

@@ -10,7 +10,8 @@ use PHPUnit\Framework\TestCase;
 
 final class StarterConfigTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../../installer/templates/vue/config';
+    private const string ROOT = __DIR__ . '/../../../sloyka-installer/templates/vue/config';
+
     private const array PROFILE = [
         'SLOYKA_DB_NAME' => 'fixture',
         'SLOYKA_DB_USER' => 'fixture_runtime',
@@ -117,11 +118,11 @@ final class StarterConfigTest extends TestCase
     public function testLocalRuntimeProfileIsNeverMixedWithExplicitOrOwnerEnvironment(): void
     {
         $root = sys_get_temp_dir() . '/sloyka-config-' . bin2hex(random_bytes(12));
-        self::assertTrue(mkdir($root, 0700));
+        $this->assertTrue(mkdir($root, 0700));
         $local = $root . '/database.local.php';
         $loader = $root . '/database.php';
         try {
-            self::assertTrue(copy(self::ROOT . '/database.php', $loader));
+            $this->assertTrue(copy(self::ROOT . '/database.php', $loader));
             $values = ['name' => 'local_fixture', 'user' => 'local_runtime', 'password' => 'test-only', 'host' => 'localhost', 'port' => '5432'];
             file_put_contents($local, '<?php return ' . var_export($values, true) . ';');
             $this->withEnvironment([], static function () use ($loader): void {

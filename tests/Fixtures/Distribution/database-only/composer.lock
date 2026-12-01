@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f98e430c4f1ec6b2e3ee1a5fa1d17b26",
+    "content-hash": "ddea0163befd9c7d9fd37064034103c3",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -226,12 +226,12 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
-            "name": "pepperfm/framework-core",
+            "name": "pepperfm/sloyka-core",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/core",
-                "reference": "be2def8ba62391663501b75802e934dc5785520d"
+                "url": "../../../../packages/sloyka-core",
+                "reference": "093a14821d7db2e73ffb3ecede5f90cbe8700752"
             },
             "require": {
                 "php": "^8.5",
@@ -253,17 +253,17 @@
             }
         },
         {
-            "name": "pepperfm/framework-database",
+            "name": "pepperfm/sloyka-database",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/database",
-                "reference": "00723ec73d68be60527e19fb7ffbea9e8cd658bb"
+                "url": "../../../../packages/sloyka-database",
+                "reference": "f55f37cf7eeaac65ee0845d042dbac22f0e26aae"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
                 "ext-pdo_pgsql": "*",
-                "pepperfm/framework-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1"
             },

@@ -17,7 +17,7 @@
 
 ## Новые приложения
 
-Локально проверенный [installer](installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. [Создание приложения](docs/new-project.md) · [Архитектура приложения](docs/application-architecture.md) · [Developer handbook](docs/developer-guide.md). [HTTP starter](installer/templates/http/README.md) · [Vue starter](installer/templates/vue/README.md).
+Локально проверенный [installer](sloyka-installer/README.md) создаёт чистые HTTP/Vue starters (PHP ^8.6), с App → app/, bootstrap/app.php и routes/web.php; Vue — resources/js, явный PageRegistry и пустые миграции. Welcome работает без живой БД. [Создание приложения](docs/new-project.md) · [Архитектура приложения](docs/application-architecture.md) · [Developer handbook](docs/developer-guide.md). [HTTP starter](sloyka-installer/templates/http/README.md) · [Vue starter](sloyka-installer/templates/vue/README.md).
 
 Установка актуального installer и создание приложения:
 
@@ -63,10 +63,12 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 
 ## Проверка
 
-Новый M4.2 gate запускается на чистом committed checkout с PHP 8.6 в PATH, совместимым PHP 8.5 для formatter и low-level проверки, Bun, Chromium, PostgreSQL binaries и доступом к upstream registry/audit:
+Для проверки стиля используйте `composer style:check`, для автоисправления — `composer style:fix`. Нужен Pun в PATH.
+
+Новый M4.2 gate запускается на чистом committed checkout с PHP 8.6 в PATH, Pun, Bun, Chromium, PostgreSQL binaries и доступом к upstream registry/audit:
 
 ~~~sh
-PHP_CS_FIXER_PHP_DIR=/path/to/php85/bin python3 -B tooling/verify-m4-2.py
+python3 -B tooling/verify-m4-2.py
 ~~~
 
 Проверяются текущие M1–M3/DB contracts, distribution/installer, две независимые release-shaped установки каждого preset, реальные браузерные сценарии, генераторы и диагностика. Historical M4 replay — отдельная supplementary проверка с --historical-m4, не подмена текущего gate. См. [developer handbook](docs/developer-guide.md).
@@ -124,7 +126,7 @@ python3 -B tooling/verify-historical-m3.py
 python3 -B tooling/verify-m4-2.py --historical-m4
 ```
 
-Нужны PostgreSQL 17.12 CLI (initdb/postgres/pg_ctl/psql), PHP 8.6.0 и совместимый PHP для CS Fixer, Composer 2.11.1, Bun 1.4.5, Node 24.22.1, Chromium и доступ к fresh audits. Точные версии Profile A: [manifest](research/profile-a/manifest.json). Указать `PLAYWRIGHT_BROWSERS_PATH` при использовании существующего Chromium cache; для текущей среды `PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin`. Runner создаёт свои private Unix socket clusters и loopback servers; global DB не используется. Порты 45173/45174/45180 должны быть свободны. Никаких skip при отсутствии prerequisites.
+Нужны PostgreSQL 17.12 CLI (initdb/postgres/pg_ctl/psql), PHP 8.6.0, Pun, Composer 2.11.1, Bun 1.4.5, Node 24.22.1, Chromium и доступ к fresh audits. Точные версии Profile A: [manifest](research/profile-a/manifest.json). Указать `PLAYWRIGHT_BROWSERS_PATH` при использовании существующего Chromium cache; для опционального исторического replay нужен PHP 8.5 (`PHP85_BIN_DIR=/opt/homebrew/opt/php@8.5/bin`). Runner создаёт свои private Unix socket clusters и loopback servers; global DB не используется. Порты 45173/45174/45180 должны быть свободны. Никаких skip при отсутствии prerequisites.
 
 Исторический M4 объединяет DB-only, no-DB/Tasks consumers, types, M1/M2 browser/prebuilt, неизменяемый исторический M3, сравнение трёх A2 приложений и replay A3–A5. [Сравнение и ограничения](research/evaluation.md), [ручная оценка DX](research/profile-a/walkthrough.md). Профиль A не включает полноценную auth/ownership, SSR и очереди; он не доказывает пригодность для production.
 

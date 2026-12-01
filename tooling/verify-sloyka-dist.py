@@ -43,9 +43,6 @@ def graph(lock, key):
 
 def app_manifest(path, registry):
     data = json.loads(path.read_text())
-    for key in ("require", "require-dev"):
-        if key in data:
-            data[key] = {DIST["branded"](name): version for name, version in data[key].items()}
     data["repositories"] = [{"type": "composer", "url": registry.as_uri()}, {"packagist.org": False}]
     data["config"]["cache-read-only"] = True
     return data
@@ -74,7 +71,7 @@ def prepare_registry(work, commit, fixtures):
     for path in (fixtures / "composer.lock", fixtures / "examples/tasks-current/composer.lock"):
         data = json.loads(path.read_text())
         for package in data["packages"] + data["packages-dev"]:
-            if package["name"].startswith(DIST["OLD"]):
+            if package["name"].startswith(DIST["PREFIX"]):
                 continue
             index.setdefault(package["name"], {})[package["version"]] = package
     # Hypothesis B: single root library with every module's mandatory external
@@ -87,7 +84,7 @@ def prepare_registry(work, commit, fixtures):
         module_data = DIST["module_files"](ROOT, commit, module)
         manifest = json.loads(module_data.pop("composer.json"))
         for dep, requirement in manifest["require"].items():
-            if not dep.startswith(DIST["NEW"]):
+            if not dep.startswith(DIST["PREFIX"]):
                 old = aggregate["require"].setdefault(dep, requirement)
                 if old != requirement:
                     raise RuntimeError(f"Aggregate constraint mismatch: {dep}")
@@ -125,13 +122,13 @@ def consumer(work, registry, name, source, env, fixtures):
     if {p["name"]: p["version"] for p in installed} != runtime:
         raise RuntimeError(f"{name}: no-dev installed graph mismatch")
     for package in installed:
-        if package["name"].startswith(DIST["NEW"]) or package["name"] == "pepperfm/sloyka":
+        if package["name"].startswith(DIST["PREFIX"]) or package["name"] == "pepperfm/sloyka":
             if package.get("dist", {}).get("type") != "zip":
                 raise RuntimeError(f"{name}: package not installed from dist")
     if name != "aggregate":
         expected = json.loads((fixtures / GRAPH).read_text())["locks"][source + "/composer.lock"]
         for actual, key in ((runtime, "runtime"), (dev, "dev")):
-            desired = {DIST["branded"](n): v for n, v in expected[key].items()}
+            desired = expected[key]
             if actual != desired:
                 raise RuntimeError(f"{name} {key} graph differs: {sorted(set(actual) ^ set(desired))}")
         if (app / "vendor/pepperfm/sloyka-types").exists():

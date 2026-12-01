@@ -21,11 +21,11 @@ HTTP = Path("examples/minimal-http")
 TASKS = Path("examples/tasks-current")
 PACKAGES = ("core", "http", "routing", "frontend", "session", "types", "database")
 CORE_GRAPH = {
-    "pepperfm/framework-core", "php-di/php-di", "php-di/invoker",
+    "pepperfm/sloyka-core", "php-di/php-di", "php-di/invoker",
     "psr/container", "laravel/serializable-closure",
 }
 HTTP_GRAPH = CORE_GRAPH | {
-    "pepperfm/framework-http", "pepperfm/framework-routing",
+    "pepperfm/sloyka-http", "pepperfm/sloyka-routing",
     "symfony/http-foundation", "symfony/http-kernel", "symfony/routing",
     "symfony/event-dispatcher", "symfony/event-dispatcher-contracts",
     "symfony/deprecation-contracts", "symfony/error-handler", "symfony/var-dumper",
@@ -33,8 +33,8 @@ HTTP_GRAPH = CORE_GRAPH | {
     "symfony/polyfill-mbstring", "symfony/polyfill-php85", "psr/event-dispatcher", "psr/log",
 }
 TASKS_GRAPH = HTTP_GRAPH | {
-    "pepperfm/framework-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache",
-    "pepperfm/framework-frontend", "pepperfm/framework-session",
+    "pepperfm/sloyka-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache",
+    "pepperfm/sloyka-frontend", "pepperfm/sloyka-session",
     "symfony/password-hasher", "symfony/security-core", "symfony/security-csrf",
     "symfony/service-contracts", "symfony/translation-contracts", "symfony/validator",
 }
@@ -165,15 +165,15 @@ def copy_source(destination):
             excluded.update({"storage", "auto-imports.d.ts", "components.d.ts", "test-results", "playwright-report"})
         if Path(directory) == ROOT / TASKS / "public":
             excluded.add("build")
-        if (ROOT / "installer") in (Path(directory), *Path(directory).parents):
+        if (ROOT / "sloyka-installer") in (Path(directory), *Path(directory).parents):
             excluded.update({"database.local.php", "storage", "build", "dist", "test-results", "playwright-report"})
         return excluded
 
-    for name in ("composer.json", "composer.lock", "phpunit.xml", "phpstan.neon", ".php-cs-fixer.dist.php"):
+    for name in ("composer.json", "composer.lock", "phpunit.xml", "phpstan.neon", "pun.toml"):
         source = ROOT / name
         check(not source.is_symlink(), f"Unexpected source symlink: {name}")
         shutil.copy2(source, destination / name)
-    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks-current", "installer", "tooling/php-style"):
+    for name in ("packages", "tests", "examples/minimal-http", "examples/tasks-current", "sloyka-installer", "tooling/php-style"):
         source = ROOT / name
         check(source.is_dir() and not source.is_symlink(), f"Unexpected source directory: {name}")
         shutil.copytree(source, destination / name, ignore=ignore)
@@ -214,11 +214,11 @@ def verify_manifest_paths(cwd, root):
         check(not Path(url).is_absolute(), f"Absolute repository path: {cwd}")
         check(repo["options"]["reference"] == "config", f"Non-deterministic reference: {cwd}")
         path = (cwd / url).resolve()
-        sources = {(root / "packages" / name).resolve() for name in PACKAGES}
+        sources = {(root / "packages" / ("sloyka-" + name)).resolve() for name in PACKAGES}
         check(path in sources, f"Unexpected path repository: {url} in {cwd}")
         source = json.loads((path / "composer.json").read_text())
         name = source["name"]
-        check(name == "pepperfm/framework-" + path.name, f"Unexpected local package name: {name}")
+        check(name == "pepperfm/" + path.name, f"Unexpected local package name: {name}")
         check(name not in repositories, f"Duplicate path repository: {name}")
         repositories[name] = (repo, source)
 
@@ -252,7 +252,7 @@ def verify_manifest_paths(cwd, root):
             check(package.get(field) == source.get(field),
                   f"{name}: local manifest drift ({field}) in {cwd}; refresh lock explicitly")
     runtime = {p["name"] for p in lock["packages"]}
-    check(not {"pepperfm/framework-types", "spatie/typescript-transformer", "doctrine/migrations"} & runtime,
+    check(not {"pepperfm/sloyka-types", "spatie/typescript-transformer", "doctrine/migrations"} & runtime,
           f"Dev-only types in runtime lock: {cwd}")
     check(local == set(repositories), f"Missing locked local packages in {cwd}: {set(repositories) - local}")
 
@@ -268,7 +268,7 @@ foreach ([Sloyka\Types\ContractGenerator::class,
         exit(1);
     }
 }
-foreach (['pepperfm/framework-types', 'spatie/typescript-transformer', 'doctrine/migrations'] as $name) {
+foreach (['pepperfm/sloyka-types', 'spatie/typescript-transformer', 'doctrine/migrations'] as $name) {
     if (Composer\InstalledVersions::isInstalled($name)) {
         fwrite(STDERR, 'Dev generator installed: ' . $name . PHP_EOL);
         exit(1);
@@ -307,12 +307,12 @@ def install(cwd, env, root, expected=None):
     if expected is not None:
         check(not any(p.is_symlink() for p in (cwd / "vendor").rglob("*")), f"{cwd}: vendor symlink")
         for package in installed["packages"]:
-            if package["name"].startswith("pepperfm/framework-"):
+            if package["name"].startswith("pepperfm/sloyka-"):
                 check(package["dist"]["type"] == "path", "Expected local package")
                 check(package.get("transport-options", {}).get("symlink") is False,
                       "Expected mirrored package")
-                name = package["name"].removeprefix("pepperfm/framework-")
-                source = next(p for p in (cwd / "vendor/pepperfm" / f"framework-{name}" / "src").glob("*.php"))
+                name = package["name"].removeprefix("pepperfm/sloyka-")
+                source = next(p for p in (cwd / "vendor/pepperfm" / f"sloyka-{name}" / "src").glob("*.php"))
                 check(source.is_file(), f"Missing mirrored source: {name}")
         verify_no_dev_autoload(cwd, env)
         print(f"{cwd.name}: {len(graph)} runtime packages, dev=0, mirror PASS", flush=True)
@@ -333,7 +333,7 @@ def verify_architecture(root):
     # forms), and any qualified Sloyka namespace outside allowed directions.
     root_import = r"(?:\buse\s+(?:(?:function|const)\s+)?|,\s*)\\?Sloyka\b(?!\\)"
     for package in PACKAGES:
-        manifest = root / "packages" / package / "composer.json"
+        manifest = root / "packages" / ("sloyka-" + package) / "composer.json"
         verify_manifest_paths(manifest.parent, root)
         requires = json.loads(manifest.read_text())["require"]
         if package != "types":
@@ -341,12 +341,12 @@ def verify_architecture(root):
         if package == "core":
             check(set(requires) == {"php", "php-di/php-di"}, "Core direct dependency boundary")
         if package == "database":
-            check(set(requires) == {"php", "ext-pdo_pgsql", "doctrine/dbal", "pepperfm/framework-core", "php-di/php-di"}, "Database direct dependency boundary")
+            check(set(requires) == {"php", "ext-pdo_pgsql", "doctrine/dbal", "pepperfm/sloyka-core", "php-di/php-di"}, "Database direct dependency boundary")
         else:
             check(not {"doctrine/dbal", "ext-pdo_pgsql", "doctrine/migrations"} & set(requires), f"Database dependency leaked: {package}")
-        framework_requires = {name for name in requires if name.startswith("pepperfm/framework-")}
-        allowed_requires = {"pepperfm/framework-" + name.lower() for name in allowed[package] if name.lower() != package}
-        check(framework_requires <= allowed_requires, f"Forbidden package dependency: {package}")
+        sloyka_requires = {name for name in requires if name.startswith("pepperfm/sloyka-")}
+        allowed_requires = {"pepperfm/sloyka-" + name.lower() for name in allowed[package] if name.lower() != package}
+        check(sloyka_requires <= allowed_requires, f"Forbidden package dependency: {package}")
         prefixes = "|".join(allowed[package])
         forbidden = rf"(?<![\w\\])\\?Sloyka\\(?!(?:{prefixes})\b)"
         for path in manifest.parent.joinpath("src").rglob("*.php"):
@@ -476,7 +476,7 @@ def main():
         for consumer in (root, root / CORE, root / HTTP, root / TASKS):
             verify_manifest_paths(consumer, root)
         for package in PACKAGES:
-            run(root / "packages" / package, ["composer", "validate", "--strict", "--no-interaction"], env)
+            run(root / "packages" / ("sloyka-" + package), ["composer", "validate", "--strict", "--no-interaction"], env)
         graphs = [install(root / CORE, env, root, CORE_GRAPH), install(root / HTTP, env, root, HTTP_GRAPH)]
         graphs.append(install(root / TASKS, env, root, TASKS_GRAPH))
         check(not (root / "vendor").exists(), "Root vendor participated in consumer install")
@@ -514,14 +514,7 @@ def main():
         run(root, ["php", "-l", "examples/tasks-current/bin/migrate"], env)
         run(root, ["composer", "test"], env, verbose=True)
         run(root, ["composer", "analyse"], env, verbose=True)
-        style_env = env.copy()
-        if style_php_dir := os.environ.get("PHP_CS_FIXER_PHP_DIR"):
-            php_dir = Path(style_php_dir)
-            check(php_dir.is_absolute() and (php_dir / "php").is_file()
-                  and os.access(php_dir / "php", os.X_OK), "PHP_CS_FIXER_PHP_DIR must contain an executable php")
-            style_env["PATH"] = str(php_dir) + os.pathsep + env["PATH"]
-            run(root, ["php", "-v"], style_env, verbose=True)
-        run(root, ["composer", "style:check"], style_env, verbose=True)
+        run(root, ["composer", "style:check"], env, verbose=True)
         for p, original in original_locks.items():
             check(digest(root / p) == original and digest(ROOT / p) == original, f"Lock drift: {p}")
     print("PASS M1: clean consumer installs, architecture, raw SAPI, dev checks, lock hashes unchanged; temporary copy removed", flush=True)

@@ -7,4 +7,4 @@ use Sloyka\Http\HttpEntrypoint;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-HttpEntrypoint::serve(static fn (): Application => require dirname(__DIR__) . '/bootstrap.php');
+HttpEntrypoint::serve(static fn(): Application => require dirname(__DIR__) . '/bootstrap.php');

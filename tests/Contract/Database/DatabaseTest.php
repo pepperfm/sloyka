@@ -27,34 +27,34 @@ final class DatabaseTest extends TestCase
     {
         $calls = 0;
         $module = new DatabaseModule(function () use (&$calls): DatabaseConfig {
-            ++$calls;
+            $calls++;
 
             return $this->config();
         });
         $builder = Application::configure(__DIR__)->with($module);
         $snapshot = $builder->declare();
         $app = $builder->build();
-        self::assertSame(0, $calls);
-        self::assertSame([], $snapshot->metadata);
-        self::assertSame([
+        $this->assertSame(0, $calls);
+        $this->assertSame([], $snapshot->metadata);
+        $this->assertSame([
             ['id' => ConnectionLifecycle::class, 'owner' => 'database', 'overrides' => null],
             ['id' => Connection::class, 'owner' => 'database', 'overrides' => null],
         ], $snapshot->bindings);
         $lifecycle = $app->get(ConnectionLifecycle::class);
-        self::assertSame(0, $calls);
+        $this->assertSame(0, $calls);
         $connection = $app->get(Connection::class);
-        self::assertSame(1, $calls);
-        self::assertFalse($connection->isConnected());
-        self::assertSame($connection, $app->get(Connection::class));
+        $this->assertSame(1, $calls);
+        $this->assertFalse($connection->isConnected());
+        $this->assertSame($connection, $app->get(Connection::class));
         $other = Application::configure(__DIR__)->with($module)->build();
         $second = $other->get(Connection::class);
-        self::assertNotSame($connection, $second);
-        self::assertSame(2, $calls);
+        $this->assertNotSame($connection, $second);
+        $this->assertSame(2, $calls);
         ob_start();
         var_dump($this->config(), $module, $builder, $snapshot, $app, $lifecycle);
         $debug = (string) ob_get_clean();
-        self::assertStringNotContainsString('fixture-secret', $debug);
-        self::assertStringNotContainsString('/tmp/absent-m4-socket', $debug);
+        $this->assertStringNotContainsString('fixture-secret', $debug);
+        $this->assertStringNotContainsString('/tmp/absent-m4-socket', $debug);
         $lifecycle->close();
         $lifecycle->close();
         $other->get(ConnectionLifecycle::class)->close();
@@ -62,7 +62,7 @@ final class DatabaseTest extends TestCase
 
     public function testClosingColdGraphDoesNotResolveConfiguration(): void
     {
-        $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new \LogicException('Config accessed.')))->build();
+        $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn(): never => throw new \LogicException('Config accessed.')))->build();
         $app->get(ConnectionLifecycle::class)->close();
         $app->get(ConnectionLifecycle::class)->close();
         $this->expectException(\LogicException::class);
@@ -72,7 +72,7 @@ final class DatabaseTest extends TestCase
 
     public function testDuplicateModuleRejected(): void
     {
-        $module = new DatabaseModule(fn (): DatabaseConfig => $this->config());
+        $module = new DatabaseModule(fn(): DatabaseConfig => $this->config());
         $this->expectException(\LogicException::class);
         Application::configure(__DIR__)->with($module, $module)->declare();
     }
@@ -80,7 +80,7 @@ final class DatabaseTest extends TestCase
     public function testOverrideConnectionRejected(): void
     {
         $this->expectException(\LogicException::class);
-        Application::configure(__DIR__)->with(new DatabaseModule(fn (): DatabaseConfig => $this->config()))
+        Application::configure(__DIR__)->with(new DatabaseModule(fn(): DatabaseConfig => $this->config()))
             ->override(Connection::class, 'database', value(null))->declare();
     }
 
@@ -88,13 +88,27 @@ final class DatabaseTest extends TestCase
     {
         $this->expectException(\LogicException::class);
         Application::configure(__DIR__)->with(
-            new DatabaseModule(fn (): DatabaseConfig => $this->config()),
-            new TestModule('collision', ['database'], static fn (Registration $r) => $r->define(Connection::class, value(null))),
+            new DatabaseModule(fn(): DatabaseConfig => $this->config()),
+            new TestModule('collision', ['database'], static fn(Registration $r) => $r->define(Connection::class, value(null))),
         )->declare();
     }
 
+    /** @param array<string, mixed> $overrides */
+    #[DataProvider('provideInvalidConfigIsRejectedWithoutSecretsCases')]
+    public function testInvalidConfigIsRejectedWithoutSecrets(array $overrides): void
+    {
+        $params = array_replace(['database' => 'fixture', 'user' => 'fixture_user', 'password' => 'fixture-secret'], $overrides);
+        try {
+            /* Intentionally exercise the constructor's input boundary. */
+            new DatabaseConfig(...$params);
+            $this->fail('Invalid configuration accepted.');
+        } catch (\InvalidArgumentException $error) {
+            $this->assertStringNotContainsString('fixture-secret', $error->getMessage());
+        }
+    }
+
     /** @return iterable<string, array{array<string, mixed>}> */
-    public static function invalidConfigs(): iterable
+    public static function provideInvalidConfigIsRejectedWithoutSecretsCases(): iterable
     {
         yield 'no endpoint' => [[]];
         yield 'both endpoints' => [['host' => 'localhost', 'socket' => '/tmp/socket']];
@@ -107,19 +121,5 @@ final class DatabaseTest extends TestCase
         yield 'driver' => [['host' => 'localhost', 'driver' => 'pdo_mysql']];
         yield 'database' => [['host' => 'localhost', 'database' => 'invalid;host=evil']];
         yield 'empty password' => [['host' => 'localhost', 'password' => '']];
-    }
-
-    /** @param array<string, mixed> $overrides */
-    #[DataProvider('invalidConfigs')]
-    public function testInvalidConfigIsRejectedWithoutSecrets(array $overrides): void
-    {
-        $params = array_replace(['database' => 'fixture', 'user' => 'fixture_user', 'password' => 'fixture-secret'], $overrides);
-        try {
-            /* Intentionally exercise the constructor's input boundary. */
-            new DatabaseConfig(...$params);
-            self::fail('Invalid configuration accepted.');
-        } catch (\InvalidArgumentException $error) {
-            self::assertStringNotContainsString('fixture-secret', $error->getMessage());
-        }
     }
 }

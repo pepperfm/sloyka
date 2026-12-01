@@ -23,31 +23,31 @@ final class ApplicationCompositionTest extends TestCase
         try {
             $builder = require self::ROOT . '/bootstrap/app.php';
             $snapshot = $builder->with(
-                new DatabaseModule(static fn () => throw new \LogicException('Database must not be resolved.')),
+                new DatabaseModule(static fn() => throw new \LogicException('Database must not be resolved.')),
                 new SessionModule(new SessionConfig(self::ROOT . '/missing', self::ROOT . '/public')),
             )->declare();
 
-            self::assertSame([
+            $this->assertSame([
                 ['component' => 'Welcome', 'propsClass' => null],
                 ['component' => 'Dashboard', 'propsClass' => DashboardProps::class],
             ], $snapshot->metadataFor('frontend', 'pages'));
 
             $generator = new ContractGenerator();
             $empty = $generator->generate($snapshot, new ExportSelection([], []));
-            self::assertSame(ContractGenerator::HEADER . "export {};\n", $empty['contracts']);
-            self::assertStringNotContainsString('Dashboard', $empty['pages']);
+            $this->assertSame(ContractGenerator::HEADER . "export {};\n", $empty['contracts']);
+            $this->assertStringNotContainsString('Dashboard', $empty['pages']);
             $typed = $generator->generate($snapshot, new ExportSelection(
                 types: [['class' => DashboardProps::class, 'name' => 'DashboardProps']],
                 routes: ['home', 'dashboard'],
                 pages: [['component' => 'Dashboard', 'csrf' => false]],
             ));
-            self::assertStringContainsString('name: string', $typed['contracts']);
-            self::assertStringContainsString('"Dashboard": DashboardProps', $typed['pages']);
-            self::assertStringNotContainsString('Welcome', $typed['pages']);
-            self::assertStringContainsString('/dashboard/{name}', $typed['routes']);
+            $this->assertStringContainsString('name: string', $typed['contracts']);
+            $this->assertStringContainsString('"Dashboard": DashboardProps', $typed['pages']);
+            $this->assertStringNotContainsString('Welcome', $typed['pages']);
+            $this->assertStringContainsString('/dashboard/{name}', $typed['routes']);
 
             $registry = $builder->build()->get(PageRegistry::class);
-            self::assertSame($snapshot->metadataFor('frontend', 'pages'), $registry->metadata());
+            $this->assertSame($snapshot->metadataFor('frontend', 'pages'), $registry->metadata());
             $this->expectException(\LogicException::class);
             $registry->add('Late');
         } finally {

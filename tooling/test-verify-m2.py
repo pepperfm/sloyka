@@ -26,17 +26,17 @@ class GateTest(unittest.TestCase):
         M1["copy_source"](self.root)
         for consumer in (GATE["FRONTEND"], M1["TASKS"]):
             M1["verify_manifest_paths"](self.root / consumer, self.root)
-        path = self.root / "packages/frontend/composer.json"
+        path = self.root / "packages/sloyka-frontend/composer.json"
         data = json.loads(path.read_text())
         data["require"]["symfony/console"] = "^8.2"
         path.write_text(json.dumps(data))
         for consumer in (GATE["FRONTEND"], M1["TASKS"]):
-            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, "framework-frontend.*require"):
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, "sloyka-frontend.*require"):
                 M1["verify_manifest_paths"](self.root / consumer, self.root)
 
     def test_forbidden_frontend_session_import(self):
         M1["copy_source"](self.root)
-        path = self.root / "packages/frontend/src/Page.php"
+        path = self.root / "packages/sloyka-frontend/src/Page.php"
         path.write_text(path.read_text() + "\nuse Sloyka\\Session\\SessionModule;\n")
         with self.assertRaisesRegex(AssertionError, "Forbidden import"):
             M1["verify_architecture"](self.root)

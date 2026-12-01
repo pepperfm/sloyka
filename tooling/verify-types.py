@@ -133,7 +133,7 @@ def main():
         first, second, runtime = roots
         graph = M1["install"](first / TASKS, env, first)
         other = M1["install"](second / TASKS, env, second)
-        check(graph == other and "pepperfm/framework-types" in graph and "spatie/typescript-transformer" in graph, "Dev graph mismatch")
+        check(graph == other and "pepperfm/sloyka-types" in graph and "spatie/typescript-transformer" in graph, "Dev graph mismatch")
         check(not (first / "vendor").exists() and not (second / "vendor").exists(), "Root vendor participated")
         # Both independent installations must accept committed output before any regeneration.
         cli(first / TASKS, env, True)

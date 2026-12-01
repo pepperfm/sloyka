@@ -40,28 +40,28 @@ final class SapiBoundaryTest extends TestCase
                 }
                 usleep(50_000);
             }
-            self::assertTrue($ready, 'PHP SAPI did not start.');
+            $this->assertTrue($ready, 'PHP SAPI did not start.');
 
             foreach (['/headers-failure', '/headers-success', '/flush-failure', '/flush-success', '/status-success', '/handler-headers-failure', '/handler-flush-failure'] as $path) {
                 [$body, $headers] = self::request($address, $path);
-                self::assertStringContainsString(' 500 ', $headers[0]);
-                self::assertSame('Internal Server Error', $body);
+                $this->assertStringContainsString(' 500 ', $headers[0]);
+                $this->assertSame('Internal Server Error', $body);
                 $raw = strtolower(implode("\n", $headers));
-                self::assertStringNotContainsString('x-private-detail', $raw);
-                self::assertStringNotContainsString('set-cookie:', $raw);
-                self::assertStringNotContainsString('x-native-response', $raw);
+                $this->assertStringNotContainsString('x-private-detail', $raw);
+                $this->assertStringNotContainsString('set-cookie:', $raw);
+                $this->assertStringNotContainsString('x-native-response', $raw);
             }
 
             [$body, $headers] = self::request($address, '/normal');
-            self::assertStringContainsString(' 200 ', $headers[0]);
-            self::assertSame('normal', $body);
+            $this->assertStringContainsString(' 200 ', $headers[0]);
+            $this->assertSame('normal', $body);
             $raw = strtolower(implode("\n", $headers));
-            self::assertStringContainsString('x-native-response: present', $raw);
-            self::assertStringContainsString('set-cookie: native=allowed', $raw);
+            $this->assertStringContainsString('x-native-response: present', $raw);
+            $this->assertStringContainsString('set-cookie: native=allowed', $raw);
 
             [$body, $headers] = self::request($address, '/flush-failure', 'HEAD');
-            self::assertStringContainsString(' 500 ', $headers[0]);
-            self::assertSame('', $body);
+            $this->assertStringContainsString(' 500 ', $headers[0]);
+            $this->assertSame('', $body);
         } finally {
             proc_terminate($process);
             foreach ($pipes as $pipe) {
@@ -74,10 +74,10 @@ final class SapiBoundaryTest extends TestCase
     public function testRealSapiDiagnosticsAreLocalBoundedAndFailClosed(): void
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
-        self::assertIsResource($socket);
+        $this->assertIsResource($socket);
         $address = stream_socket_get_name($socket, false);
         fclose($socket);
-        self::assertIsString($address);
+        $this->assertIsString($address);
         $env = getenv();
         $env['SLOYKA_TEST_DEBUG'] = '1';
         $process = proc_open(
@@ -86,7 +86,7 @@ final class SapiBoundaryTest extends TestCase
             $pipes,
             env_vars: $env,
         );
-        self::assertIsResource($process);
+        $this->assertIsResource($process);
         try {
             $ready = false;
             for ($attempt = 0; $attempt < 50; $attempt++) {
@@ -98,47 +98,47 @@ final class SapiBoundaryTest extends TestCase
                 }
                 usleep(50_000);
             }
-            self::assertTrue($ready);
+            $this->assertTrue($ready);
             foreach (['/bootstrap', '/controller', '/di', '/prepare', '/middleware', '/cleanup', '/headers', '/deep'] as $path) {
                 [$body, $headers] = self::request($address, $path, extraHeaders: "X-Inertia: true\r\nAccept: application/json\r\nCookie: private=REQUEST_COOKIE_CANARY\r\n");
                 $raw = strtolower(implode("\n", $headers));
-                self::assertStringContainsString(' 500 ', $headers[0]);
-                self::assertStringContainsString('Local diagnostics', $body, $path);
-                self::assertStringContainsString('content-type: text/html', $raw);
-                self::assertStringContainsString('no-store', $raw);
-                self::assertStringNotContainsString('x-inertia:', $raw);
-                self::assertStringNotContainsString('set-cookie:', $raw);
-                self::assertStringNotContainsString('x-private:', $raw);
-                self::assertStringNotContainsString('PRIVATE_CANARY', $body . $raw);
-                self::assertStringNotContainsString('REQUEST_COOKIE_CANARY', $body);
-                self::assertLessThan(8192, strlen($body));
-                self::assertLessThanOrEqual(12, substr_count($body, '<li>'));
+                $this->assertStringContainsString(' 500 ', $headers[0]);
+                $this->assertStringContainsString('Local diagnostics', $body, $path);
+                $this->assertStringContainsString('content-type: text/html', $raw);
+                $this->assertStringContainsString('no-store', $raw);
+                $this->assertStringNotContainsString('x-inertia:', $raw);
+                $this->assertStringNotContainsString('set-cookie:', $raw);
+                $this->assertStringNotContainsString('x-private:', $raw);
+                $this->assertStringNotContainsString('PRIVATE_CANARY', $body . $raw);
+                $this->assertStringNotContainsString('REQUEST_COOKIE_CANARY', $body);
+                $this->assertLessThan(8192, strlen($body));
+                $this->assertLessThanOrEqual(12, substr_count($body, '<li>'));
             }
             foreach (['/before-config', '/controller'] as $path) {
                 [$body, $headers] = self::request($address, $path, extraHeaders: $path === '/controller' ? "X-Forwarded-For: 127.0.0.1\r\n" : '');
-                self::assertStringContainsString(' 500 ', $headers[0]);
-                self::assertSame('Internal Server Error', $body);
+                $this->assertStringContainsString(' 500 ', $headers[0]);
+                $this->assertSame('Internal Server Error', $body);
             }
             foreach (['/invalid-policy-null', '/invalid-policy-scalar', '/invalid-policy-object', '/invalid-policy-clean'] as $path) {
                 foreach (['GET', 'HEAD'] as $method) {
                     [$body, $headers] = self::request($address, $path, $method);
-                    self::assertStringContainsString(' 500 ', $headers[0], $path . ' ' . $method);
-                    self::assertSame($method === 'HEAD' ? '' : 'Internal Server Error', $body);
+                    $this->assertStringContainsString(' 500 ', $headers[0], $path . ' ' . $method);
+                    $this->assertSame($method === 'HEAD' ? '' : 'Internal Server Error', $body);
                     $raw = strtolower(implode("\n", $headers));
-                    self::assertStringNotContainsString('x-private:', $raw);
-                    self::assertStringNotContainsString('set-cookie:', $raw);
+                    $this->assertStringNotContainsString('x-private:', $raw);
+                    $this->assertStringNotContainsString('set-cookie:', $raw);
                 }
             }
             [$body, $headers] = self::request($address, '/controller', 'HEAD');
-            self::assertStringContainsString(' 500 ', $headers[0]);
-            self::assertSame('', $body);
-            self::assertStringContainsString('no-store', strtolower(implode("\n", $headers)));
+            $this->assertStringContainsString(' 500 ', $headers[0]);
+            $this->assertSame('', $body);
+            $this->assertStringContainsString('no-store', strtolower(implode("\n", $headers)));
             [$body, $headers] = self::request($address, '/input');
-            self::assertStringContainsString(' 400 ', $headers[0]);
-            self::assertSame('Bad Request', $body);
+            $this->assertStringContainsString(' 400 ', $headers[0]);
+            $this->assertSame('Bad Request', $body);
             [$body, $headers] = self::request($address, '/');
-            self::assertStringContainsString(' 200 ', $headers[0]);
-            self::assertSame('ok', $body);
+            $this->assertStringContainsString(' 200 ', $headers[0]);
+            $this->assertSame('ok', $body);
         } finally {
             proc_terminate($process);
             foreach ($pipes as $pipe) {

@@ -10,8 +10,20 @@ use PHPUnit\Framework\TestCase;
 
 final class ExportSelectionTest extends TestCase
 {
+    /**
+     * @param array<array-key, mixed> $types
+     * @param array<array-key, mixed> $routes
+     * @param array<array-key, mixed> $pages
+     */
+    #[DataProvider('provideRejectsInvalidConfigurationCases')]
+    public function testRejectsInvalidConfiguration(array $types, array $routes, array $pages): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new ExportSelection($types, $routes, $pages);
+    }
+
     /** @return iterable<string, array{array<array-key, mixed>, array<array-key, mixed>, array<array-key, mixed>}> */
-    public static function invalidSelections(): iterable
+    public static function provideRejectsInvalidConfigurationCases(): iterable
     {
         yield 'non-list types' => [['named' => ['class' => 'Dto', 'name' => 'Dto']], [], []];
         yield 'non-array type' => [['Dto'], [], []];
@@ -33,22 +45,10 @@ final class ExportSelectionTest extends TestCase
         yield 'extra page key' => [[], [], [['component' => 'Tasks/Index', 'csrf' => true, 'extra' => true]]];
     }
 
-    /**
-     * @param array<array-key, mixed> $types
-     * @param array<array-key, mixed> $routes
-     * @param array<array-key, mixed> $pages
-     */
-    #[DataProvider('invalidSelections')]
-    public function testRejectsInvalidConfiguration(array $types, array $routes, array $pages): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        new ExportSelection($types, $routes, $pages);
-    }
-
     public function testBooleanPolicyAndEmptySelectionAreAccepted(): void
     {
         $selection = new ExportSelection([], [], [['component' => 'Tasks/Show', 'csrf' => false]]);
-        self::assertFalse($selection->pages[0]['csrf']);
-        self::assertSame([], (new ExportSelection([], []))->pages);
+        $this->assertFalse($selection->pages[0]['csrf']);
+        $this->assertSame([], (new ExportSelection([], []))->pages);
     }
 }

@@ -28,10 +28,10 @@ run = V["run"]
 def registry(work, commit):
     fixtures = work / "fixtures"
     D["extract_fixtures"](ROOT, commit, fixtures,
-        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "installer", "packages/console", "LICENSE", ST["FIXTURES"]])
+        ["composer.lock", D["GRAPH"], *D["PROFILES"].values(), "sloyka-installer", "packages/sloyka-console", "LICENSE", ST["FIXTURES"]])
     path = D["prepare_registry"](work, commit, fixtures)
     index = json.loads((path / "packages.json").read_text())
-    source = fixtures / "installer"
+    source = fixtures / "sloyka-installer"
     manifest = json.loads((source / "composer.json").read_text())
     archive = path / "installer.zip"
     entries = PACK["build"](source, archive)

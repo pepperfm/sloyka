@@ -65,27 +65,27 @@ final class ResultResolverTest extends TestCase
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/result-routes.php', resultResolver: ProbeResultResolver::class),
             new TestModule('probe', [], static function (Registration $r) use (&$count): void {
                 $r->define(ProbeResultResolver::class, factory(static function (RequestStack $stack) use (&$count): ProbeResultResolver {
-                    ++$count;
+                    $count++;
                     return new ProbeResultResolver($stack);
                 }));
             }),
         )->build();
-        self::assertSame(['class' => ProbeResultResolver::class], $app->declarations()->metadataFor('routing', 'resultResolver'));
+        $this->assertSame(['class' => ProbeResultResolver::class], $app->declarations()->metadataFor('routing', 'resultResolver'));
         $entry = $app->get(HttpEntrypoint::class);
         foreach (['/raw' => 200, '/json' => 200, '/short' => 202, '/missing' => 404] as $path => $status) {
-            self::assertSame($status, $entry->handle(Request::create($path))->getStatusCode());
+            $this->assertSame($status, $entry->handle(Request::create($path))->getStatusCode());
         }
-        self::assertSame(303, $entry->handle(Request::create('/redirect', 'POST'))->getStatusCode());
-        self::assertSame(0, $count);
+        $this->assertSame(303, $entry->handle(Request::create('/redirect', 'POST'))->getStatusCode());
+        $this->assertSame(0, $count);
         $response = $entry->handle(Request::create('/page'));
-        self::assertSame('resolved', $response->getContent());
-        self::assertSame($response, end($responses));
-        self::assertSame(1, $count);
+        $this->assertSame('resolved', $response->getContent());
+        $this->assertSame($response, end($responses));
+        $this->assertSame(1, $count);
         foreach (['/unknown', '/fail'] as $path) {
             $response = $entry->handle(Request::create($path));
-            self::assertSame(500, $response->getStatusCode());
-            self::assertSame('Internal Server Error', $response->getContent());
-            self::assertNull($app->get(RequestStack::class)->getCurrentRequest());
+            $this->assertSame(500, $response->getStatusCode());
+            $this->assertSame('Internal Server Error', $response->getContent());
+            $this->assertNull($app->get(RequestStack::class)->getCurrentRequest());
         }
     }
 
@@ -96,9 +96,9 @@ final class ResultResolverTest extends TestCase
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/result-routes.php'),
         )->build();
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('/page'));
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
-        self::assertNull($app->get(RequestStack::class)->getCurrentRequest());
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
+        $this->assertNull($app->get(RequestStack::class)->getCurrentRequest());
     }
 
     public function testMissingAndInvalidResolverFailLazily(): void
@@ -114,11 +114,11 @@ final class ResultResolverTest extends TestCase
                 }),
             )->build();
             $entry = $app->get(HttpEntrypoint::class);
-            self::assertSame(200, $entry->handle(Request::create('/raw'))->getStatusCode());
+            $this->assertSame(200, $entry->handle(Request::create('/raw'))->getStatusCode());
             $response = $entry->handle(Request::create('/page'));
-            self::assertSame(500, $response->getStatusCode());
-            self::assertSame('Internal Server Error', $response->getContent());
-            self::assertNull($app->get(RequestStack::class)->getCurrentRequest());
+            $this->assertSame(500, $response->getStatusCode());
+            $this->assertSame('Internal Server Error', $response->getContent());
+            $this->assertNull($app->get(RequestStack::class)->getCurrentRequest());
         }
     }
 }

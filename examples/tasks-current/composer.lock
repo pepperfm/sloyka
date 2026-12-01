@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "df35e6eb760d1afa278be79aee7b5bfe",
+    "content-hash": "13cbc9e95bac87f13e1407466d97e60f",
     "packages": [
         {
             "name": "doctrine/dbal",
@@ -226,12 +226,12 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
-            "name": "pepperfm/framework-core",
+            "name": "pepperfm/sloyka-core",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/core",
-                "reference": "be2def8ba62391663501b75802e934dc5785520d"
+                "url": "../../packages/sloyka-core",
+                "reference": "093a14821d7db2e73ffb3ecede5f90cbe8700752"
             },
             "require": {
                 "php": "^8.5",
@@ -253,17 +253,17 @@
             }
         },
         {
-            "name": "pepperfm/framework-database",
+            "name": "pepperfm/sloyka-database",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/database",
-                "reference": "00723ec73d68be60527e19fb7ffbea9e8cd658bb"
+                "url": "../../packages/sloyka-database",
+                "reference": "f55f37cf7eeaac65ee0845d042dbac22f0e26aae"
             },
             "require": {
                 "doctrine/dbal": "^4.6",
                 "ext-pdo_pgsql": "*",
-                "pepperfm/framework-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1"
             },
@@ -283,17 +283,17 @@
             }
         },
         {
-            "name": "pepperfm/framework-frontend",
+            "name": "pepperfm/sloyka-frontend",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/frontend",
-                "reference": "e9ad3342748cf72edded1564410b4b3fe97f4538"
+                "url": "../../packages/sloyka-frontend",
+                "reference": "f617f600b8331ddfb2a33efcfaba2c8f21b8b224"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-http": "^0.2",
-                "pepperfm/framework-routing": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-http": "^0.2",
+                "pepperfm/sloyka-routing": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2"
@@ -314,15 +314,15 @@
             }
         },
         {
-            "name": "pepperfm/framework-http",
+            "name": "pepperfm/sloyka-http",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/http",
-                "reference": "61a4c7d61585b9f000faca46192ab31a58e46dbf"
+                "url": "../../packages/sloyka-http",
+                "reference": "72e5d561e8a59cc34c6260426a6fe71b0d73f492"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -345,16 +345,16 @@
             }
         },
         {
-            "name": "pepperfm/framework-routing",
+            "name": "pepperfm/sloyka-routing",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/routing",
-                "reference": "7f55563eb32383183f2563d19d3bea98692a0789"
+                "url": "../../packages/sloyka-routing",
+                "reference": "b102a32ea51f38e0f3f51fcdc6ead41e43f1f3c0"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -379,17 +379,17 @@
             }
         },
         {
-            "name": "pepperfm/framework-session",
+            "name": "pepperfm/sloyka-session",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/session",
-                "reference": "c2c15e9a903a304589f1dee3210bab42c95c6de5"
+                "url": "../../packages/sloyka-session",
+                "reference": "8d63abd23dcd2c5bd9dc58b30479d2982f88e1ad"
             },
             "require": {
                 "ext-session": "*",
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2",
@@ -2812,16 +2812,16 @@
             "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
-            "name": "pepperfm/framework-types",
+            "name": "pepperfm/sloyka-types",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../packages/types",
-                "reference": "d87dbcf2da20c18496bb25cc217987c9b7db8952"
+                "url": "../../packages/sloyka-types",
+                "reference": "21ed23ae3d875ebc18cdc0d8a9e7961d3c75949a"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-frontend": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-frontend": "^0.2",
                 "php": "^8.5",
                 "phpstan/phpdoc-parser": "^2.5",
                 "spatie/typescript-transformer": "^3.3"

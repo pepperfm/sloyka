@@ -51,7 +51,7 @@ final readonly class MissingService
 
 final readonly class AmbiguousService
 {
-    public function __construct(public RealClock|Config $dependency)
+    public function __construct(public Config|RealClock $dependency)
     {
     }
 }
@@ -90,18 +90,18 @@ final class ApplicationTest extends TestCase
         $this->assertNotConstructed($constructed);
         $first = $builder->build();
         $this->assertNotConstructed($constructed);
-        self::assertSame($snapshot, $builder->declare());
-        self::assertSame($first, $builder->build());
+        $this->assertSame($snapshot, $builder->declare());
+        $this->assertSame($first, $builder->build());
         $entry = $first->get(Entrypoint::class);
-        self::assertSame('configured', $entry->config->name);
-        self::assertSame($entry, $first->get(Entrypoint::class));
-        self::assertSame($entry->clock, $first->get(Clock::class));
-        self::assertSame(1, $constructed);
+        $this->assertSame('configured', $entry->config->name);
+        $this->assertSame($entry, $first->get(Entrypoint::class));
+        $this->assertSame($entry->clock, $first->get(Clock::class));
+        $this->assertSame(1, $constructed);
         $second = Application::configure(__DIR__)->with($module)->build()->get(Entrypoint::class);
-        self::assertNotSame($entry, $second);
-        self::assertNotSame($entry->clock, $second->clock);
-        self::assertNotSame($entry->config, $second->config);
-        self::assertSame(2, $constructed);
+        $this->assertNotSame($entry, $second);
+        $this->assertNotSame($entry->clock, $second->clock);
+        $this->assertNotSame($entry->config, $second->config);
+        $this->assertSame(2, $constructed);
     }
 
     public function testMissingDependencyIsLazyDeveloperError(): void
@@ -124,12 +124,12 @@ final class ApplicationTest extends TestCase
             $r->define('key', 'original');
         });
         $other = new TestModule('other', ['base'], static function (Registration $r): void {
-            $r->override('key', 'base', decorate(static fn (string $old): string => $old . '-module'));
+            $r->override('key', 'base', decorate(static fn(string $old): string => $old . '-module'));
         });
         $builder = Application::configure(__DIR__)->with($other, $base)
-            ->override('key', 'other', decorate(static fn (string $old): string => $old . '-user'))
-            ->override('key', '@user', decorate(static fn (string $old): string => $old . '-again'));
-        self::assertSame('original-module-user-again', $builder->build()->get('key'));
+            ->override('key', 'other', decorate(static fn(string $old): string => $old . '-user'))
+            ->override('key', '@user', decorate(static fn(string $old): string => $old . '-again'));
+        $this->assertSame('original-module-user-again', $builder->build()->get('key'));
     }
 
     public function testNativeArrayExtensionKeepsPriorDefinition(): void
@@ -139,7 +139,7 @@ final class ApplicationTest extends TestCase
         });
         $builder = Application::configure(__DIR__)->with($base)
             ->override('items', 'base', add(['second']));
-        self::assertSame(['first', 'second'], $builder->build()->get('items'));
+        $this->assertSame(['first', 'second'], $builder->build()->get('items'));
     }
 
     public function testMissingAliasIsLazyDeveloperError(): void
@@ -161,8 +161,8 @@ final class ApplicationTest extends TestCase
             $r->define(AmbiguousService::class, autowire()->constructor(get(Config::class)));
         }))->build();
 
-        self::assertSame('explicit', $app->get(MissingService::class)->missing);
-        self::assertSame($app->get(Config::class), $app->get(AmbiguousService::class)->dependency);
+        $this->assertSame('explicit', $app->get(MissingService::class)->missing);
+        $this->assertSame($app->get(Config::class), $app->get(AmbiguousService::class)->dependency);
     }
 
     #[RunInSeparateProcess]
@@ -176,6 +176,6 @@ final class ApplicationTest extends TestCase
 
     private function assertNotConstructed(int $constructed): void
     {
-        self::assertSame(0, $constructed);
+        $this->assertSame(0, $constructed);
     }
 }

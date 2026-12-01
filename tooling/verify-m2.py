@@ -22,7 +22,7 @@ DB = runpy.run_path(str(Path(__file__).with_name("tasks-db.py")))
 tasks_database, verify_tasks_target = DB["tasks_database"], DB["verify_tasks_target"]
 from gate_runner import run_gate
 FRONTEND = Path("tests/Fixtures/Distribution/frontend-only")
-FRONTEND_GRAPH = M1["HTTP_GRAPH"] | {"pepperfm/framework-frontend"}
+FRONTEND_GRAPH = M1["HTTP_GRAPH"] | {"pepperfm/sloyka-frontend"}
 check, digest, run = (M1[k] for k in ("check", "digest", "run"))
 PHP_PORT, VITE_PORT = 45174, 45173
 PRODUCTION = {

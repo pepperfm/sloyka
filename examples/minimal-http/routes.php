@@ -8,7 +8,7 @@ use Sloyka\Routing\Router;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 return static function (Router $router): void {
-    $router->get('/health', static fn (): JsonResponse => new JsonResponse(['status' => 'ok']))
+    $router->get('/health', static fn(): JsonResponse => new JsonResponse(['status' => 'ok']))
         ->name('health');
 
     $router->get('/hello/{name}', [GreetingController::class, 'show'])

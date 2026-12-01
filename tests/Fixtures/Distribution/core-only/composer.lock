@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e8636f07fbc4bff0064d0a9d9cc696ea",
+    "content-hash": "fba0589e915b2e9a19aafff3f5744c10",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -69,12 +69,12 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
-            "name": "pepperfm/framework-core",
+            "name": "pepperfm/sloyka-core",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/core",
-                "reference": "be2def8ba62391663501b75802e934dc5785520d"
+                "url": "../../../../packages/sloyka-core",
+                "reference": "093a14821d7db2e73ffb3ecede5f90cbe8700752"
             },
             "require": {
                 "php": "^8.5",

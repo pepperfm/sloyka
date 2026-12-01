@@ -22,11 +22,11 @@ class DistributionTest(unittest.TestCase):
         self.repo.mkdir()
         self.git("init", "-q")
         for name in D["MODULES"]:
-            module = self.repo / "packages" / name
+            module = self.repo / "packages" / ("sloyka-" + name)
             (module / "src").mkdir(parents=True)
             (module / "src/Example.php").write_text("<?php // committed\n")
             (module / "composer.json").write_text(json.dumps({
-                "name": D["OLD"] + name, "type": "library", "require": {"php": "^8.5"}
+                "name": D["PREFIX"] + name, "type": "library", "require": {"php": "^8.5"}
             }))
         self.git("add", "packages")
         self.commit()
@@ -39,7 +39,7 @@ class DistributionTest(unittest.TestCase):
                  "commit", "-qm", "snapshot")
 
     def test_only_committed_snapshot(self):
-        source = self.repo / "packages/core/src"
+        source = self.repo / "packages/sloyka-core/src"
         (source / "Example.php").write_text("<?php // dirty\n")
         (source / "Untracked.php").write_text("<?php // untracked\n")
         out = self.root / "dist"
@@ -91,8 +91,8 @@ class DistributionTest(unittest.TestCase):
         self.assertEqual(env["COMPOSER_HOME"], str(self.root / "home"))
         self.assertEqual(env["COMPOSER_DISABLE_NETWORK"], "1")
 
-    def test_collision_rejected(self):
-        path = self.repo / "packages/core/composer.json"
+    def test_legacy_dependency_rejected(self):
+        path = self.repo / "packages/sloyka-core/composer.json"
         data = json.loads(path.read_text())
         data["require"].update({"pepperfm/framework-http": "^0.1", "pepperfm/sloyka-http": "^9.9"})
         path.write_text(json.dumps(data))
@@ -103,7 +103,7 @@ class DistributionTest(unittest.TestCase):
         self.assertFalse((self.root / "dist").exists())
 
     def test_committed_symlink_rejected(self):
-        (self.repo / "packages/core/src/Linked.php").symlink_to("Example.php")
+        (self.repo / "packages/sloyka-core/src/Linked.php").symlink_to("Example.php")
         self.git("add", "packages")
         self.commit()
         with self.assertRaises(ValueError):

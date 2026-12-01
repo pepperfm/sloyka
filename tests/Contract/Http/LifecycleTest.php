@@ -72,7 +72,7 @@ final class LifecycleTest extends TestCase
                 new HttpModule(['example.test'], middleware: [$middleware]),
                 new RoutingModule(__DIR__ . '/../../Fixtures/Routing/lifecycle-routes.php'),
                 new TestModule('operation', [], static function (Registration $r) use ($identity): void {
-                    $r->define(OperationIdentity::class, factory(static fn (): OperationIdentity => new OperationIdentity($identity)));
+                    $r->define(OperationIdentity::class, factory(static fn(): OperationIdentity => new OperationIdentity($identity)));
                 }),
             )->build();
 
@@ -82,25 +82,25 @@ final class LifecycleTest extends TestCase
             $response = $app->get(HttpEntrypoint::class)->handle($request);
             $controller = $app->get(LifecycleController::class);
             foreach ($controllers as $previous) {
-                self::assertNotSame($previous, $controller);
-                self::assertNotSame($previous->identity, $controller->identity);
+                $this->assertNotSame($previous, $controller);
+                $this->assertNotSame($previous->identity, $controller->identity);
             }
             $controllers[] = $controller;
             $failed = in_array($identity, ['failure', 'cleanup'], true);
-            self::assertSame($failed ? 500 : 200, $response->getStatusCode());
-            self::assertSame($failed ? 'Internal Server Error' : $identity, $response->getContent());
-            self::assertSame($identity, $controller->identity->value);
-            self::assertSame($identity, $request->attributes->get('identity'));
-            self::assertNull($app->get(RequestStack::class)->getCurrentRequest());
-            self::assertCount(count($graphs), $resources);
-            self::assertFalse(is_resource(end($resources)));
+            $this->assertSame($failed ? 500 : 200, $response->getStatusCode());
+            $this->assertSame($failed ? 'Internal Server Error' : $identity, $response->getContent());
+            $this->assertSame($identity, $controller->identity->value);
+            $this->assertSame($identity, $request->attributes->get('identity'));
+            $this->assertNull($app->get(RequestStack::class)->getCurrentRequest());
+            $this->assertCount(count($graphs), $resources);
+            $this->assertFalse(is_resource(end($resources)));
         }
 
-        self::assertCount(5, $graphs);
-        self::assertCount(5, $resources);
-        self::assertCount(5, $requests);
+        $this->assertCount(5, $graphs);
+        $this->assertCount(5, $resources);
+        $this->assertCount(5, $requests);
         foreach ($resources as $resource) {
-            self::assertFalse(is_resource($resource));
+            $this->assertFalse(is_resource($resource));
         }
     }
 }

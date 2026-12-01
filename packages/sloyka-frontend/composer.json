@@ -1,0 +1,19 @@
+{
+    "name": "pepperfm/sloyka-frontend",
+    "description": "Explicit Inertia page rendering and Vite assets",
+    "type": "library",
+    "require": {
+        "php": "^8.5",
+        "pepperfm/sloyka-core": "^0.2",
+        "pepperfm/sloyka-http": "^0.2",
+        "pepperfm/sloyka-routing": "^0.2",
+        "php-di/php-di": "^7.1",
+        "symfony/http-foundation": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sloyka\\Frontend\\": "src/"
+        }
+    },
+    "license": "MIT"
+}

@@ -1,6 +1,6 @@
 # M4: PostgreSQL DatabaseModule
 
-Пакет `pepperfm/framework-database` опционален. Core не требует DBAL или pdo_pgsql. Пакет требует Core, PHP-DI, DBAL ^4.6 и ext-pdo_pgsql. Native Connection не является wrapper.
+Пакет `pepperfm/sloyka-database` опционален. Core не требует DBAL или pdo_pgsql. Пакет требует Core, PHP-DI, DBAL ^4.6 и ext-pdo_pgsql. Native Connection не является wrapper.
 
 ```php
 use Doctrine\DBAL\Connection;
@@ -46,7 +46,7 @@ CLI не выводит сырые ошибки подключения. Status �
 - `python3 -B tooling/verify-m4-graphs.py` — exact M4 graph + unchanged M3 versions.
 - `python3 -B tooling/verify-historical-m3.py --archive-only` — полный Git tree/blobs/modes.
 - `python3 -B tooling/verify-m3.py` — strict M3 на архиве 5ae2ea43fa067db0c54055d19de2d52f7df28aed, не на изменившемся root lock.
-- `python3 -B tooling/verify-m4-2.py --historical-m4` — текущая strict-проверка и архивный M4 replay; исторический runner включает DB/types/M1/M2, historical M3, A2 equivalence 54 обязательных сценария и A3–A5 replay всех трёх вариантов с frozen stage digests. Требуются доступ к Composer/Bun registries, explicit Playwright cache, совместимый PHP для CS Fixer (явно передать PHP_CS_FIXER_PHP_DIR, если PATH содержит несовместимую версию). Composer audit без кеша, fallback на устаревшие advisories считается ошибкой. Для неизменяемого M3 archive внешний временный Composer shim задаёт --no-cache только для audit.
+- `python3 -B tooling/verify-m4-2.py --historical-m4` — текущая strict-проверка и архивный M4 replay; исторический runner включает DB/types/M1/M2, historical M3, A2 equivalence 54 обязательных сценария и A3–A5 replay всех трёх вариантов с frozen stage digests. Требуются доступ к Composer/Bun registries, explicit Playwright cache, Pun в PATH и PHP 8.5 через `PHP85_BIN_DIR` для низкоуровневых проверок и архивного форматтера. Composer audit без кеша, fallback на устаревшие advisories считается ошибкой. Для неизменяемого M3 archive внешний временный Composer shim задаёт --no-cache только для audit.
 
 Исторический manifest m3-graphs.json не изменяется. M4 manifest: runtime Core 5 / HTTP 21 / Frontend 22 / Database 10 / Tasks 33, root dev 104 / Tasks dev 26. Четыре пакета перенесены из Tasks dev в runtime, общие версии не изменены.
 

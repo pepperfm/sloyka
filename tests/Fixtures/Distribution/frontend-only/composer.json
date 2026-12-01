@@ -1,57 +1,57 @@
 {
-    "name": "pepperfm/framework-frontend-only-fixture",
+    "name": "pepperfm/sloyka-frontend-only-fixture",
     "description": "Isolated read-only Inertia consumer contract",
     "type": "project",
     "require": {
-        "pepperfm/framework-core": "0.2.0",
-        "pepperfm/framework-frontend": "0.2.0",
-        "pepperfm/framework-http": "0.2.0",
-        "pepperfm/framework-routing": "0.2.0",
+        "pepperfm/sloyka-core": "0.2.0",
+        "pepperfm/sloyka-frontend": "0.2.0",
+        "pepperfm/sloyka-http": "0.2.0",
+        "pepperfm/sloyka-routing": "0.2.0",
         "php": "^8.5",
         "symfony/http-foundation": "^8.2"
     },
     "repositories": [
         {
             "type": "path",
-            "url": "../../../../packages/core",
+            "url": "../../../../packages/sloyka-core",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "../../../../packages/http",
+            "url": "../../../../packages/sloyka-http",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-http": "0.2.0"
+                    "pepperfm/sloyka-http": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "../../../../packages/routing",
+            "url": "../../../../packages/sloyka-routing",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-routing": "0.2.0"
+                    "pepperfm/sloyka-routing": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "../../../../packages/frontend",
+            "url": "../../../../packages/sloyka-frontend",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-frontend": "0.2.0"
+                    "pepperfm/sloyka-frontend": "0.2.0"
                 }
             }
         }

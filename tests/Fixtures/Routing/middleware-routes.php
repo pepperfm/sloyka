@@ -15,13 +15,13 @@ return static function (Router $router): void {
         ->middleware(RouteTraceMiddleware::class);
     $router->get('/short', [PipelineController::class, 'show'])
         ->name('short')
-        ->middleware(static fn (Request $request, \Closure $next): Response => new Response('Forbidden', 403), LateMiddleware::class);
+        ->middleware(static fn(Request $request, \Closure $next): Response => new Response('Forbidden', 403), LateMiddleware::class);
     $router->get('/error', [PipelineController::class, 'fail'])
         ->name('error')
         ->middleware(RouteTraceMiddleware::class);
     $router->get('/spoof/{id}', [PipelineController::class, 'show'])->name('spoof')
         ->middleware(static function (Request $request, \Closure $next): Response {
-            $request->attributes->set('_controller', static fn (): Response => new Response('spoof'));
+            $request->attributes->set('_controller', static fn(): Response => new Response('spoof'));
             $request->attributes->set('_route_params', ['id' => '999']);
             $request->attributes->set('id', '888');
 
@@ -36,7 +36,7 @@ return static function (Router $router): void {
             $trace->events[] = 'stream.called';
         });
     })->name('stream');
-    $router->get('/binary', static fn (): Response => new \Symfony\Component\HttpFoundation\BinaryFileResponse(__FILE__))->name('binary');
+    $router->get('/binary', static fn(): Response => new \Symfony\Component\HttpFoundation\BinaryFileResponse(__FILE__))->name('binary');
     $router->get('/route-error', [PipelineController::class, 'show'])
         ->name('route.error')
         ->middleware(static function (Request $request, \Closure $next): Response {

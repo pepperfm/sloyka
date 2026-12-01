@@ -62,11 +62,11 @@ final class DeclarationsTest extends TestCase
                 new RoutingModule(__DIR__ . '/../../Fixtures/Routing/metadata-routes.php'),
                 new HttpModule(['example.test'], middleware: [
                     'NotLoaded\GlobalMiddleware',
-                    static fn (Request $request, \Closure $next): Response => new Response($secret),
+                    static fn(Request $request, \Closure $next): Response => new Response($secret),
                 ]),
                 new TestModule('services', [], static function (Registration $r) use (&$calls): void {
                     $r->define('private.service', factory(static function () use (&$calls): object {
-                        ++$calls;
+                        $calls++;
 
                         return new \stdClass();
                     }));
@@ -75,12 +75,12 @@ final class DeclarationsTest extends TestCase
             )->override('private.config', 'services', value('override-private-secret'));
 
             $snapshot = $builder->declare();
-            self::assertSame(['http', 'routing', 'services'], array_column($snapshot->modules, 'id'));
-            self::assertSame(['http'], $snapshot->modules[1]['dependencies']);
-            self::assertContains(['id' => 'private.config', 'owner' => '@user', 'overrides' => 'services'], $snapshot->bindings);
-            self::assertSame(['NotLoaded\GlobalMiddleware', 'closure'], $snapshot->metadataFor('http', 'middleware'));
+            $this->assertSame(['http', 'routing', 'services'], array_column($snapshot->modules, 'id'));
+            $this->assertSame(['http'], $snapshot->modules[1]['dependencies']);
+            $this->assertContains(['id' => 'private.config', 'owner' => '@user', 'overrides' => 'services'], $snapshot->bindings);
+            $this->assertSame(['NotLoaded\GlobalMiddleware', 'closure'], $snapshot->metadataFor('http', 'middleware'));
             $routes = $snapshot->metadataFor('routing', 'routes');
-            self::assertSame([
+            $this->assertSame([
                 'name' => 'report.show',
                 'method' => 'GET',
                 'path' => '/report/{id}',
@@ -89,18 +89,18 @@ final class DeclarationsTest extends TestCase
                 'parameters' => ['id'],
                 'middleware' => ['NotLoaded\FirstMiddleware', 'NotLoaded\SecondMiddleware'],
             ], $routes[0]);
-            self::assertSame('closure', $routes[1]['handler']);
-            self::assertSame(['closure'], $routes[1]['middleware']);
+            $this->assertSame('closure', $routes[1]['handler']);
+            $this->assertSame(['closure'], $routes[1]['middleware']);
             $encoded = json_encode($snapshot, JSON_THROW_ON_ERROR);
             foreach (['captured-private-secret', 'global-private-secret', 'definition-private-secret', 'override-private-secret'] as $value) {
-                self::assertStringNotContainsString($value, $encoded);
+                $this->assertStringNotContainsString($value, $encoded);
             }
 
             $app = $builder->build();
-            self::assertSame($snapshot, $app->declarations());
-            self::assertSame($encoded, json_encode($app->declarations(), JSON_THROW_ON_ERROR));
-            self::assertSame(0, $calls);
-            self::assertSame([], $autoloads);
+            $this->assertSame($snapshot, $app->declarations());
+            $this->assertSame($encoded, json_encode($app->declarations(), JSON_THROW_ON_ERROR));
+            $this->assertSame(0, $calls);
+            $this->assertSame([], $autoloads);
         } finally {
             spl_autoload_unregister($autoload);
         }
@@ -116,19 +116,19 @@ final class DeclarationsTest extends TestCase
 
     public function testGlobalMiddlewareReferencesCannotChangeFrozenPipeline(): void
     {
-        $middleware = static fn (Request $request, \Closure $next): Response => new Response('original', 403);
+        $middleware = static fn(Request $request, \Closure $next): Response => new Response('original', 403);
         $builder = Application::configure(__DIR__)->with(
             new HttpModule(['example.test'], middleware: [&$middleware]),
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/metadata-routes.php'),
         );
         $snapshot = $builder->declare();
-        $middleware = static fn (Request $request, \Closure $next): Response => new Response('replacement');
+        $middleware = static fn(Request $request, \Closure $next): Response => new Response('replacement');
 
         $app = $builder->build();
-        self::assertSame(['closure'], $snapshot->metadataFor('http', 'middleware'));
+        $this->assertSame(['closure'], $snapshot->metadataFor('http', 'middleware'));
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/'));
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame('original', $response->getContent());
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('original', $response->getContent());
     }
 
     public function testGlobalMiddlewareClassReferencesCannotChangeFrozenPipeline(): void
@@ -142,10 +142,10 @@ final class DeclarationsTest extends TestCase
         $middleware = ReplacementMiddleware::class;
 
         $app = $builder->build();
-        self::assertSame([OriginalMiddleware::class], $snapshot->metadataFor('http', 'middleware'));
+        $this->assertSame([OriginalMiddleware::class], $snapshot->metadataFor('http', 'middleware'));
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/'));
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame('original', $response->getContent());
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertSame('original', $response->getContent());
     }
 
     public function testApplicationMiddlewareBindingCanStillBeOverridden(): void
@@ -159,23 +159,8 @@ final class DeclarationsTest extends TestCase
         )->override(OriginalMiddleware::class, 'services', value(new ReplacementMiddleware()));
         $app = $builder->build();
         $response = $app->get(HttpEntrypoint::class)->handle(Request::create('https://example.test/'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('replacement', $response->getContent());
-    }
-
-    /** @return iterable<string, array{class-string, string}> */
-    public static function structuralBindings(): iterable
-    {
-        yield 'host policy' => [HostPolicy::class, 'http'];
-        yield 'middleware pipeline' => [MiddlewarePipeline::class, 'http'];
-        yield 'entrypoint' => [HttpEntrypoint::class, 'http'];
-        yield 'route registry' => [RouteRegistry::class, 'routing'];
-        yield 'argument resolver' => [ArgumentValueResolver::class, 'routing'];
-        yield 'controller resolver' => [ControllerResolver::class, 'routing'];
-        yield 'native kernel' => [HttpKernel::class, 'routing'];
-        yield 'routing kernel' => [RoutingKernel::class, 'routing'];
-        yield 'native kernel alias' => [HttpKernelInterface::class, 'routing'];
-        yield 'url generator' => [UrlGenerator::class, 'routing'];
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('replacement', $response->getContent());
     }
 
     #[DataProvider('structuralBindings')]
@@ -202,5 +187,20 @@ final class DeclarationsTest extends TestCase
         );
         $this->expectException(\LogicException::class);
         $builder->declare();
+    }
+
+    /** @return iterable<string, array{class-string, string}> */
+    public static function structuralBindings(): iterable
+    {
+        yield 'host policy' => [HostPolicy::class, 'http'];
+        yield 'middleware pipeline' => [MiddlewarePipeline::class, 'http'];
+        yield 'entrypoint' => [HttpEntrypoint::class, 'http'];
+        yield 'route registry' => [RouteRegistry::class, 'routing'];
+        yield 'argument resolver' => [ArgumentValueResolver::class, 'routing'];
+        yield 'controller resolver' => [ControllerResolver::class, 'routing'];
+        yield 'native kernel' => [HttpKernel::class, 'routing'];
+        yield 'routing kernel' => [RoutingKernel::class, 'routing'];
+        yield 'native kernel alias' => [HttpKernelInterface::class, 'routing'];
+        yield 'url generator' => [UrlGenerator::class, 'routing'];
     }
 }

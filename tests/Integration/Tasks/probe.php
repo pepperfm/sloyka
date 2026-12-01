@@ -44,7 +44,7 @@ try {
     $literal = "Robert'); DROP TABLE tasks;--";
     $created = $store->create(input($literal));
     check($created->id === 21 && $created->title === $literal && !$created->completed, 'INSERT mapping failed.');
-    for ($attempt = 0; $attempt < 2; ++$attempt) {
+    for ($attempt = 0; $attempt < 2; $attempt++) {
         check($store->complete(21), 'Completion contract.');
     }
     check(!$store->complete(999), 'Missing completion accepted.');

@@ -1,31 +1,31 @@
 {
-    "name": "pepperfm/framework-database-only-fixture",
+    "name": "pepperfm/sloyka-database-only-fixture",
     "description": "Isolated PostgreSQL consumer contract",
     "type": "project",
     "require": {
         "php": "^8.5",
-        "pepperfm/framework-database": "0.2.0"
+        "pepperfm/sloyka-database": "0.2.0"
     },
     "repositories": [
         {
             "type": "path",
-            "url": "../../../../packages/core",
+            "url": "../../../../packages/sloyka-core",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "../../../../packages/database",
+            "url": "../../../../packages/sloyka-database",
             "options": {
                 "symlink": false,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-database": "0.2.0"
+                    "pepperfm/sloyka-database": "0.2.0"
                 }
             }
         }

@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class StarterBoundaryTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../../installer/templates/vue';
+    private const string ROOT = __DIR__ . '/../../../sloyka-installer/templates/vue';
 
     public function testSessionFailureBeforeNextClosesColdDatabaseGraph(): void
     {
@@ -35,12 +35,12 @@ final class StarterBoundaryTest extends TestCase
                 });
             },
         );
-        self::assertSame(500, $response->getStatusCode());
-        self::assertFalse($called);
-        self::assertSame(['resolved' => false, 'closed' => true], $app->get(ConnectionLifecycle::class)->__debugInfo());
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertFalse($called);
+        $this->assertSame(['resolved' => false, 'closed' => true], $app->get(ConnectionLifecycle::class)->__debugInfo());
         $second = $this->application();
-        self::assertNotSame($app, $second);
-        self::assertSame(['resolved' => false, 'closed' => false], $second->get(ConnectionLifecycle::class)->__debugInfo());
+        $this->assertNotSame($app, $second);
+        $this->assertSame(['resolved' => false, 'closed' => false], $second->get(ConnectionLifecycle::class)->__debugInfo());
     }
 
     private function application(): Application
@@ -48,7 +48,7 @@ final class StarterBoundaryTest extends TestCase
         return Application::configure(self::ROOT)->with(
             new HttpModule(),
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/routes.php'),
-            new DatabaseModule(static fn (): never => throw new \LogicException('Database must stay cold.')),
+            new DatabaseModule(static fn(): never => throw new \LogicException('Database must stay cold.')),
             new SessionModule(new SessionConfig(self::ROOT . '/missing-storage', self::ROOT . '/public')),
         )->build();
     }

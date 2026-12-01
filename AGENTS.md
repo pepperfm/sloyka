@@ -30,18 +30,18 @@
 - Сложные условия if/elseif: открывающая скобка после if, каждый логический операнд на отдельной строке, ||/&& перед операндом, закрывающая скобка отдельно. Дешёвые guards раньше regex/reflection/IO только при семантической эквивалентности (сохранить порядок побочных эффектов, short circuit и null/type guards). Выносить сложное условие в приватный predicate с понятным именем, если читабельнее.
 - Конкатенация: ровно один пробел с обеих сторон точки.
 
-Проверять composer style:check, composer analyse и тесты. Поддерживаемые formatter rules находятся в .php-cs-fixer.dist.php; условия и смысл PHPDoc дополнительно проверяются при review. Не менять frozen examples/tasks и research. Logging: none.
+Проверять composer style:check, composer analyse и тесты. Правила Pun находятся в `pun.toml`, а локальные правила комментариев и глобальных классов в `tooling/php-style`; условия и смысл PHPDoc дополнительно проверяются при review. Не менять frozen examples/tasks и research. Logging: none.
 
 ## Starter layout (M4.2)
 
-- `installer/templates/http` и `installer/templates/vue` — чистые приложения, точный файловый состав в `installer/distribution.json`.
+- `sloyka-installer/templates/http` и `sloyka-installer/templates/vue` — чистые приложения, точный файловый состав в `sloyka-installer/distribution.json`.
 - `app/Http/Controllers/HomeController.php`, `bootstrap/app.php`, `config/app.php`, `routes/web.php`, `public/index.php`, `bake` — entry points нового приложения.
 - Vue дополнительно: `routes/pages.php`, `resources/js/{app.ts,Pages,generated}`, `resources/css/main.css`, `type-exports.php`, `config/migrations.php`, `database/migrations/.gitkeep`. Миграции user-authored, metadata schema provisioned by owner.
 - `tests/Fixtures/InstalledStarter/{GeneratedPage,TypedPage,Tasks}` — тестовые overlays только для независимых установленных consumers; `tooling/installed-starter.py` управляет проверками. Не переносить их в installer templates и не изменять frozen `examples/tasks`.
 
 ## Bake CLI (M4.2)
 
-- packages/console/src/Bake.php — регистрация явных capabilities; Commands/{ServerCommands,TypeCommands,MigrationCommands,MakeCommands}.php — группы команд; Process.php — прежний pcntl_exec handoff.
+- packages/sloyka-console/src/Bake.php — регистрация явных capabilities; Commands/{ServerCommands,TypeCommands,MigrationCommands,MakeCommands}.php — группы команд; Process.php — прежний pcntl_exec handoff.
 - Generators/{Name,ScaffoldWriter,PhpScaffold,VueScaffold}.php — проверенные имена, no-clobber запись и минимальные stubs. Не генерировать маршруты или exports автоматически, не навязывать ORM/слои. Legacy двухаргументный Bake API сохраняет список команд.
 - Генераторы только для owner-controlled app tree (ext-posix), никакой гарантии race-proof при hostile same-UID mutation. Тестовые fixtures и CLI проверки не поставляются в installer ZIP.
 
@@ -60,16 +60,20 @@
 
 - Воспроизведение M2: python3 tooling/verify-m2.py; Chromium setup и границы в docs/m2-runtime.md. M2 milestone закрыт после финальной приёмки.
 
-- M4: optional packages/database + PostgreSQL Tasks A2, research/controls Laravel/Inertia и Nuxt/Nitro; 54 mandatory A2 scenarios и A3–A5 replay всех вариантов PASS. A2 manifest заморожен, включая examples/tasks/README.md (сохранять его byte-identical). A3–A5 changes только в disposable copies. Текущий strict: `python3 -B tooling/verify-m4.py`; exact versions, prerequisites, DB roles и runtime boundaries в docs/m4-database.md. [Evaluation](research/evaluation.md), [walkthrough](research/profile-a/walkthrough.md). M4 20/20, две независимые strict M4 PASS, review fixes verified; M4 закрыт. Milestone A: NARROW, решение пользователя 30.11.2026. Пробное отдельное локальное приложение, личный DX ещё не оценён. M5–M7 отложены до доказанной потребности и отдельного решения; без автоматической миграции пользовательских проектов.
+- M4: optional packages/sloyka-database + PostgreSQL Tasks A2, research/controls Laravel/Inertia и Nuxt/Nitro; 54 mandatory A2 scenarios и A3–A5 replay всех вариантов PASS. A2 manifest заморожен, включая examples/tasks/README.md (сохранять его byte-identical). A3–A5 changes только в disposable copies. Текущий strict: `python3 -B tooling/verify-m4.py`; exact versions, prerequisites, DB roles и runtime boundaries в docs/m4-database.md. [Evaluation](research/evaluation.md), [walkthrough](research/profile-a/walkthrough.md). M4 20/20, две независимые strict M4 PASS, review fixes verified; M4 закрыт. Milestone A: NARROW, решение пользователя 30.11.2026. Пробное отдельное локальное приложение, личный DX ещё не оценён. M5–M7 отложены до доказанной потребности и отдельного решения; без автоматической миграции пользовательских проектов.
 
-- M4.1: пользователь выбрал имя Sloyka / Слойка и разрешил публичную публикацию. Активный план .ai-factory/plans/m4-1-sloyka-installer.md. Public license, release topology, installer/starter implementation и gates ещё не завершены; не публиковать dev harness или неподготовленный Git history. M5–M7 по-прежнему отложены.
+- M4.1: пользователь выбрал имя Sloyka / Слойка и разрешил публичную публикацию. Активный план .ai-factory/plans/m4-1-sloyka-installer.md. Public license, release topology, sloyka-installer/starter implementation и gates ещё не завершены; не публиковать dev harness или неподготовленный Git history. M5–M7 по-прежнему отложены.
 
-PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запускать formatter на PHP 8.5 (например, на macOS `PATH=/opt/homebrew/opt/php@8.5/bin:$PATH composer style:check` / `composer style:fix` с тем же PATH). Не включать unsupported version bypass. Runtime/test PHP 8.6 остаётся без изменений.
+Для `composer style:check` и `composer style:fix` нужен Pun в PATH.
 
 ## Namespace 0.2
 
-В текущем runtime, installer, генераторах, новых примерах и тестах используется корневой PHP namespace Sloyka\\. Bake остаётся Sloyka\\Console\\Bake. Не добавлять runtime-алиасы Framework\\. Исторические examples/tasks и research не менять; текущие M1–M4 проверки используют examples/tasks-current и отдельную проекцию исторических lock graphs. PHP namespaces сторонних библиотек (например PHPUnit\\Framework) не переименовывать. Split release 0.2.0 требует согласованных 0.2.x зависимостей; internal Composer names pepperfm/framework-* остаются только локальными.
+В текущем runtime, installer, генераторах, новых примерах и тестах используется корневой PHP namespace Sloyka\\. Bake остаётся Sloyka\\Console\\Bake. Не добавлять runtime-алиасы Framework\\. Исторические examples/tasks и research не менять; текущие M1–M4 проверки используют examples/tasks-current и отдельную проекцию исторических lock graphs. PHP namespaces сторонних библиотек (например PHPUnit\\Framework) не переименовывать. Split release 0.2.0 требует согласованных 0.2.x зависимостей; Локальные и публичные Composer names совпадают: pepperfm/sloyka-*.
 
 ## Starter infrastructure ownership
 
-New starters keep only application-owned entrypoints, composition and configuration. The root bake script uses named multiline arguments. CLI server routers, typegen and migration execution belong to packages/console/src/Runtime, not application router.php or bin/. Bake launches the installed package scripts; installer invokes bake types:generate. The Console requirement must match the release that supplies these scripts (0.2.11, Git tag v0.2.11); the seven other modules remain at 0.2.0. Frozen evidence and legacy regression consumers remain unchanged.
+New starters keep only application-owned entrypoints, composition and configuration. The root bake script uses named multiline arguments. CLI server routers, typegen and migration execution belong to packages/sloyka-console/src/Runtime, not application router.php or bin/. Bake launches the installed package scripts; installer invokes bake types:generate. The Console requirement must match the release that supplies these scripts (0.2.11, Git tag v0.2.11); the seven other modules remain at 0.2.0. Frozen evidence and legacy regression consumers remain unchanged.
+
+## Unified package identities and current PHP workflow
+
+All active Composer packages use pepperfm/sloyka-* in development and publication. Source directories packages/sloyka-* and sloyka-installer match split repository names. The distribution builder validates identities instead of rewriting them. PHP 8.6 and Pun are the current verification environment; PHP 8.5 is required only when replaying the immutable historical archive. Existing low-level PHP ^8.5 constraints are not raised by this tooling change.

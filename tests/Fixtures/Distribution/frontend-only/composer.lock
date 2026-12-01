@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9cceaa8e76c5d3ec522d4afadbf5d1eb",
+    "content-hash": "1c48f7233993df3f8fc27f89f2c4a88b",
     "packages": [
         {
             "name": "laravel/serializable-closure",
@@ -69,12 +69,12 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
-            "name": "pepperfm/framework-core",
+            "name": "pepperfm/sloyka-core",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/core",
-                "reference": "be2def8ba62391663501b75802e934dc5785520d"
+                "url": "../../../../packages/sloyka-core",
+                "reference": "093a14821d7db2e73ffb3ecede5f90cbe8700752"
             },
             "require": {
                 "php": "^8.5",
@@ -96,17 +96,17 @@
             }
         },
         {
-            "name": "pepperfm/framework-frontend",
+            "name": "pepperfm/sloyka-frontend",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/frontend",
-                "reference": "e9ad3342748cf72edded1564410b4b3fe97f4538"
+                "url": "../../../../packages/sloyka-frontend",
+                "reference": "f617f600b8331ddfb2a33efcfaba2c8f21b8b224"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-http": "^0.2",
-                "pepperfm/framework-routing": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-http": "^0.2",
+                "pepperfm/sloyka-routing": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "symfony/http-foundation": "^8.2"
@@ -127,15 +127,15 @@
             }
         },
         {
-            "name": "pepperfm/framework-http",
+            "name": "pepperfm/sloyka-http",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/http",
-                "reference": "61a4c7d61585b9f000faca46192ab31a58e46dbf"
+                "url": "../../../../packages/sloyka-http",
+                "reference": "72e5d561e8a59cc34c6260426a6fe71b0d73f492"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",
@@ -158,16 +158,16 @@
             }
         },
         {
-            "name": "pepperfm/framework-routing",
+            "name": "pepperfm/sloyka-routing",
             "version": "0.2.0",
             "dist": {
                 "type": "path",
-                "url": "../../../../packages/routing",
-                "reference": "7f55563eb32383183f2563d19d3bea98692a0789"
+                "url": "../../../../packages/sloyka-routing",
+                "reference": "b102a32ea51f38e0f3f51fcdc6ead41e43f1f3c0"
             },
             "require": {
-                "pepperfm/framework-core": "^0.2",
-                "pepperfm/framework-http": "^0.2",
+                "pepperfm/sloyka-core": "^0.2",
+                "pepperfm/sloyka-http": "^0.2",
                 "php": "^8.5",
                 "php-di/php-di": "^7.1",
                 "psr/container": "^2.0",

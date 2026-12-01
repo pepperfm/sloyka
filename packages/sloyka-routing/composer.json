@@ -1,0 +1,22 @@
+{
+    "name": "pepperfm/sloyka-routing",
+    "description": "Explicit routing and native HTTP kernel integration",
+    "type": "library",
+    "require": {
+        "php": "^8.5",
+        "pepperfm/sloyka-core": "^0.2",
+        "pepperfm/sloyka-http": "^0.2",
+        "php-di/php-di": "^7.1",
+        "psr/container": "^2.0",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/routing": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sloyka\\Routing\\": "src/"
+        }
+    },
+    "license": "MIT"
+}

@@ -44,7 +44,7 @@ bun install --frozen-lockfile
 PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/playwright" bun x playwright install chromium
 ```
 
-Основной PHP CLI может быть 8.5 или 8.6; минимальный Composer baseline остаётся ^8.5. Зафиксированный PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6. Для полного gate на PHP 8.6 задайте абсолютный каталог совместимого PHP 8.5 только для style-check: PHP_CS_FIXER_PHP_DIR=/opt/homebrew/opt/php@8.5/bin python3 tooling/verify-m2.py (пример macOS/Homebrew). Остальные проверки используют основной PHP из PATH. Без переменной все проверки используют основной PHP; несовместимый fixer завершает gate ошибкой, проверка версии не отключается.
+Для `composer style:check` и `composer style:fix` нужен Pun в PATH.
 
 Из корня:
 

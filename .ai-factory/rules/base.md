@@ -9,7 +9,7 @@
 - Сложные условия if/elseif: открывающая скобка после if, каждый логический операнд на отдельной строке, ||/&& перед операндом, закрывающая скобка отдельно. Дешёвые guards раньше regex/reflection/IO только при семантической эквивалентности (сохранить порядок побочных эффектов, short circuit и null/type guards). Выносить сложное условие в приватный predicate с понятным именем, если читабельнее.
 - Конкатенация: ровно один пробел с обеих сторон точки.
 
-Автоматические проверки: .php-cs-fixer.dist.php, PSR12 + concat_space + global_namespace_import(import_classes=false) + no_unused_imports + локальные Sloyka/block_comments и Sloyka/global_script_classes. Последнее правило охватывает unimported class references в global-namespace scripts; сложные alias/multiple namespaces и семантика условий проверяются ревью. Не подключать Pint и не переносить risky bundles. Formatter только dev dependency; исключены vendor/node_modules/build/cache/research и frozen examples/tasks. PHPDoc с аннотациями сохраняется; prose-only docblocks меняют reflection metadata, поэтому только собственный код и явно согласованный стиль.
+Автоматические проверки используют `pun.toml` и локальные правила в `tooling/php-style`.
 
 ## Имена и типы
 
@@ -40,4 +40,4 @@
 
 Обязательные ограничения: [RULES.md](../RULES.md).
 
-PHP-CS-Fixer 3.95.32 пока не поддерживает PHP 8.6: запускать formatter на PHP 8.5 (например, на macOS `PATH=/opt/homebrew/opt/php@8.5/bin:$PATH composer style:check` / `composer style:fix` с тем же PATH). Не включать unsupported version bypass. Runtime/test PHP 8.6 остаётся без изменений.
+Для `composer style:check` и `composer style:fix` нужен Pun в PATH.

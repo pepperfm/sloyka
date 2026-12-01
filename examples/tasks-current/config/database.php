@@ -11,7 +11,7 @@ return static function (): DatabaseConfig {
 
         return $value === false || $value === '' ? null : $value;
     };
-    $required = static fn (string $name): string => $optional($name)
+    $required = static fn(string $name): string => $optional($name)
         ?? throw new \InvalidArgumentException('Missing environment variable: ' . $name);
     $port = $required('TASKS_DB_PORT');
     if (!ctype_digit($port) || strlen($port) > 5) {

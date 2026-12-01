@@ -54,14 +54,14 @@ try {
         $path = (new \ReflectionClass($class))->getFileName();
         verify($path !== false && str_starts_with($path, __DIR__ . '/vendor/'), 'Non-local consumer class.');
     }
-    foreach (['Sloyka\\Http\\HttpModule', 'Sloyka\\Types\\ContractGenerator', 'Doctrine\\Migrations\\DependencyFactory'] as $class) {
+    foreach (['Sloyka\Http\HttpModule', 'Sloyka\Types\ContractGenerator', 'Doctrine\Migrations\DependencyFactory'] as $class) {
         verify(!class_exists($class), 'Unexpected optional class.');
     }
-    $cold = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): never => throw new \LogicException('Config resolved.')));
+    $cold = Application::configure(__DIR__)->with(new DatabaseModule(static fn(): never => throw new \LogicException('Config resolved.')));
     $cold->declare();
     $cold->build()->get(ConnectionLifecycle::class)->close();
-    $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): DatabaseConfig => config()))->build();
-    $other = Application::configure(__DIR__)->with(new DatabaseModule(static fn (): DatabaseConfig => config('M4_OTHER_')))->build();
+    $app = Application::configure(__DIR__)->with(new DatabaseModule(static fn(): DatabaseConfig => config()))->build();
+    $other = Application::configure(__DIR__)->with(new DatabaseModule(static fn(): DatabaseConfig => config('M4_OTHER_')))->build();
     $db = $app->get(Connection::class);
     $second = $other->get(Connection::class);
     try {

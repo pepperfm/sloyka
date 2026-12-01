@@ -35,7 +35,7 @@ final class CoreConsumerModule implements Module
     public function register(Registration $registration): void
     {
         $registration->define('label', value('core'));
-        $registration->define(\CoreConsumer::class, factory(static fn (): \CoreConsumer => new \CoreConsumer('core')));
+        $registration->define(\CoreConsumer::class, factory(static fn(): \CoreConsumer => new \CoreConsumer('core')));
         $registration->define('entrypoint', get(\CoreConsumer::class));
         $registration->metadata('entrypoint', ['id' => \CoreConsumer::class]);
     }

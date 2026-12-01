@@ -14,16 +14,7 @@ MODULES = ("core", "http", "routing", "frontend", "session", "database", "types"
 OPTIONAL_MODULES = ("console",)
 ALL_MODULES = MODULES + OPTIONAL_MODULES
 OLD = "pepperfm/framework-"
-NEW = "pepperfm/sloyka-"
-
-
-def branded(name):
-    if name.startswith(OLD):
-        suffix = name.removeprefix(OLD)
-        if suffix not in ALL_MODULES:
-            raise ValueError(f"Unknown internal dependency: {name}")
-        return NEW + suffix
-    return name
+PREFIX = "pepperfm/sloyka-"
 
 
 def unique_object(pairs):
@@ -37,19 +28,14 @@ def unique_object(pairs):
 
 def manifest(content, module):
     data = json.loads(content, object_pairs_hook=unique_object)
-    if data["name"] != OLD + module or module not in ALL_MODULES or "version" in data:
+    if data["name"] != PREFIX + module or module not in ALL_MODULES or "version" in data:
         raise ValueError(f"Unexpected module identity: {module}")
-    data["name"] = branded(data["name"])
     for section in ("require", "require-dev", "conflict", "replace", "provide", "suggest"):
-        if section not in data:
-            continue
-        renamed = {}
-        for key, value in data[section].items():
-            name = branded(key)
-            if name in renamed:
-                raise ValueError(f"Conflicting package names in {module}/{section}: {name}")
-            renamed[name] = value
-        data[section] = renamed
+        for name in data.get(section, {}):
+            if name.startswith(OLD):
+                raise ValueError(f"Legacy package identity: {name}")
+            if name.startswith(PREFIX) and name.removeprefix(PREFIX) not in ALL_MODULES:
+                raise ValueError(f"Unknown internal dependency: {name}")
     if data.get("repositories") or data.get("scripts") or data.get("bin"):
         raise ValueError(f"Unexpected module manifest configuration: {module}")
     return data
@@ -82,7 +68,7 @@ def write_zip(path, files):
 def module_files(root, commit, module):
     if module not in ALL_MODULES:
         raise ValueError("Unknown module")
-    prefix = f"packages/{module}/"
+    prefix = f"packages/sloyka-{module}/"
     entries = git(root, "ls-tree", "-rz", "--full-tree", commit, "--", prefix)
     files = {}
     for item in entries.split(b"\0"):

@@ -74,6 +74,6 @@ final readonly class TaskStore
         }
         $date = new \DateTimeImmutable($row['created_at']);
 
-        return new TaskData($id, $row['title'], $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\\TH:i:s\\Z'), $row['completed']);
+        return new TaskData($id, $row['title'], $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'), $row['completed']);
     }
 }

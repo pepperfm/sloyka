@@ -59,13 +59,13 @@ final class ViteResolverTest extends TestCase
         $this->manifest($this->graph());
         $resolver = new ViteResolver(new ViteConfig($this->root));
         $assets = $resolver->resolve();
-        self::assertSame(['/build/assets/entry.css', '/build/assets/shared.css'], $assets->styles);
-        self::assertSame(['/build/assets/app.js'], $assets->scripts);
-        self::assertSame($assets->version, $resolver->resolve()->version);
+        $this->assertSame(['/build/assets/entry.css', '/build/assets/shared.css'], $assets->styles);
+        $this->assertSame(['/build/assets/app.js'], $assets->scripts);
+        $this->assertSame($assets->version, $resolver->resolve()->version);
         $graph = $this->graph();
         $graph['src/app.ts']['css'] = ['assets/entry.css'];
         $this->manifest($graph);
-        self::assertNotSame($assets->version, $resolver->resolve()->version);
+        $this->assertNotSame($assets->version, $resolver->resolve()->version);
     }
 
     public function testRejectsUnsafeManifestGraphs(): void
@@ -95,9 +95,9 @@ final class ViteResolverTest extends TestCase
     {
         try {
             $resolver->resolve();
-            self::fail('Unsafe Vite configuration accepted.');
+            $this->fail('Unsafe Vite configuration accepted.');
         } catch (\LogicException $error) {
-            self::assertNotSame('', $error->getMessage());
+            $this->assertNotSame('', $error->getMessage());
         }
     }
 

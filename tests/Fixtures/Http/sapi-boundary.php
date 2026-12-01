@@ -34,7 +34,7 @@ HttpEntrypoint::serve(static function (): Application {
     }
 
     return Application::configure(__DIR__)->with(new HttpModule(['localhost']), new TestModule('kernel', ['http'], static function (Registration $r): void {
-        $r->define(HttpKernelInterface::class, value(new class () implements HttpKernelInterface {
+        $r->define(HttpKernelInterface::class, value(new class implements HttpKernelInterface {
             public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
             {
                 if ($request->getPathInfo() === '/handler-headers-failure') {

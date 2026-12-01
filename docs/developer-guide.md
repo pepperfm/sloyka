@@ -242,6 +242,6 @@ Debug по умолчанию off; SLOYKA_APP_DEBUG=1 разрешает диа�
 
     composer test
     composer analyse
-    PHP_CS_FIXER_PHP_DIR=/path/to/php85/bin python3 -B tooling/verify-m4-2.py
+    PHP85_BIN_DIR=/path/to/php85/bin python3 -B tooling/verify-m4-2.py
 
-PHP-CS-Fixer проверяется на совместимом PHP 8.5.13, а новые потребители на PHP 8.6.0; путь — пример, укажите свой реальный каталог php. Strict runner требует Python 3, POSIX, PHP, Composer, Bun, установленный Chromium (PLAYWRIGHT_BROWSERS_PATH или examples/tasks/.cache/playwright), PostgreSQL binaries и доступ к upstream registry/audit. Актуальный [Tasks regression consumer](../examples/tasks-current/README.md) использует Sloyka 0.2; исторический [Tasks](../examples/tasks/README.md) сохранён неизменным. Production readiness не заявляется.
+Pun проверяет стиль, а PHP 8.5 используется для низкоуровневых проверок. Новые приложения проверяются на PHP 8.6.0. Strict runner требует Python 3, POSIX, PHP, Composer, Bun, установленный Chromium (PLAYWRIGHT_BROWSERS_PATH или examples/tasks/.cache/playwright), PostgreSQL binaries и доступ к upstream registry/audit. Актуальный [Tasks regression consumer](../examples/tasks-current/README.md) использует Sloyka 0.2; исторический [Tasks](../examples/tasks/README.md) сохранён неизменным. Production readiness не заявляется.

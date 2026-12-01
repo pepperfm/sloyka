@@ -29,13 +29,13 @@ class InstallerDistributionTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="sloyka-template-test-")
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name).resolve()
-        self.source = self.work / "installer"
+        self.source = self.work / "sloyka-installer"
         self.source.mkdir()
         # Copy reviewed entries only, not the developer's ignored files.
-        for path in PACK["entries"](ROOT / "installer"):
+        for path in PACK["entries"](ROOT / "sloyka-installer"):
             dest = self.source / path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / "installer" / path, dest)
+            shutil.copy2(ROOT / "sloyka-installer" / path, dest)
         self.target = self.work / "app"
         self.target.mkdir()
 

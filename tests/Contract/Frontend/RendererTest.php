@@ -36,47 +36,47 @@ final class RendererTest extends TestCase
     {
         $entry = $this->application(new ViteConfig('/missing', devOrigin: 'http://127.0.0.1:45173'))->get(HttpEntrypoint::class);
         $html = $entry->handle(Request::create('/tasks?filter=all'));
-        self::assertSame(200, $html->getStatusCode());
-        self::assertSame('text/html; charset=UTF-8', $html->headers->get('Content-Type'));
-        self::assertContains('X-Inertia', $html->getVary());
-        self::assertTrue($html->headers->hasCacheControlDirective('no-store'));
+        $this->assertSame(200, $html->getStatusCode());
+        $this->assertSame('text/html; charset=UTF-8', $html->headers->get('Content-Type'));
+        $this->assertContains('X-Inertia', $html->getVary());
+        $this->assertTrue($html->headers->hasCacheControlDirective('no-store'));
         $body = (string) $html->getContent();
-        self::assertStringNotContainsString('</script><img', $body);
-        self::assertStringContainsString('http://127.0.0.1:45173/build/@vite/client', $body);
-        self::assertSame(1, preg_match('~<script type="application/json" data-page="app">(.*?)</script>~s', $body, $matches));
+        $this->assertStringNotContainsString('</script><img', $body);
+        $this->assertStringContainsString('http://127.0.0.1:45173/build/@vite/client', $body);
+        $this->assertSame(1, preg_match('~<script type="application/json" data-page="app">(.*?)</script>~s', $body, $matches));
         $server = ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev'];
         $json = $entry->handle(Request::create('/tasks?filter=all', server: $server));
-        self::assertSame('true', $json->headers->get('X-Inertia'));
-        self::assertSame('application/json', $json->headers->get('Content-Type'));
-        self::assertSame($matches[1] ?? throw new \LogicException('Missing initial page JSON.'), $json->getContent());
-        self::assertStringContainsString('"tasks":[]', (string) $json->getContent());
-        self::assertStringContainsString('"errors":{}', (string) $json->getContent());
+        $this->assertSame('true', $json->headers->get('X-Inertia'));
+        $this->assertSame('application/json', $json->headers->get('Content-Type'));
+        $this->assertSame($matches[1] ?? throw new \LogicException('Missing initial page JSON.'), $json->getContent());
+        $this->assertStringContainsString('"tasks":[]', (string) $json->getContent());
+        $this->assertStringContainsString('"errors":{}', (string) $json->getContent());
         foreach (['stale', ''] as $version) {
             $mismatch = $entry->handle(Request::create('/tasks?filter=all', server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => $version]));
-            self::assertSame(409, $mismatch->getStatusCode());
-            self::assertSame('http://localhost/tasks?filter=all', $mismatch->headers->get('X-Inertia-Location'));
-            self::assertFalse($mismatch->headers->has('X-Inertia'));
-            self::assertSame('', $mismatch->getContent());
+            $this->assertSame(409, $mismatch->getStatusCode());
+            $this->assertSame('http://localhost/tasks?filter=all', $mismatch->headers->get('X-Inertia-Location'));
+            $this->assertFalse($mismatch->headers->has('X-Inertia'));
+            $this->assertSame('', $mismatch->getContent());
         }
-        self::assertSame('', $entry->handle(Request::create('/tasks', 'HEAD', server: $server))->getContent());
+        $this->assertSame('', $entry->handle(Request::create('/tasks', 'HEAD', server: $server))->getContent());
         foreach (['/wrong' => 500, '/unknown' => 500, '/bad' => 500, '/missing' => 404] as $path => $status) {
             $response = $entry->handle(Request::create($path, server: $server));
-            self::assertSame($status, $response->getStatusCode());
-            self::assertFalse($response->headers->has('X-Inertia'));
+            $this->assertSame($status, $response->getStatusCode());
+            $this->assertFalse($response->headers->has('X-Inertia'));
         }
         $redirect = $entry->handle(Request::create('/tasks', 'POST', server: $server));
-        self::assertSame(303, $redirect->getStatusCode());
-        self::assertSame('/tasks', $redirect->headers->get('Location'));
+        $this->assertSame(303, $redirect->getStatusCode());
+        $this->assertSame('/tasks', $redirect->headers->get('Location'));
         $normal = $entry->handle(Request::create('/json', server: $server));
-        self::assertSame('{"normal":true}', $normal->getContent());
-        self::assertFalse($normal->headers->has('X-Inertia'));
+        $this->assertSame('{"normal":true}', $normal->getContent());
+        $this->assertFalse($normal->headers->has('X-Inertia'));
     }
 
     public function testMetadataWithoutBuildAndMissingManifestSafeError(): void
     {
         $app = $this->application(new ViteConfig('/nonexistent-build-root'));
-        self::assertSame($app->get(PageRegistry::class)->metadata(), $app->declarations()->metadataFor('frontend', 'pages'));
-        self::assertSame(500, $app->get(HttpEntrypoint::class)->handle(Request::create('/tasks'))->getStatusCode());
+        $this->assertSame($app->get(PageRegistry::class)->metadata(), $app->declarations()->metadataFor('frontend', 'pages'));
+        $this->assertSame(500, $app->get(HttpEntrypoint::class)->handle(Request::create('/tasks'))->getStatusCode());
     }
 
     public function testFullFallbackAndVaryComposition(): void
@@ -93,23 +93,23 @@ final class RendererTest extends TestCase
         $entry = $app->get(HttpEntrypoint::class);
         $server = ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev'];
         $base = $entry->handle(Request::create('/tasks', server: $server));
-        self::assertContains('Accept-Encoding', $base->getVary());
-        self::assertContains('X-Inertia', $base->getVary());
+        $this->assertContains('Accept-Encoding', $base->getVary());
+        $this->assertContains('X-Inertia', $base->getVary());
         $wildcard = $entry->handle(Request::create('/tasks', server: $server + ['HTTP_X_TEST_WILDCARD' => '1']));
-        self::assertContains('*', $wildcard->getVary());
+        $this->assertContains('*', $wildcard->getVary());
         $fallback = $entry->handle(Request::create('/tasks', server: $server + [
             'HTTP_X_INERTIA_PARTIAL_COMPONENT' => 'Tasks/Index',
             'HTTP_X_INERTIA_PARTIAL_DATA' => 'title',
             'HTTP_X_INERTIA_RESET' => 'tasks',
             'HTTP_PURPOSE' => 'prefetch',
         ]));
-        self::assertSame($base->getContent(), $fallback->getContent());
-        self::assertTrue($fallback->headers->hasCacheControlDirective('private'));
-        self::assertTrue($fallback->headers->hasCacheControlDirective('no-store'));
-        self::assertSame(405, $entry->handle(Request::create('/show', 'POST', server: $server))->getStatusCode());
+        $this->assertSame($base->getContent(), $fallback->getContent());
+        $this->assertTrue($fallback->headers->hasCacheControlDirective('private'));
+        $this->assertTrue($fallback->headers->hasCacheControlDirective('no-store'));
+        $this->assertSame(405, $entry->handle(Request::create('/show', 'POST', server: $server))->getStatusCode());
         $head = $entry->handle(Request::create('/tasks', 'HEAD', server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'stale']));
-        self::assertSame(200, $head->getStatusCode());
-        self::assertSame('', $head->getContent());
+        $this->assertSame(200, $head->getStatusCode());
+        $this->assertSame('', $head->getContent());
     }
 
     public function testRejectsPostOnlyRedirect(): void
@@ -136,9 +136,9 @@ final class RendererTest extends TestCase
             );
             try {
                 $builder->override($binding, 'frontend', value(new \stdClass()))->declare();
-                self::fail('Sealed binding was overwritten.');
+                $this->fail('Sealed binding was overwritten.');
             } catch (\LogicException $error) {
-                self::assertStringContainsString('not overridable', $error->getMessage());
+                $this->assertStringContainsString('not overridable', $error->getMessage());
             }
         }
     }
@@ -157,10 +157,10 @@ final class RendererTest extends TestCase
         $server = ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'old'];
         foreach (['HEAD' => 200, 'GET' => 409, 'POST' => 200] as $method => $status) {
             $response = $entry->handle(Request::create('/tasks', $method, server: $server));
-            self::assertSame($status, $response->getStatusCode(), $method);
-            self::assertSame($status === 409, $response->headers->has('X-Inertia-Location'));
+            $this->assertSame($status, $response->getStatusCode(), $method);
+            $this->assertSame($status === 409, $response->headers->has('X-Inertia-Location'));
             if ($method === 'HEAD') {
-                self::assertSame('', $response->getContent());
+                $this->assertSame('', $response->getContent());
             }
         }
     }
@@ -182,8 +182,8 @@ final class RendererTest extends TestCase
             'https://localhost/tasks?filter=all',
             server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'old'],
         ));
-        self::assertSame(409, $response->getStatusCode());
-        self::assertSame('https://localhost/tasks?filter=all', $response->headers->get('X-Inertia-Location'));
+        $this->assertSame(409, $response->getStatusCode());
+        $this->assertSame('https://localhost/tasks?filter=all', $response->headers->get('X-Inertia-Location'));
     }
 
     public function testTransportSnapshotIsIsolatedAndClearedOnEveryExit(): void
@@ -194,7 +194,7 @@ final class RendererTest extends TestCase
         foreach (['/tasks' => 200, '/missing' => 404, '/bad' => 500, '/show' => 500] as $path => $status) {
             $request = Request::create('https://localhost' . $path);
             /* Reuse the same Request to prove cleanup, not only weak-key collection. */
-            for ($attempt = 0; $attempt < 2; ++$attempt) {
+            for ($attempt = 0; $attempt < 2; $attempt++) {
                 $response = $entry->handle($request, static function (Request $current, \Closure $next) use ($transport, $path): Response {
                     $copy = $transport->original($current);
                     $copy->setMethod('POST');
@@ -207,12 +207,12 @@ final class RendererTest extends TestCase
                     }
                     return $next($current);
                 });
-                self::assertSame($status, $response->getStatusCode());
+                $this->assertSame($status, $response->getStatusCode());
                 try {
                     $transport->original($request);
-                    self::fail('Transport snapshot leaked after request.');
+                    $this->fail('Transport snapshot leaked after request.');
                 } catch (\LogicException $error) {
-                    self::assertSame('No active HTTP transport.', $error->getMessage());
+                    $this->assertSame('No active HTTP transport.', $error->getMessage());
                 }
             }
         }

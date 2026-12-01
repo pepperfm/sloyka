@@ -27,11 +27,11 @@ final class TasksPageContractTest extends TestCase
         foreach ([$empty, $index, $show, Page::render('Literal', ['value' => true])] as $page) {
             $registry->assertPage($page);
         }
-        self::assertSame(['tasks' => []], $empty->props);
-        self::assertSame(['tasks' => [$row]], $index->props);
-        self::assertSame(['task' => $row], $show->props);
-        self::assertSame(IndexProps::class, $index->propsClass);
-        self::assertSame(ShowProps::class, $show->propsClass);
+        $this->assertSame(['tasks' => []], $empty->props);
+        $this->assertSame(['tasks' => [$row]], $index->props);
+        $this->assertSame(['task' => $row], $show->props);
+        $this->assertSame(IndexProps::class, $index->propsClass);
+        $this->assertSame(ShowProps::class, $show->propsClass);
     }
 
     public function testUnsafeIntegerCannotEnterTypedPageSnapshot(): void

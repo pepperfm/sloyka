@@ -46,18 +46,12 @@ def main():
     # Restrict inherited application configuration; preserve necessary platform tools.
     env = {k:v for k,v in os.environ.items()
            if not k.startswith(("SLOYKA_", "TASKS_", "M4_DB_", "M4_OTHER_", "COMPOSER"))}
-    style = Path(env.get("PHP_CS_FIXER_PHP_DIR", "")).resolve()
-    check("PHP_CS_FIXER_PHP_DIR" in env and (style/"php").is_file(), "PHP 8.5 formatter directory required")
     check(run(ROOT, ["php","-r","echo PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;"], env).strip() == "8.6",
-          "PHP 8.6 required for new starters")
-    old_env = dict(env, PATH=str(style)+os.pathsep+env["PATH"])
-    check(run(ROOT, ["php","-r","echo PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION;"], old_env).strip() == "8.5",
-          "PHP 8.5 required for low-level verification")
+          "PHP 8.6 required for current verification")
     print("M4.2 source", commit, flush=True)
-    for command, use_env in ((["php","-v"],env),(["php","-v"],old_env),
-                             (["composer","--version"],env),(["bun","--version"],env),
-                             (["pg_config","--version"],env)):
-        run(ROOT,command,use_env,verbose=True)
+    for command in (["php","-v"], ["composer","--version"], ["bun","--version"],
+                    ["pun","--version"], ["pg_config","--version"]):
+        run(ROOT,command,env,verbose=True)
     results = {}
     def stage(name, command, use_env=env, timeout=600):
         print("START",name,flush=True)
@@ -83,8 +77,8 @@ def main():
         check(results["verification-negative-controls"]["status"] == "PASS",
               "M4.2 BLOCKED: verification negative controls failed")
         # M2 invokes strict M1, including fresh root composer test/analyse/style.
-        # The installed release gates run on 8.6; M2/M1 also prove low-level 8.5.
-        script("current-m1-m2-php85","verify-m2.py",old_env,800)
+        # Current checks use PHP 8.6 and Pun throughout.
+        script("current-m1-m2-php86","verify-m2.py",env,800)
         script("current-m3-types","verify-types.py",env,500)
         script("current-m4-graphs","verify-m4-graphs.py",env,60)
         script("current-m4-database","verify-database.py",env,500)
@@ -94,7 +88,7 @@ def main():
         script("installer","verify-sloyka-installer.py",env,400)
         for iteration in (1,2):
             script(f"release-{iteration}","verify-sloyka-release.py",env,600)
-        # M1 above runs on PHP 8.5; also verify an independent PHP 8.6 harness.
+        # Verify an independent PHP 8.6 harness as well.
         script("root-php86-and-lint","verify-m4-2-root.py",env,400)
         script("frozen-integrity-tests","test-profile-a-integrity.py",env,60)
     finally:
@@ -109,7 +103,10 @@ def main():
             try:
                 run(ROOT,["git","clone","--quiet","--no-hardlinks","--local",str(ROOT),str(archive)],env,timeout=60)
                 run(archive,["git","checkout","--quiet","--detach","53efe09"],env)
-                run(archive,[sys.executable,"-B","tooling/verify-m4.py"],env,timeout=900,verbose=True,cleanup_grace=120)
+                php85 = Path(env.get("PHP85_BIN_DIR", env.get("PHP_CS_FIXER_PHP_DIR", ""))).resolve()
+                check((php85/"php").is_file(), "Historical replay requires PHP85_BIN_DIR for the archived formatter")
+                archived_env = dict(env, PHP_CS_FIXER_PHP_DIR=str(php85))
+                run(archive,[sys.executable,"-B","tooling/verify-m4.py"],archived_env,timeout=900,verbose=True,cleanup_grace=120)
             except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
                 print("SUPPLEMENTARY historical M4: NOT PASS",flush=True)
             else:

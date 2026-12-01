@@ -96,7 +96,7 @@ final class RoutingTest extends TestCase
             new RoutingModule(__DIR__ . '/../../Fixtures/Routing/routes.php', $resolvers),
             new HttpModule(['example.test']),
             new TestModule('services', [], static function (Registration $r): void {
-                $r->define(Label::class, factory(static fn (): Label => new Label('native-di')));
+                $r->define(Label::class, factory(static fn(): Label => new Label('native-di')));
             }),
         );
     }
@@ -110,13 +110,13 @@ final class RoutingTest extends TestCase
     {
         $router = new Router();
         $router->get('/invoke', [ExampleController::class, '__invoke'])->name('invoke');
-        self::assertSame([ExampleController::class, '__invoke'], $router->freeze()->get('invoke')->handler);
+        $this->assertSame([ExampleController::class, '__invoke'], $router->freeze()->get('invoke')->handler);
         foreach (['__construct', '__destruct', '__call', '__callStatic', '__toString', '__get', '__INVOKE'] as $method) {
             try {
                 (new Router())->get('/magic', [ExampleController::class, $method]);
-                self::fail('Unexpected magic controller method accepted.');
+                $this->fail('Unexpected magic controller method accepted.');
             } catch (\InvalidArgumentException $error) {
-                self::assertSame('Invalid controller metadata.', $error->getMessage());
+                $this->assertSame('Invalid controller metadata.', $error->getMessage());
             }
         }
     }
@@ -125,18 +125,29 @@ final class RoutingTest extends TestCase
     {
         $builder = $this->builder();
         $snapshot = $builder->declare();
-        self::assertCount(21, $snapshot->metadataFor('routing', 'routes'));
-        self::assertSame('items.show', $snapshot->metadataFor('routing', 'routes')[0]['name']);
+        $this->assertCount(21, $snapshot->metadataFor('routing', 'routes'));
+        $this->assertSame('items.show', $snapshot->metadataFor('routing', 'routes')[0]['name']);
         $app = $builder->build();
-        self::assertSame($snapshot, $builder->declare());
+        $this->assertSame($snapshot, $builder->declare());
         $response = $app->get(HttpEntrypoint::class)->handle($this->request('/items/42'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('{"id":42,"label":"native-di","same":true}', $response->getContent());
-        self::assertCount(21, $app->get(RouteRegistry::class)->routes);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('{"id":42,"label":"native-di","same":true}', $response->getContent());
+        $this->assertCount(21, $app->get(RouteRegistry::class)->routes);
+    }
+
+    #[DataProvider('provideResponseContractCases')]
+    public function testResponseContract(string $path, string $method, int $status, string $content): void
+    {
+        $response = $this->builder()->build()->get(HttpEntrypoint::class)->handle($this->request($path, $method));
+        $this->assertSame($status, $response->getStatusCode());
+        $this->assertSame($content, $response->getContent());
+        if ($status === 405) {
+            $this->assertSame(['GET', 'POST', 'HEAD'], explode(', ', $response->headers->get('Allow') ?? ''));
+        }
     }
 
     /** @return iterable<string, array{string, string, int, string}> */
-    public static function responses(): iterable
+    public static function provideResponseContractCases(): iterable
     {
         yield 'post' => ['/items/7', 'POST', 201, '7'];
         yield 'missing' => ['/unknown', 'GET', 404, 'Not Found'];
@@ -163,22 +174,11 @@ final class RoutingTest extends TestCase
         yield 'middleware short circuit' => ['/protected', 'GET', 403, 'Forbidden'];
     }
 
-    #[DataProvider('responses')]
-    public function testResponseContract(string $path, string $method, int $status, string $content): void
-    {
-        $response = $this->builder()->build()->get(HttpEntrypoint::class)->handle($this->request($path, $method));
-        self::assertSame($status, $response->getStatusCode());
-        self::assertSame($content, $response->getContent());
-        if ($status === 405) {
-            self::assertSame(['GET', 'POST', 'HEAD'], explode(', ', $response->headers->get('Allow') ?? ''));
-        }
-    }
-
     public function testMatchedArgumentsWinOverSpoofedAttributesAndResolvers(): void
     {
         $request = $this->request('/priority/12?id=99&extra=query');
         $request->attributes->add([
-            '_controller' => static fn (): Response => new Response('spoof'),
+            '_controller' => static fn(): Response => new Response('spoof'),
             '_route' => 'fake',
             '_route_params' => ['id' => '999'],
             '_check_controller_is_allowed' => true,
@@ -187,37 +187,37 @@ final class RoutingTest extends TestCase
             'custom' => 'preserved',
         ]);
         $response = $this->builder([ExtraResolver::class])->build()->get(HttpEntrypoint::class)->handle($request);
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('{"id":12,"extra":"resolved","attribute":"preserved"}', $response->getContent());
-        self::assertSame('priority', $request->attributes->get('_route'));
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('{"id":12,"extra":"resolved","attribute":"preserved"}', $response->getContent());
+        $this->assertSame('priority', $request->attributes->get('_route'));
     }
 
     public function testExplicitResolverWinsOverServiceAndDoesNotCoerce(): void
     {
         $response = $this->builder([ServiceResolver::class])->build()->get(HttpEntrypoint::class)->handle($this->request('/items/42'));
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('{"id":42,"label":"native-di","same":false}', $response->getContent());
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('{"id":42,"label":"native-di","same":false}', $response->getContent());
 
         $response = $this->builder([WrongTypeResolver::class])->build()->get(HttpEntrypoint::class)->handle($this->request('/priority/12'));
-        self::assertSame(500, $response->getStatusCode());
+        $this->assertSame(500, $response->getStatusCode());
     }
 
     public function testAmbiguousExplicitResolversAreDeveloperError(): void
     {
         $response = $this->builder([ExtraResolver::class, SecondResolver::class])->build()
             ->get(HttpEntrypoint::class)->handle($this->request('/priority/12'));
-        self::assertSame(500, $response->getStatusCode());
+        $this->assertSame(500, $response->getStatusCode());
     }
 
     public function testNamedUrlGenerationAndHost(): void
     {
         $url = $this->builder()->build()->get(UrlGenerator::class);
-        self::assertSame('/words/hello%20world', $url->generate('words', ['word' => 'hello world']));
+        $this->assertSame('/words/hello%20world', $url->generate('words', ['word' => 'hello world']));
         $request = Request::create('https://example.test/base/index.php/items/42', server: [
             'SCRIPT_NAME' => '/base/index.php', 'SCRIPT_FILENAME' => '/var/www/base/index.php',
         ]);
-        self::assertSame('/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request));
-        self::assertSame('https://example.test/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request, UrlGeneratorInterface::ABSOLUTE_URL));
+        $this->assertSame('/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request));
+        $this->assertSame('https://example.test/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request, UrlGeneratorInterface::ABSOLUTE_URL));
         $this->expectException(SuspiciousOperationException::class);
         $url->generate('items.show', ['id' => 2], Request::create('https://evil.test'), UrlGeneratorInterface::ABSOLUTE_URL);
     }
@@ -226,8 +226,8 @@ final class RoutingTest extends TestCase
     {
         $app = $this->builder()->build();
         $url = $app->get(UrlGenerator::class);
-        self::assertSame('/upper/ABC', $url->generate('upper', ['id' => 'ABC']));
-        self::assertSame(200, $app->get(HttpEntrypoint::class)->handle($this->request('/upper/ABC'))->getStatusCode());
+        $this->assertSame('/upper/ABC', $url->generate('upper', ['id' => 'ABC']));
+        $this->assertSame(200, $app->get(HttpEntrypoint::class)->handle($this->request('/upper/ABC'))->getStatusCode());
         $this->expectException(InvalidParameterException::class);
         $url->generate('upper', ['id' => 'abc']);
     }
@@ -239,13 +239,13 @@ final class RoutingTest extends TestCase
         $request = Request::create('https://example.test/base/index.php/upper/ABC', server: [
             'SCRIPT_NAME' => '/base/index.php', 'SCRIPT_FILENAME' => '/var/www/base/index.php',
         ]);
-        self::assertSame('https://example.test/base/index.php/upper/ABC?q=one%20two', $url->generate(
+        $this->assertSame('https://example.test/base/index.php/upper/ABC?q=one%20two', $url->generate(
             'upper',
             ['id' => 'ABC', 'q' => 'one two'],
             $request,
             UrlGeneratorInterface::ABSOLUTE_URL,
         ));
-        self::assertSame('/items/2', $url->generate('items.create', ['id' => 2]));
+        $this->assertSame('/items/2', $url->generate('items.create', ['id' => 2]));
         $this->expectException(InvalidParameterException::class);
         $url->generate('upper', ['id' => 'abc'], $request, UrlGeneratorInterface::ABSOLUTE_URL);
     }
@@ -253,7 +253,7 @@ final class RoutingTest extends TestCase
     public function testRouteRegistryCannotBeReplacedAfterDeclaration(): void
     {
         $router = new Router();
-        $router->get('/replacement', static fn (): Response => new Response('replacement'))->name('replacement');
+        $router->get('/replacement', static fn(): Response => new Response('replacement'))->name('replacement');
         $builder = $this->builder()->override(RouteRegistry::class, 'routing', value($router->freeze()));
         $this->expectException(\LogicException::class);
         $builder->declare();
@@ -262,7 +262,7 @@ final class RoutingTest extends TestCase
     public function testModuleCannotReplaceStructuralRouteRegistry(): void
     {
         $router = new Router();
-        $router->get('/replacement', static fn (): Response => new Response('replacement'))->name('replacement');
+        $router->get('/replacement', static fn(): Response => new Response('replacement'))->name('replacement');
         $replacement = $router->freeze();
         $builder = $this->builder()->with(new TestModule('replacement', ['routing'], static function (Registration $r) use ($replacement): void {
             $r->override(RouteRegistry::class, 'routing', value($replacement));
@@ -281,12 +281,12 @@ final class RoutingTest extends TestCase
     public function testUnmatchedRequestDoesNotUseSpoofedController(): void
     {
         $request = $this->request('/unknown');
-        $request->attributes->set('_controller', static fn (): Response => new Response('spoof'));
+        $request->attributes->set('_controller', static fn(): Response => new Response('spoof'));
         $request->attributes->set('_route', 'spoofed');
         $response = $this->builder()->build()->get(HttpEntrypoint::class)->handle($request);
-        self::assertSame(404, $response->getStatusCode());
-        self::assertFalse($request->attributes->has('_controller'));
-        self::assertFalse($request->attributes->has('_route'));
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertFalse($request->attributes->has('_controller'));
+        $this->assertFalse($request->attributes->has('_route'));
     }
 
     public function testMissingRoutesFileFailsInDeclarations(): void

@@ -35,36 +35,36 @@ final class DiagnosticPolicyTest extends TestCase
         $request->headers->set('X-Inertia', 'true');
         $request->headers->set('Accept', 'application/json');
         $response = $policy->response($error, $request);
-        self::assertSame(500, $response->getStatusCode());
-        self::assertStringContainsString('text/html', (string) $response->headers->get('Content-Type'));
-        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
-        self::assertFalse($response->headers->has('X-Inertia'));
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertStringContainsString('text/html', (string) $response->headers->get('Content-Type'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertFalse($response->headers->has('X-Inertia'));
         $body = $response->getContent();
-        self::assertIsString($body);
-        self::assertStringContainsString('RuntimeException', $body);
-        self::assertStringContainsString('tests/Integration/Http/DiagnosticPolicyTest.php', $body);
+        $this->assertIsString($body);
+        $this->assertStringContainsString('RuntimeException', $body);
+        $this->assertStringContainsString('tests/Integration/Http/DiagnosticPolicyTest.php', $body);
         foreach (['SECRET_CANARY', 'PREVIOUS_CANARY', 'QUERY_CANARY', 'COOKIE_CANARY', 'AUTH_CANARY', '<script>', (string) realpath(self::ROOT)] as $secret) {
-            self::assertStringNotContainsString($secret, $body);
+            $this->assertStringNotContainsString($secret, $body);
         }
-        self::assertLessThan(8192, strlen($body));
+        $this->assertLessThan(8192, strlen($body));
     }
 
     public function testDefaultRemoteAndProxyRequestsStayOpaque(): void
     {
         $error = new \RuntimeException('PRIVATE_CANARY');
-        self::assertSame('Internal Server Error', (new DiagnosticPolicy(self::ROOT))->response($error, $this->request())->getContent());
+        $this->assertSame('Internal Server Error', (new DiagnosticPolicy(self::ROOT))->response($error, $this->request())->getContent());
         $policy = new DiagnosticPolicy(self::ROOT, enabled: true);
-        self::assertSame('Internal Server Error', $policy->response($error, $this->request('203.0.113.8'))->getContent());
-        self::assertSame('Internal Server Error', $policy->response($error, null)->getContent());
+        $this->assertSame('Internal Server Error', $policy->response($error, $this->request('203.0.113.8'))->getContent());
+        $this->assertSame('Internal Server Error', $policy->response($error, null)->getContent());
         foreach (['Forwarded', 'X-Forwarded-For', 'X-Forwarded-Host', 'Via', 'X-Real-IP', 'X-Forwarded-Anything'] as $name) {
             $request = $this->request();
             $request->headers->set($name, '127.0.0.1');
-            self::assertSame('Internal Server Error', $policy->response($error, $request)->getContent(), $name);
+            $this->assertSame('Internal Server Error', $policy->response($error, $request)->getContent(), $name);
         }
         $remote = $this->request('203.0.113.8');
         $remote->headers->set('X-Forwarded-For', '127.0.0.1');
-        self::assertSame('Internal Server Error', $policy->response($error, $remote)->getContent());
-        self::assertSame('Bad Request', $policy->response(new InputError('PRIVATE'), $this->request())->getContent());
+        $this->assertSame('Internal Server Error', $policy->response($error, $remote)->getContent());
+        $this->assertSame('Bad Request', $policy->response(new InputError('PRIVATE'), $this->request())->getContent());
     }
 
     public function testNativeListenerAndOuterBoundaryUseOriginalTransport(): void
@@ -80,61 +80,61 @@ final class DiagnosticPolicyTest extends TestCase
                 }], diagnostics: $policy),
                 new RoutingModule(self::ROOT . '/tests/Fixtures/Http/diagnostic-routes.php'),
             )->build();
-            self::assertSame($policy, $app->get(DiagnosticPolicy::class));
+            $this->assertSame($policy, $app->get(DiagnosticPolicy::class));
             $entrypoint = $app->get(HttpEntrypoint::class);
             foreach (['/controller', '/di', '/prepare', '/middleware', '/deep'] as $path) {
                 $request = Request::create('http://localhost' . $path, server: ['REMOTE_ADDR' => '127.0.0.1']);
                 $response = $entrypoint->handle($request);
-                self::assertSame(500, $response->getStatusCode(), $path);
+                $this->assertSame(500, $response->getStatusCode(), $path);
                 $body = $response->getContent();
-                self::assertIsString($body);
-                self::assertStringNotContainsString('PRIVATE_CANARY', $body);
+                $this->assertIsString($body);
+                $this->assertStringNotContainsString('PRIVATE_CANARY', $body);
                 if ($enabled) {
-                    self::assertStringContainsString('Local diagnostics', $body, $path);
-                    self::assertLessThanOrEqual(12, substr_count($body, '<li>'));
+                    $this->assertStringContainsString('Local diagnostics', $body, $path);
+                    $this->assertLessThanOrEqual(12, substr_count($body, '<li>'));
                 } else {
-                    self::assertSame('Internal Server Error', $body);
+                    $this->assertSame('Internal Server Error', $body);
                 }
                 $remote = Request::create('http://localhost' . $path, server: ['REMOTE_ADDR' => '203.0.113.8']);
-                self::assertSame('Internal Server Error', $entrypoint->handle($remote)->getContent(), $path);
+                $this->assertSame('Internal Server Error', $entrypoint->handle($remote)->getContent(), $path);
                 $proxied = Request::create('http://localhost' . $path, server: ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_FORWARDED_FOR' => '127.0.0.1']);
-                self::assertSame('Internal Server Error', $entrypoint->handle($proxied)->getContent(), $path);
+                $this->assertSame('Internal Server Error', $entrypoint->handle($proxied)->getContent(), $path);
             }
             $head = $entrypoint->handle(Request::create('http://localhost/controller', 'HEAD', server: ['REMOTE_ADDR' => '127.0.0.1']));
-            self::assertSame(500, $head->getStatusCode());
-            self::assertSame('', $head->getContent());
+            $this->assertSame(500, $head->getStatusCode());
+            $this->assertSame('', $head->getContent());
             $input = $entrypoint->handle(Request::create('http://localhost/input', server: ['REMOTE_ADDR' => '127.0.0.1']));
-            self::assertSame(400, $input->getStatusCode());
-            self::assertSame('Bad Request', $input->getContent());
+            $this->assertSame(400, $input->getStatusCode());
+            $this->assertSame('Bad Request', $input->getContent());
             $missing = $entrypoint->handle(Request::create('http://localhost/missing', server: ['REMOTE_ADDR' => '127.0.0.1']));
-            self::assertSame(404, $missing->getStatusCode());
+            $this->assertSame(404, $missing->getStatusCode());
             $method = $entrypoint->handle(Request::create('http://localhost/', 'POST', server: ['REMOTE_ADDR' => '127.0.0.1']));
-            self::assertSame(405, $method->getStatusCode());
-            self::assertStringContainsString('HEAD', (string) $method->headers->get('Allow'));
+            $this->assertSame(405, $method->getStatusCode());
+            $this->assertStringContainsString('HEAD', (string) $method->headers->get('Allow'));
             $cleanup = $entrypoint->handle(Request::create('http://localhost/', server: ['REMOTE_ADDR' => '127.0.0.1']), static function (Request $current, \Closure $next): Response {
                 $next($current);
                 throw new \RuntimeException('CLEANUP_PRIVATE_CANARY');
             });
-            self::assertSame(500, $cleanup->getStatusCode());
-            self::assertStringNotContainsString('CLEANUP_PRIVATE_CANARY', (string) $cleanup->getContent());
-            self::assertSame($enabled, str_contains((string) $cleanup->getContent(), 'Local diagnostics'));
+            $this->assertSame(500, $cleanup->getStatusCode());
+            $this->assertStringNotContainsString('CLEANUP_PRIVATE_CANARY', (string) $cleanup->getContent());
+            $this->assertSame($enabled, str_contains((string) $cleanup->getContent(), 'Local diagnostics'));
         }
     }
 
     public function testExternalAndAnonymousExceptionSourcePathsAreNotDisclosed(): void
     {
         $dir = sys_get_temp_dir() . '/PATH_PRIVATE_CANARY_' . bin2hex(random_bytes(6));
-        self::assertTrue(mkdir($dir, 0700));
+        $this->assertTrue(mkdir($dir, 0700));
         $file = $dir . '/external.php';
         file_put_contents($file, '<?php return new class("MESSAGE_PRIVATE_CANARY") extends \RuntimeException {};');
         try {
             $error = require $file;
-            self::assertInstanceOf(\Throwable::class, $error);
+            $this->assertInstanceOf(\Throwable::class, $error);
             $body = (new DiagnosticPolicy(self::ROOT, enabled: true))->response($error, $this->request())->getContent();
-            self::assertIsString($body);
-            self::assertStringContainsString('class unavailable', $body);
-            self::assertStringContainsString('[external or unavailable source]', $body);
-            self::assertStringNotContainsString('PRIVATE_CANARY', $body);
+            $this->assertIsString($body);
+            $this->assertStringContainsString('class unavailable', $body);
+            $this->assertStringContainsString('[external or unavailable source]', $body);
+            $this->assertStringNotContainsString('PRIVATE_CANARY', $body);
         } finally {
             unlink($file);
             rmdir($dir);
@@ -143,9 +143,9 @@ final class DiagnosticPolicyTest extends TestCase
 
     public function testRendererFailureIsOpaque(): void
     {
-        $policy = new DiagnosticPolicy(self::ROOT, enabled: true, renderer: static fn (): never => throw new \LogicException('RENDERER_CANARY'));
+        $policy = new DiagnosticPolicy(self::ROOT, enabled: true, renderer: static fn(): never => throw new \LogicException('RENDERER_CANARY'));
         $response = $policy->response(new \RuntimeException('PRIVATE'), $this->request());
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
     }
 }

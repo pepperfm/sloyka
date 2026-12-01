@@ -45,7 +45,7 @@ def run(args, cwd, env, expected=0, timeout=120):
 
 
 def verify_app_graph(lock, expected, preset):
-    desired = {DIST["DIST"]["branded"](n): v for section in ("runtime", "dev")
+    desired = {n: v for section in ("runtime", "dev")
                for n, v in expected[section].items()}
     desired["pepperfm/sloyka-console"] = CONSOLE_VERSION
     resolved = DIST["graph"](lock, "packages")
@@ -76,10 +76,10 @@ def registry(work):
     commit = DIST["DIST"]["snapshot"](ROOT)
     fixtures = work / "fixtures"
     DIST["extract_fixtures"](ROOT, commit, fixtures,
-                             ["composer.lock", DIST["GRAPH"], *DIST["PROFILES"].values(), "installer", "packages/console", "LICENSE", ST["FIXTURES"]])
+                             ["composer.lock", DIST["GRAPH"], *DIST["PROFILES"].values(), "sloyka-installer", "packages/sloyka-console", "LICENSE", ST["FIXTURES"]])
     path = DIST["prepare_registry"](work, commit, fixtures)
     index = json.loads((path / "packages.json").read_text())
-    source = fixtures / "installer"
+    source = fixtures / "sloyka-installer"
     manifest = json.loads((source / "composer.json").read_text())
     archive = path / "installer.zip"
     # Verify the same explicit allowlist used by the installer, not a recursive working-tree copy.

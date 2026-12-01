@@ -41,11 +41,11 @@ try {
         fwrite(STDERR, 'Invalid database configuration: ' . $error->getMessage() . PHP_EOL);
         exit(2);
     }
-    $app = Application::configure($root)->with(new DatabaseModule(static fn () => $config))->build();
+    $app = Application::configure($root)->with(new DatabaseModule(static fn() => $config))->build();
     $lifecycle = $app->get(ConnectionLifecycle::class);
     $connection = $app->get(Connection::class);
     $configuration = new Configuration();
-    $configuration->addMigrationsDirectory('Example\\Tasks\\Migrations', $root . '/migrations');
+    $configuration->addMigrationsDirectory('Example\Tasks\Migrations', $root . '/migrations');
     $configuration->setAllOrNothing(true);
     $metadata = new TableMetadataStorageConfiguration();
     $metadata->setTableName('task_migrations.versions');

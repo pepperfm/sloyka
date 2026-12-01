@@ -11,7 +11,7 @@ composer install --no-dev
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Требуется PHP 8.5+ (Composer constraint ^8.5). Локальные path repositories указывают на реальные пакеты в монорепозитории, предварительная установка root vendor не нужна. Пакеты устанавливаются как физические копии (symlink: false). После изменений исходников packages/ обновите локальные копии командой composer reinstall 'pepperfm/framework-*' из каталога примера; lockfile не нужно обновлять только из-за изменения PHP-кода.
+Требуется PHP 8.5+ (Composer constraint ^8.5). Локальные path repositories указывают на реальные пакеты в монорепозитории, предварительная установка root vendor не нужна. Пакеты устанавливаются как физические копии (symlink: false). После изменений исходников packages/ обновите локальные копии командой composer reinstall 'pepperfm/sloyka-*' из каталога примера; lockfile не нужно обновлять только из-за изменения PHP-кода.
 
 ```sh
 curl -i http://127.0.0.1:8080/health

@@ -43,7 +43,7 @@ session_id('original-session-id-123456789');
 $_SESSION = ['sentinel' => 'original'];
 $_COOKIE['TASKSID'] = ['malformed-global'];
 $ini = ini_get_all('session', false);
-$handler = static fn (): bool => false;
+$handler = static fn(): bool => false;
 set_error_handler($handler);
 
 $assertRestored = static function () use ($stack, $ini, $handler): void {
@@ -53,7 +53,7 @@ $assertRestored = static function () use ($stack, $ini, $handler): void {
     checkState($_COOKIE['TASKSID'] === ['malformed-global'], 'Cookie global leaked.');
     checkState(ini_get_all('session', false) === $ini, 'Native options leaked.');
     checkState($stack->getCurrentRequest() === null, 'Native stack leaked.');
-    $previous = set_error_handler(static fn (): bool => false);
+    $previous = set_error_handler(static fn(): bool => false);
     restore_error_handler();
     checkState($previous === $handler, 'Error handler leaked.');
 };

@@ -23,13 +23,12 @@ def main():
         M1["install"](source,env,source)
         run(source,["composer","test"],env,verbose=True)
         run(source,["composer","analyse"],env,verbose=True)
-        style = dict(env,PATH=env["PHP_CS_FIXER_PHP_DIR"]+os.pathsep+env["PATH"])
-        run(source,["composer","style:check"],style,verbose=True)
-        for path in sorted((source/"installer").rglob("*")):
+        run(source,["composer","style:check"],env,verbose=True)
+        for path in sorted((source/"sloyka-installer").rglob("*")):
             if path.is_file() and (path.suffix==".php" or path.name in ("bake","migrate","types-generate","sloyka")):
                 run(source,["php","-l",str(path.relative_to(source))],env)
         run(source,["composer","validate","--strict","--no-interaction"],env)
-        for path in ("installer","packages/console","installer/templates/http","installer/templates/vue"):
+        for path in ("sloyka-installer","packages/sloyka-console","sloyka-installer/templates/http","sloyka-installer/templates/vue"):
             run(source/path,["composer","validate","--strict","--no-check-publish","--no-interaction"],env)
     print("Independent PHP 8.6 root harness, installer executable lint and manifests PASS",flush=True)
 

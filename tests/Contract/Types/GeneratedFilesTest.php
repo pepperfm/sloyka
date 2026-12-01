@@ -10,17 +10,18 @@ use PHPUnit\Framework\TestCase;
 
 final class GeneratedFilesTest extends TestCase
 {
-    private string $root;
     private const array FILES = [
         'contracts' => ContractGenerator::HEADER . "export type Task = string;\n",
         'pages' => ContractGenerator::HEADER . "export {};\n",
         'routes' => ContractGenerator::HEADER . "export {};\n",
     ];
 
+    private string $root;
+
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/framework-generated-' . bin2hex(random_bytes(12));
-        self::assertTrue(mkdir($this->root . '/src', 0700, true));
+        $this->assertTrue(mkdir($this->root . '/src', 0700, true));
         $this->root = realpath($this->root) ?: throw new \LogicException('Cannot resolve fixture root.');
     }
 
@@ -46,25 +47,25 @@ final class GeneratedFilesTest extends TestCase
         $directory = $this->root . '/src/generated';
         try {
             $writer->synchronize($this->root, self::FILES, true);
-            self::fail('Missing files accepted.');
+            $this->fail('Missing files accepted.');
         } catch (\LogicException $error) {
-            self::assertStringContainsString('Missing or stale', $error->getMessage());
+            $this->assertStringContainsString('Missing or stale', $error->getMessage());
         }
-        self::assertDirectoryDoesNotExist($directory);
+        $this->assertDirectoryDoesNotExist($directory);
         $writer->synchronize($this->root, self::FILES);
         $writer->synchronize($this->root, self::FILES, true);
         $changed = self::FILES;
         $changed['contracts'] .= '// changed';
         try {
             $writer->synchronize($this->root, $changed, true);
-            self::fail('Stale files accepted.');
+            $this->fail('Stale files accepted.');
         } catch (\LogicException $error) {
-            self::assertStringContainsString('contracts.ts', $error->getMessage());
+            $this->assertStringContainsString('contracts.ts', $error->getMessage());
         }
-        self::assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
+        $this->assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
         $writer->synchronize($this->root, $changed);
         $writer->synchronize($this->root, $changed, true);
-        self::assertSame($changed['contracts'], file_get_contents($directory . '/contracts.ts'));
+        $this->assertSame($changed['contracts'], file_get_contents($directory . '/contracts.ts'));
     }
 
     public function testRefusesUnownedContentAndLinkedFiles(): void
@@ -90,13 +91,13 @@ final class GeneratedFilesTest extends TestCase
             foreach ([true, false] as $check) {
                 try {
                     $writer->synchronize($this->root, self::FILES, $check);
-                    self::fail('Unsafe output accepted: ' . $mode);
+                    $this->fail('Unsafe output accepted: ' . $mode);
                 } catch (\LogicException $error) {
-                    self::assertNotSame('', $error->getMessage());
+                    $this->assertNotSame('', $error->getMessage());
                 }
             }
-            self::assertSame('untouched', file_get_contents($outside));
-            self::assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
+            $this->assertSame('untouched', file_get_contents($outside));
+            $this->assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
             unlink($path);
             $writer->synchronize($this->root, self::FILES);
         }
@@ -105,21 +106,21 @@ final class GeneratedFilesTest extends TestCase
     public function testRefusesAlternativeLinkedProjectRoots(): void
     {
         $real = $this->root . '/real';
-        self::assertTrue(mkdir($real . '/src', 0700, true));
+        $this->assertTrue(mkdir($real . '/src', 0700, true));
         $alias = $this->root . '/alias';
-        self::assertTrue(symlink($real, $alias));
+        $this->assertTrue(symlink($real, $alias));
         $writer = new GeneratedFiles();
         foreach ([$alias, $alias . '/', $alias . '/.', $alias . '/src/..'] as $path) {
             foreach ([true, false] as $check) {
                 try {
                     $writer->synchronize($path, self::FILES, $check);
-                    self::fail('Unsafe project root accepted: ' . $path);
+                    $this->fail('Unsafe project root accepted: ' . $path);
                 } catch (\LogicException $error) {
-                    self::assertSame('Invalid project root.', $error->getMessage());
+                    $this->assertSame('Invalid project root.', $error->getMessage());
                 }
             }
         }
-        self::assertDirectoryDoesNotExist($real . '/src/generated');
+        $this->assertDirectoryDoesNotExist($real . '/src/generated');
     }
 
     public function testRefusesLinkedDirectory(): void
@@ -135,52 +136,52 @@ final class GeneratedFilesTest extends TestCase
     {
         $writer = new GeneratedFiles();
         $target = 'resources/js/generated';
-        self::assertTrue(mkdir($this->root . '/resources/js', 0700, true));
+        $this->assertTrue(mkdir($this->root . '/resources/js', 0700, true));
         try {
             $writer->synchronize($this->root, self::FILES, true, $target);
-            self::fail('Missing files accepted.');
+            $this->fail('Missing files accepted.');
         } catch (\LogicException $error) {
-            self::assertStringContainsString('Missing or stale', $error->getMessage());
+            $this->assertStringContainsString('Missing or stale', $error->getMessage());
         }
-        self::assertDirectoryDoesNotExist($this->root . '/' . $target);
+        $this->assertDirectoryDoesNotExist($this->root . '/' . $target);
         $writer->synchronize($this->root, self::FILES, relativeDirectory: $target);
         $writer->synchronize($this->root, self::FILES, true, $target);
-        self::assertDirectoryDoesNotExist($this->root . '/src/generated');
+        $this->assertDirectoryDoesNotExist($this->root . '/src/generated');
         $writer->synchronize($this->root, self::FILES);
         $changed = self::FILES;
         $changed['routes'] .= "/* update */\n";
         $writer->synchronize($this->root, $changed, relativeDirectory: $target);
-        self::assertSame($changed['routes'], file_get_contents($this->root . '/' . $target . '/routes.ts'));
-        self::assertSame(self::FILES['routes'], file_get_contents($this->root . '/src/generated/routes.ts'));
+        $this->assertSame($changed['routes'], file_get_contents($this->root . '/' . $target . '/routes.ts'));
+        $this->assertSame(self::FILES['routes'], file_get_contents($this->root . '/src/generated/routes.ts'));
     }
 
     public function testRejectsUnsafeExplicitDirectoryBeforeWriting(): void
     {
         $writer = new GeneratedFiles();
-        self::assertTrue(mkdir($this->root . '/resources'));
-        self::assertTrue(symlink($this->root . '/src', $this->root . '/resources/js'));
+        $this->assertTrue(mkdir($this->root . '/resources'));
+        $this->assertTrue(symlink($this->root . '/src', $this->root . '/resources/js'));
         foreach ([
             '/tmp/generated', '../generated', 'src/../generated', 'src//generated',
-            'src/./generated', 'src\\generated', 'src/generated/', '',
+            'src/./generated', 'src\generated', 'src/generated/', '',
             'missing/js/generated', 'resources/js/generated',
         ] as $target) {
             foreach ([true, false] as $check) {
                 try {
                     $writer->synchronize($this->root, self::FILES, $check, $target);
-                    self::fail('Unsafe directory accepted: ' . $target);
+                    $this->fail('Unsafe directory accepted: ' . $target);
                 } catch (\LogicException $error) {
-                    self::assertNotSame('', $error->getMessage());
+                    $this->assertNotSame('', $error->getMessage());
                 }
             }
         }
-        self::assertDirectoryDoesNotExist($this->root . '/missing');
-        self::assertDirectoryDoesNotExist($this->root . '/src/generated');
+        $this->assertDirectoryDoesNotExist($this->root . '/missing');
+        $this->assertDirectoryDoesNotExist($this->root . '/src/generated');
     }
 
     public function testInvalidExplicitTargetDoesNotPartiallyUpdateFiles(): void
     {
         $writer = new GeneratedFiles();
-        self::assertTrue(mkdir($this->root . '/resources/js', 0700, true));
+        $this->assertTrue(mkdir($this->root . '/resources/js', 0700, true));
         $target = 'resources/js/generated';
         $writer->synchronize($this->root, self::FILES, relativeDirectory: $target);
         $directory = $this->root . '/' . $target;
@@ -189,25 +190,25 @@ final class GeneratedFilesTest extends TestCase
         $changed['routes'] = 'not owned';
         try {
             $writer->synchronize($this->root, $changed, relativeDirectory: $target);
-            self::fail('Invalid input accepted.');
+            $this->fail('Invalid input accepted.');
         } catch (\LogicException $error) {
-            self::assertStringContainsString('Invalid generated content', $error->getMessage());
+            $this->assertStringContainsString('Invalid generated content', $error->getMessage());
         }
-        self::assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
+        $this->assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
         $changed['routes'] = self::FILES['routes'];
         $outside = $this->root . '/unowned';
         file_put_contents($outside, self::FILES['routes']);
         unlink($directory . '/routes.ts');
-        self::assertTrue(link($outside, $directory . '/routes.ts'));
+        $this->assertTrue(link($outside, $directory . '/routes.ts'));
         foreach ([true, false] as $check) {
             try {
                 $writer->synchronize($this->root, $changed, $check, $target);
-                self::fail('Hardlinked output accepted.');
+                $this->fail('Hardlinked output accepted.');
             } catch (\LogicException $error) {
-                self::assertStringContainsString('Unsafe linked generated file', $error->getMessage());
+                $this->assertStringContainsString('Unsafe linked generated file', $error->getMessage());
             }
         }
-        self::assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
-        self::assertSame(self::FILES['routes'], file_get_contents($outside));
+        $this->assertSame(self::FILES['contracts'], file_get_contents($directory . '/contracts.ts'));
+        $this->assertSame(self::FILES['routes'], file_get_contents($outside));
     }
 }

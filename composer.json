@@ -1,17 +1,17 @@
 {
-    "name": "pepperfm/framework-dev",
+    "name": "pepperfm/sloyka-dev",
     "description": "Framework development harness",
     "type": "project",
     "require-dev": {
         "doctrine/migrations": "^3.10",
-        "friendsofphp/php-cs-fixer": "^3.95",
-        "pepperfm/framework-core": "0.2.0",
-        "pepperfm/framework-database": "0.2.0",
-        "pepperfm/framework-frontend": "0.2.0",
-        "pepperfm/framework-http": "0.2.0",
-        "pepperfm/framework-routing": "0.2.0",
-        "pepperfm/framework-session": "0.2.0",
-        "pepperfm/framework-types": "0.2.0",
+        "nikic/php-parser": "^5.10",
+        "pepperfm/sloyka-core": "0.2.0",
+        "pepperfm/sloyka-database": "0.2.0",
+        "pepperfm/sloyka-frontend": "0.2.0",
+        "pepperfm/sloyka-http": "0.2.0",
+        "pepperfm/sloyka-routing": "0.2.0",
+        "pepperfm/sloyka-session": "0.2.0",
+        "pepperfm/sloyka-types": "0.2.0",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
         "symfony/validator": "8.2.0"
@@ -19,78 +19,78 @@
     "repositories": [
         {
             "type": "path",
-            "url": "packages/core",
+            "url": "packages/sloyka-core",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-core": "0.2.0"
+                    "pepperfm/sloyka-core": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/http",
+            "url": "packages/sloyka-http",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-http": "0.2.0"
+                    "pepperfm/sloyka-http": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/routing",
+            "url": "packages/sloyka-routing",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-routing": "0.2.0"
+                    "pepperfm/sloyka-routing": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/frontend",
+            "url": "packages/sloyka-frontend",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-frontend": "0.2.0"
+                    "pepperfm/sloyka-frontend": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/session",
+            "url": "packages/sloyka-session",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-session": "0.2.0"
+                    "pepperfm/sloyka-session": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/types",
+            "url": "packages/sloyka-types",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-types": "0.2.0"
+                    "pepperfm/sloyka-types": "0.2.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "packages/database",
+            "url": "packages/sloyka-database",
             "options": {
                 "symlink": true,
                 "reference": "config",
                 "versions": {
-                    "pepperfm/framework-database": "0.2.0"
+                    "pepperfm/sloyka-database": "0.2.0"
                 }
             }
         }
@@ -110,8 +110,8 @@
     "scripts": {
         "test": "phpunit",
         "analyse": "phpstan analyse --no-progress",
-        "style:check": "php-cs-fixer fix --dry-run --diff",
-        "style:fix": "php-cs-fixer fix"
+        "style:check": "@php tooling/php-style/check.php",
+        "style:fix": "@php tooling/php-style/check.php --fix"
     },
     "license": "MIT"
 }

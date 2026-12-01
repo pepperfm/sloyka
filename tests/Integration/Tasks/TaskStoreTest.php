@@ -10,8 +10,21 @@ use PHPUnit\Framework\TestCase;
 
 final class TaskStoreTest extends TestCase
 {
+    #[DataProvider('provideProfileAValidationCases')]
+    public function testProfileAValidation(mixed $value, bool $valid, ?string $normalized): void
+    {
+        $input = CreateTaskInput::validate($value);
+        if ($valid) {
+            $this->assertInstanceOf(CreateTaskInput::class, $input);
+            $this->assertSame($normalized, $input->title);
+        } else {
+            $this->assertIsArray($input);
+            $this->assertNotSame('', $input['title']);
+        }
+    }
+
     /** @return iterable<string, array{mixed, bool, ?string}> */
-    public static function titleCases(): iterable
+    public static function provideProfileAValidationCases(): iterable
     {
         $path = dirname(__DIR__, 3) . '/research/profile-a/validation-cases.json';
         $json = file_get_contents($path);
@@ -34,18 +47,5 @@ final class TaskStoreTest extends TestCase
         }
         yield 'malformed UTF-8' => ["\xc3\x28", false, null];
         yield 'UTF-8 surrogate' => ["\xed\xa0\x80", false, null];
-    }
-
-    #[DataProvider('titleCases')]
-    public function testProfileAValidation(mixed $value, bool $valid, ?string $normalized): void
-    {
-        $input = CreateTaskInput::validate($value);
-        if ($valid) {
-            self::assertInstanceOf(CreateTaskInput::class, $input);
-            self::assertSame($normalized, $input->title);
-        } else {
-            self::assertIsArray($input);
-            self::assertNotSame('', $input['title']);
-        }
     }
 }

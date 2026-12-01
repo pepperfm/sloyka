@@ -58,7 +58,7 @@ return static function (Router $router): void {
     $router->get('/prepare-fail', static function (Request $request): Response {
         $request->getSession()->set('count', 999);
 
-        return new class () extends Response {
+        return new class extends Response {
             public function prepare(Request $request): static
             {
                 throw new \RuntimeException('Prepare failed.');
@@ -66,7 +66,7 @@ return static function (Router $router): void {
         };
     })->name('prepare-fail');
     $router->get('/save-fail', static function (Request $request): Response {
-        $request->getSession()->set('invalid', new class () {
+        $request->getSession()->set('invalid', new class {
             /** @return array<never, never> */
             public function __serialize(): array
             {

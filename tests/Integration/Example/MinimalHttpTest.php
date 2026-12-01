@@ -12,7 +12,7 @@ final class MinimalHttpTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         $example = $root . '/examples/minimal-http';
-        self::assertFileExists($example . '/vendor/autoload.php', 'Install example dependencies with composer --working-dir=examples/minimal-http install --no-dev.');
+        $this->assertFileExists($example . '/vendor/autoload.php', 'Install example dependencies with composer --working-dir=examples/minimal-http install --no-dev.');
         $socket = stream_socket_server('tcp://127.0.0.1:0');
         if ($socket === false) {
             throw new \RuntimeException('Cannot reserve example port.');
@@ -44,26 +44,26 @@ final class MinimalHttpTest extends TestCase
                 }
                 usleep(50_000);
             }
-            self::assertTrue($ready);
+            $this->assertTrue($ready);
 
             [$body, $headers] = self::request($address, '/health', 'GET', 200);
-            self::assertSame(['status' => 'ok'], json_decode($body, true, flags: JSON_THROW_ON_ERROR));
-            self::assertStringNotContainsString('x-example:', $headers);
+            $this->assertSame(['status' => 'ok'], json_decode($body, true, flags: JSON_THROW_ON_ERROR));
+            $this->assertStringNotContainsString('x-example:', $headers);
             [$body, $headers] = self::request($address, '/hello/Ada%20Lovelace', 'GET', 200);
-            self::assertSame(['message' => 'Hello, Ada Lovelace', 'url' => '/hello/Ada%20Lovelace'], json_decode($body, true, flags: JSON_THROW_ON_ERROR));
-            self::assertStringContainsString('x-example: minimal-http', $headers);
+            $this->assertSame(['message' => 'Hello, Ada Lovelace', 'url' => '/hello/Ada%20Lovelace'], json_decode($body, true, flags: JSON_THROW_ON_ERROR));
+            $this->assertStringContainsString('x-example: minimal-http', $headers);
 
             [$body, $headers] = self::request($address, '/hello/Ada', 'HEAD', 200);
-            self::assertSame('', $body);
-            self::assertStringContainsString('x-example: minimal-http', $headers);
+            $this->assertSame('', $body);
+            $this->assertStringContainsString('x-example: minimal-http', $headers);
             [$body, $headers] = self::request($address, '/health', 'POST', 405);
-            self::assertSame('Method Not Allowed', $body);
-            self::assertStringContainsString('allow: get, head', $headers);
-            self::assertSame('Not Found', self::request($address, '/missing', 'GET', 404)[0]);
-            self::assertSame('', self::request($address, '/missing', 'HEAD', 404)[0]);
-            self::assertSame('Internal Server Error', self::request($address, '/__test/failure', 'GET', 500)[0]);
-            self::assertSame('', self::request($address, '/__test/failure', 'HEAD', 500)[0]);
-            self::assertSame(['status' => 'ok'], json_decode(self::request($address, '/health', 'GET', 200)[0], true, flags: JSON_THROW_ON_ERROR));
+            $this->assertSame('Method Not Allowed', $body);
+            $this->assertStringContainsString('allow: get, head', $headers);
+            $this->assertSame('Not Found', self::request($address, '/missing', 'GET', 404)[0]);
+            $this->assertSame('', self::request($address, '/missing', 'HEAD', 404)[0]);
+            $this->assertSame('Internal Server Error', self::request($address, '/__test/failure', 'GET', 500)[0]);
+            $this->assertSame('', self::request($address, '/__test/failure', 'HEAD', 500)[0]);
+            $this->assertSame(['status' => 'ok'], json_decode(self::request($address, '/health', 'GET', 200)[0], true, flags: JSON_THROW_ON_ERROR));
         } finally {
             proc_terminate($process);
             foreach ($pipes as $pipe) {

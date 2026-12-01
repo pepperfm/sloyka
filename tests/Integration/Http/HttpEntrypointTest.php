@@ -35,40 +35,40 @@ final class HttpEntrypointTest extends TestCase
         }))->build()->get(HttpEntrypoint::class);
     }
 
+    #[DataProvider('provideInvalidHostCases')]
+    public function testInvalidHost(string $host): void
+    {
+        $request = Request::create('http://example.test');
+        $request->headers->set('Host', $host);
+        $response = $this->entrypoint()->handle($request);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Bad Request', $response->getContent());
+    }
+
     /** @return iterable<string, array{string}> */
-    public static function invalidHosts(): iterable
+    public static function provideInvalidHostCases(): iterable
     {
         foreach (['evil.test', 'example.test:0', 'example.test:65536', 'example.test:abc', 'example.test/path', 'example.test,evil.test', ' example.test'] as $host) {
             yield $host => [$host];
         }
     }
 
-    #[DataProvider('invalidHosts')]
-    public function testInvalidHost(string $host): void
-    {
-        $request = Request::create('http://example.test');
-        $request->headers->set('Host', $host);
-        $response = $this->entrypoint()->handle($request);
-        self::assertSame(400, $response->getStatusCode());
-        self::assertSame('Bad Request', $response->getContent());
-    }
-
     public function testMissingAndRepeatedHostAreRejected(): void
     {
         $request = Request::create('http://example.test');
         $request->headers->remove('Host');
-        self::assertSame(400, $this->entrypoint()->handle($request)->getStatusCode());
+        $this->assertSame(400, $this->entrypoint()->handle($request)->getStatusCode());
         $repeated = Request::create('http://example.test');
         $repeated->headers->set('Host', ['example.test', 'evil.test']);
-        self::assertSame(400, $this->entrypoint()->handle($repeated)->getStatusCode());
+        $this->assertSame(400, $this->entrypoint()->handle($repeated)->getStatusCode());
     }
 
     public function testNativeKernelWithoutRoutingAndForwardedHeadersIgnored(): void
     {
         $request = Request::create('http://example.test', server: ['HTTP_X_FORWARDED_HOST' => 'evil.test']);
         $response = $this->entrypoint()->handle($request);
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame('native:example.test', $response->getContent());
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('native:example.test', $response->getContent());
     }
 
     public function testPreparedBoundaryReceivesPreparedHeadResponseExactlyOnce(): void
@@ -78,7 +78,7 @@ final class HttpEntrypointTest extends TestCase
 
             public function prepare(Request $request): static
             {
-                ++$this->preparations;
+                $this->preparations++;
 
                 return parent::prepare($request);
             }
@@ -93,14 +93,14 @@ final class HttpEntrypointTest extends TestCase
 
             return $prepared;
         });
-        self::assertSame($page, $response);
-        self::assertSame(1, $page->preparations);
-        self::assertSame('yes', $response->headers->get('X-Finalized'));
+        $this->assertSame($page, $response);
+        $this->assertSame(1, $page->preparations);
+        $this->assertSame('yes', $response->headers->get('X-Finalized'));
     }
 
     public function testPreparedBoundaryUnwindsOnPreparationFailure(): void
     {
-        $page = new class () extends Response {
+        $page = new class extends Response {
             public function prepare(Request $request): static
             {
                 throw new \RuntimeException('private preparation exception');
@@ -118,35 +118,35 @@ final class HttpEntrypointTest extends TestCase
                 $cleaned = true;
             }
         });
-        self::assertSame(500, $response->getStatusCode());
-        self::assertSame('Internal Server Error', $response->getContent());
-        self::assertFalse($finalized);
-        self::assertTrue($cleaned);
+        $this->assertSame(500, $response->getStatusCode());
+        $this->assertSame('Internal Server Error', $response->getContent());
+        $this->assertFalse($finalized);
+        $this->assertTrue($cleaned);
     }
 
     public function testPreparedBoundaryRejectsSkippedOrReplacedResponse(): void
     {
         $entrypoint = $this->entrypoint();
         $request = Request::create('http://example.test');
-        self::assertSame(500, $entrypoint->handle($request, static fn (): Response => new Response())->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
+        $this->assertSame(500, $entrypoint->handle($request, static fn(): Response => new Response())->getStatusCode());
+        $this->assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $next($current);
 
             return new Response();
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
+        $this->assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $next($current);
 
             return $next($current);
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static fn (Request $current, \Closure $next): Response => $next(clone $current))->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
+        $this->assertSame(500, $entrypoint->handle($request, static fn(Request $current, \Closure $next): Response => $next(clone $current))->getStatusCode());
+        $this->assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $response = $next($current);
             $response->setContent('unprepared body');
 
             return $response;
         })->getStatusCode());
-        self::assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
+        $this->assertSame(500, $entrypoint->handle($request, static function (Request $current, \Closure $next): Response {
             $response = $next($current);
             $response->setStatusCode(204);
 
@@ -162,8 +162,8 @@ final class HttpEntrypointTest extends TestCase
 
             return $next($request);
         });
-        self::assertSame(400, $response->getStatusCode());
-        self::assertFalse($entered);
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertFalse($entered);
     }
 
     public function testServeCatchesBootstrapFailureWithoutLeakingOutput(): void
@@ -188,6 +188,6 @@ final class HttpEntrypointTest extends TestCase
     public function testServeCatchesMissingKernelBinding(): void
     {
         $this->expectOutputString('Internal Server Error');
-        HttpEntrypoint::serve(static fn (): Application => Application::configure(__DIR__)->with(new HttpModule())->build());
+        HttpEntrypoint::serve(static fn(): Application => Application::configure(__DIR__)->with(new HttpModule())->build());
     }
 }

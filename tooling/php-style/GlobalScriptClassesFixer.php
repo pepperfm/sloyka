@@ -4,77 +4,45 @@ declare(strict_types=1);
 
 namespace Sloyka\Tooling\Style;
 
-use PhpCsFixer\Fixer\FixerInterface;
-use PhpCsFixer\FixerDefinition\CodeSample;
-use PhpCsFixer\FixerDefinition\FixerDefinition;
-use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
-use PhpCsFixer\Tokenizer\Analyzer\ClassyAnalyzer;
-use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
-use PhpCsFixer\Tokenizer\Token;
-use PhpCsFixer\Tokenizer\Tokens;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Use_;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
 
-/* Complements global_namespace_import for PHP scripts without a namespace. */
-final class GlobalScriptClassesFixer implements FixerInterface
+final class GlobalScriptClassesFixer
 {
-    public function getName(): string
+    public function fix(string $source): string
     {
-        return 'Sloyka/global_script_classes';
-    }
-
-    public function getDefinition(): FixerDefinitionInterface
-    {
-        return new FixerDefinition(
-            'Qualify unimported global class references in global-namespace scripts.',
-            [new CodeSample("<?php\nthrow new LogicException('Example');\n")],
-        );
-    }
-
-    public function isCandidate(Tokens $tokens): bool
-    {
-        $namespaces = $tokens->getNamespaceDeclarations();
-
-        return count($namespaces) === 1 && $namespaces[0]->isGlobalNamespace() && $tokens->isTokenKindFound(T_STRING);
-    }
-
-    public function isRisky(): bool
-    {
-        return false;
-    }
-
-    public function getPriority(): int
-    {
-        return 0;
-    }
-
-    public function supports(\SplFileInfo $file): bool
-    {
-        return true;
-    }
-
-    public function fix(\SplFileInfo $file, Tokens $tokens): void
-    {
-        $imports = [];
-        foreach ((new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens) as $declaration) {
-            if ($declaration->isClass()) {
-                $imports[strtolower($declaration->getShortName())] = true;
+        $nodes = (new ParserFactory())->createForNewestSupportedVersion()->parse($source) ?? [];
+        foreach ($nodes as $node) {
+            if ($node instanceof Namespace_) {
+                return $source;
             }
         }
 
-        $analyzer = new ClassyAnalyzer();
-        for ($index = $tokens->count() - 1; $index >= 0; --$index) {
-            $token = $tokens[$index];
-            if (!$token->isGivenKind(T_STRING) || isset($imports[strtolower($token->getContent())])) {
-                continue;
-            }
+        $resolver = new class extends NameResolver {
+            /** @var list<int> */
+            public array $positions = [];
 
-            $previous = $tokens->getPrevMeaningfulToken($index);
-            if ($previous === null || $tokens[$previous]->isGivenKind(T_NS_SEPARATOR)) {
-                continue;
-            }
+            protected function resolveName(Name $name, int $type): Name
+            {
+                $resolved = parent::resolveName($name, $type);
+                if ($type === Use_::TYPE_NORMAL && $name->isUnqualified() && $resolved->isFullyQualified() && $name->toString() === $resolved->toString()) {
+                    $this->positions[] = $name->getStartFilePos();
+                }
 
-            if ($analyzer->isClassyInvocation($tokens, $index)) {
-                $tokens->insertAt($index, new Token([T_NS_SEPARATOR, '\\']));
+                return $resolved;
             }
+        };
+
+        (new NodeTraverser($resolver))->traverse($nodes);
+        rsort($resolver->positions);
+        foreach ($resolver->positions as $position) {
+            $source = substr_replace($source, '\\', $position, 0);
         }
+
+        return $source;
     }
 }

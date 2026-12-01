@@ -20,7 +20,7 @@ final class PageContractTest extends TestCase
         $page = Page::render('Tasks/Show', $props);
         $title = 'after';
         $nested['extra'] = 1;
-        self::assertSame(['nested' => ['title' => 'before']], $page->props);
+        $this->assertSame(['nested' => ['title' => 'before']], $page->props);
 
         $registry = new PageRegistry();
         $registry->add('Tasks/Show');
@@ -28,7 +28,7 @@ final class PageContractTest extends TestCase
         $registry->freeze();
         $registry->assertPage($page);
         $registry->assertPage(Page::render('Tasks/Index', new ExampleProps()));
-        self::assertSame([
+        $this->assertSame([
             ['component' => 'Tasks/Show', 'propsClass' => null],
             ['component' => 'Tasks/Index', 'propsClass' => ExampleProps::class],
         ], $registry->metadata());
@@ -36,8 +36,15 @@ final class PageContractTest extends TestCase
         $registry->add('Late');
     }
 
+    #[DataProvider('provideRejectsUnsupportedPropsCases')]
+    public function testRejectsUnsupportedProps(mixed $value): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Page::render('Tasks/Show', ['value' => $value]);
+    }
+
     /** @return iterable<string, array{mixed}> */
-    public static function invalidValues(): iterable
+    public static function provideRejectsUnsupportedPropsCases(): iterable
     {
         yield 'nonfinite' => [INF];
         yield 'nan' => [NAN];
@@ -49,14 +56,7 @@ final class PageContractTest extends TestCase
         $recursive = [];
         $recursive['self'] = &$recursive;
         yield 'recursive' => [$recursive];
-        yield 'depth' => [array_reduce(range(1, 34), static fn (mixed $v): array => [$v], 'deep')];
-    }
-
-    #[DataProvider('invalidValues')]
-    public function testRejectsUnsupportedProps(mixed $value): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        Page::render('Tasks/Show', ['value' => $value]);
+        yield 'depth' => [array_reduce(range(1, 34), static fn(mixed $v): array => [$v], 'deep')];
     }
 
     public function testReservedPropsCannotBeSupplied(): void

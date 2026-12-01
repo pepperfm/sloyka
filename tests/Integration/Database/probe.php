@@ -33,6 +33,7 @@ function verify(bool $condition, string $reason): void
 final class CleanupObservation
 {
     public bool $returned = false;
+
     public ?string $rollbackState = null;
 }
 
@@ -73,7 +74,7 @@ final readonly class DatabaseController
 /* Exercise the exact starter boundary, not a local reimplementation of its cleanup. */
 function verifyStarterBoundary(string $root, DatabaseConfig $config, bool $debug = false): void
 {
-    $boundary = require dirname(__DIR__, 3) . '/installer/templates/vue/bootstrap/request.php';
+    $boundary = require dirname(__DIR__, 3) . '/sloyka-installer/templates/vue/bootstrap/request.php';
     $storage = $root . '/sessions';
     $public = $root . '/public';
     $cookie = [];
@@ -84,7 +85,7 @@ function verifyStarterBoundary(string $root, DatabaseConfig $config, bool $debug
         $app = Application::configure($root)->with(
             new HttpModule(diagnostics: new DiagnosticPolicy(dirname(__DIR__, 3), enabled: $debug)),
             new RoutingModule($root . '/routes.php'),
-            new DatabaseModule(static fn (): DatabaseConfig => $config),
+            new DatabaseModule(static fn(): DatabaseConfig => $config),
             new SessionModule(new SessionConfig($storage, $public, cookieName: 'SLOYKASID')),
         )->build();
         $connection = $app->get(Connection::class);
@@ -161,12 +162,12 @@ try {
     verify(preg_match('~^/(?:private/)?tmp/m4-pg-[a-zA-Z0-9_-]+/sock$~D', $socket) === 1 && is_dir($socket), 'Unexpected socket.');
     verify(ctype_digit($port) && (int) $port >= 1024 && (int) $port <= 65535 && $database === 'framework' && $user === 'framework_runtime', 'Unexpected endpoint.');
     $config = new DatabaseConfig($database, $user, $read('PASSWORD'), socket: $socket, port: (int) $port);
-    $make = static fn (\Closure $factory) => Application::configure($root)->with(
+    $make = static fn(\Closure $factory) => Application::configure($root)->with(
         new HttpModule(),
         new RoutingModule($root . '/routes.php'),
         new DatabaseModule($factory),
     )->build();
-    $identityApp = $make(static fn (): DatabaseConfig => $config);
+    $identityApp = $make(static fn(): DatabaseConfig => $config);
     try {
         verify($identityApp->get(Connection::class)->fetchNumeric('SELECT current_database(), current_user, marker FROM runner_guard.identity') === [$database, $user, $marker], 'Wrong owned database identity.');
     } finally {
@@ -174,7 +175,7 @@ try {
     }
 
     foreach (['open' => 200, 'fail' => 500, 'lost' => 500] as $action => $status) {
-        $app = $make(static fn (): DatabaseConfig => $config);
+        $app = $make(static fn(): DatabaseConfig => $config);
         $db = $app->get(Connection::class);
         $lifecycle = $app->get(ConnectionLifecycle::class);
         $observation = new \CleanupObservation();
@@ -208,7 +209,7 @@ try {
 
     $calls = 0;
     $app = $make(static function () use (&$calls): never {
-        ++$calls;
+        $calls++;
         throw new \LogicException('private configuration');
     });
     $response = $app->get(HttpEntrypoint::class)->handle(Request::create('http://invalid.example/open'));

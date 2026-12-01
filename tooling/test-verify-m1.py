@@ -20,28 +20,30 @@ class GateTest(unittest.TestCase):
 
     def test_isolated_copy_includes_formatter_dependencies_and_installer(self):
         for name in (
+            "pun.toml",
+            "tooling/php-style/check.php",
             "tooling/php-style/BlockCommentsFixer.php",
             "tooling/php-style/GlobalScriptClassesFixer.php",
-            "installer/bin/sloyka",
-            "installer/templates/http/bake",
-            "installer/templates/vue/config/database.local.example.php",
-            "packages/console/src/Runtime/types-generate.php",
-            "packages/console/src/Runtime/migrate.php",
-            "packages/console/src/Runtime/http-server.php",
-            "packages/console/src/Runtime/vue-server.php",
+            "sloyka-installer/bin/sloyka",
+            "sloyka-installer/templates/http/bake",
+            "sloyka-installer/templates/vue/config/database.local.example.php",
+            "packages/sloyka-console/src/Runtime/types-generate.php",
+            "packages/sloyka-console/src/Runtime/migrate.php",
+            "packages/sloyka-console/src/Runtime/http-server.php",
+            "packages/sloyka-console/src/Runtime/vue-server.php",
         ):
             with self.subTest(path=name):
                 self.assertTrue((self.root / name).is_file(), name)
                 self.assertEqual((self.root / name).read_bytes(), (GATE["ROOT"] / name).read_bytes())
-        self.assertFalse((self.root / "installer/vendor").exists())
-        self.assertFalse((self.root / "installer/templates/vue/node_modules").exists())
-        self.assertFalse((self.root / "installer/templates/vue/config/database.local.php").exists())
+        self.assertFalse((self.root / "sloyka-installer/vendor").exists())
+        self.assertFalse((self.root / "sloyka-installer/templates/vue/node_modules").exists())
+        self.assertFalse((self.root / "sloyka-installer/templates/vue/config/database.local.php").exists())
 
     def verify_paths(self, consumer):
         GATE["verify_manifest_paths"](self.root / consumer, self.root)
 
     def change_manifest(self, package, edit):
-        path = self.root / "packages" / package / "composer.json"
+        path = self.root / "packages" / ("sloyka-" + package) / "composer.json"
         manifest = json.loads(path.read_text())
         edit(manifest)
         path.write_text(json.dumps(manifest, indent=4) + "\n")
@@ -49,23 +51,23 @@ class GateTest(unittest.TestCase):
     def test_http_dependency_drift_rejected_in_both_locks(self):
         self.change_manifest("http", lambda d: d["require"].update({"symfony/console": "^8.2"}))
         for consumer in (Path("."), GATE["HTTP"]):
-            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"framework-http.*require"):
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"sloyka-http.*require"):
                 self.verify_paths(consumer)
 
     def test_core_constraint_drift_rejected_in_all_locks(self):
         self.change_manifest("core", lambda d: d["require"].update({"php-di/php-di": "^7.2"}))
         for consumer in (Path("."), GATE["CORE"], GATE["HTTP"]):
-            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"framework-core.*require"):
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"sloyka-core.*require"):
                 self.verify_paths(consumer)
 
     def test_removed_requirement_is_drift(self):
         self.change_manifest("routing", lambda d: d["require"].pop("symfony/routing"))
-        with self.assertRaisesRegex(AssertionError, r"framework-routing.*require"):
+        with self.assertRaisesRegex(AssertionError, r"sloyka-routing.*require"):
             self.verify_paths(GATE["HTTP"])
 
     def test_autoload_drift_is_rejected(self):
         self.change_manifest("http", lambda d: d["autoload"]["psr-4"].update({"Sloyka\\Http\\": "lib/"}))
-        with self.assertRaisesRegex(AssertionError, r"framework-http.*autoload"):
+        with self.assertRaisesRegex(AssertionError, r"sloyka-http.*autoload"):
             self.verify_paths(GATE["HTTP"])
 
     def test_future_optional_imports_are_rejected(self):
@@ -89,7 +91,7 @@ class GateTest(unittest.TestCase):
             ("core", "use Sloyka\\CoreExtra\\Service;"),
         ]
         for package, declaration in cases:
-            path = next((self.root / "packages" / package / "src").glob("*.php"))
+            path = next((self.root / "packages" / ("sloyka-" + package) / "src").glob("*.php"))
             original = path.read_text()
             try:
                 path.write_text(original + "\n" + declaration + "\n")
@@ -103,9 +105,9 @@ class GateTest(unittest.TestCase):
         original = json.loads(path.read_text())
         for field in ("path", "mirror"):
             lock = json.loads(json.dumps(original))
-            package = next(p for p in lock["packages"] if p["name"] == "pepperfm/framework-http")
+            package = next(p for p in lock["packages"] if p["name"] == "pepperfm/sloyka-http")
             if field == "path":
-                package["dist"]["url"] = "../../packages/routing"
+                package["dist"]["url"] = "../../packages/sloyka-routing"
                 message = "path repository drift"
             else:
                 package["transport-options"]["symlink"] = True
@@ -115,12 +117,12 @@ class GateTest(unittest.TestCase):
                 self.verify_paths(GATE["HTTP"])
 
     def test_optional_package_dependencies_are_rejected(self):
-        self.change_manifest("http", lambda d: d["require"].update({"pepperfm/framework-queue": "^0.1"}))
+        self.change_manifest("http", lambda d: d["require"].update({"pepperfm/sloyka-queue": "^0.1"}))
         with self.assertRaisesRegex(AssertionError, "Forbidden package dependency"):
             GATE["verify_architecture"](self.root)
 
     def test_allowed_namespace_group_imports_and_aliases_pass(self):
-        path = self.root / "packages/core/src/Application.php"
+        path = self.root / "packages/sloyka-core/src/Application.php"
         path.write_text(path.read_text() + "\nuse Sloyka\\Core as C;\nuse Sloyka\\Core\\{ApplicationBuilder, Registration};\n")
         with contextlib.redirect_stdout(io.StringIO()):
             GATE["verify_architecture"](self.root)
@@ -128,7 +130,7 @@ class GateTest(unittest.TestCase):
     def test_runtime_and_dev_graphs_are_checked_separately(self):
         consumer = self.root / GATE["TASKS"]
         lock = json.loads((consumer / "composer.lock").read_text())
-        self.assertIn("pepperfm/framework-types", GATE["lock_graph"](consumer))
+        self.assertIn("pepperfm/sloyka-types", GATE["lock_graph"](consumer))
         runtime = GATE["lock_graph"](consumer, include_dev=False)
         self.assertEqual(set(runtime), GATE["TASKS_GRAPH"])
         installed = consumer / "vendor/composer/installed.json"
@@ -150,7 +152,7 @@ class GateTest(unittest.TestCase):
     def test_types_manifest_drift_rejected_in_both_dev_locks(self):
         self.change_manifest("types", lambda d: d["require"].update({"spatie/typescript-transformer": "^4.0"}))
         for consumer in (Path("."), GATE["TASKS"]):
-            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"framework-types.*require"):
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(AssertionError, r"sloyka-types.*require"):
                 self.verify_paths(consumer)
 
     def test_valid_graph_and_imports_pass(self):

@@ -1,6 +1,6 @@
 # Создание приложения Sloyka
 
-Sloyka — экспериментальный PHP-first framework. В серии 0.2 все framework-классы находятся в namespace Sloyka. Для новой установки: composer global require pepperfm/sloyka-installer:^0.2. Для перехода с 0.1 installer потребуется сменить constraint, например той же командой. Для воспроизведения независимой установки из checkout используйте [installer acceptance](../installer/README.md).
+Sloyka — экспериментальный PHP-first framework. В серии 0.2 все framework-классы находятся в namespace Sloyka. Для новой установки: composer global require pepperfm/sloyka-installer:^0.2. Для перехода с 0.1 installer потребуется сменить constraint, например той же командой. Для воспроизведения независимой установки из checkout используйте [installer acceptance](../sloyka-installer/README.md).
 
 ## Требования
 
@@ -47,7 +47,7 @@ HTTP:
 
 - [Структура и ответственность слоёв](application-architecture.md)
 - [Руководство разработчика](developer-guide.md)
-- [HTTP starter](../installer/templates/http/README.md), [Vue starter](../installer/templates/vue/README.md)
+- [HTTP starter](../sloyka-installer/templates/http/README.md), [Vue starter](../sloyka-installer/templates/vue/README.md)
 - [Текущий Tasks](../examples/tasks-current/README.md) — regression consumer, не шаблон нового приложения. [Исторический Tasks](../examples/tasks/README.md) сохранён без правок для воспроизводимости M4.
 
 ## Переход старого приложения вручную

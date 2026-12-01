@@ -14,8 +14,7 @@ node_modules/
 *.draft
 research/spikes/**/var/
 
-.php-cs-fixer.cache
-
 __pycache__/
 *.pyc
 .idea
+.codex

@@ -48,22 +48,22 @@ final class ApplicationCompositionSapiTest extends TestCase
                 }
                 usleep(50_000);
             }
-            self::assertTrue($ready);
+            $this->assertTrue($ready);
 
             [$body, $headers] = self::request($address, '/');
-            self::assertStringContainsString(' 200 ', $headers[0]);
-            self::assertStringContainsString('"component":"Welcome"', $body);
-            self::assertStringContainsString('/build/resources/js/app.ts', $body);
+            $this->assertStringContainsString(' 200 ', $headers[0]);
+            $this->assertStringContainsString('"component":"Welcome"', $body);
+            $this->assertStringContainsString('/build/resources/js/app.ts', $body);
 
             [$body, $headers] = self::request($address, '/dashboard/Ada', true);
-            self::assertStringContainsString(' 200 ', $headers[0]);
-            self::assertContains('x-inertia: true', array_map('strtolower', $headers));
-            self::assertStringContainsString('"component":"Dashboard"', $body);
-            self::assertStringContainsString('"name":"Ada"', $body);
+            $this->assertStringContainsString(' 200 ', $headers[0]);
+            $this->assertContains('x-inertia: true', array_map('strtolower', $headers));
+            $this->assertStringContainsString('"component":"Dashboard"', $body);
+            $this->assertStringContainsString('"name":"Ada"', $body);
             foreach (['/unknown' => 500, '/mismatch' => 500, '/missing' => 404] as $path => $status) {
                 [, $headers] = self::request($address, $path, true);
-                self::assertStringContainsString(' ' . $status . ' ', $headers[0]);
-                self::assertNotContains('x-inertia: true', array_map('strtolower', $headers));
+                $this->assertStringContainsString(' ' . $status . ' ', $headers[0]);
+                $this->assertNotContains('x-inertia: true', array_map('strtolower', $headers));
             }
         } finally {
             proc_terminate($process);

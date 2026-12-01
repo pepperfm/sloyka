@@ -18,7 +18,7 @@ $diagnostics ??= new DiagnosticPolicy($root, enabled: $config['debug']);
 
 return Application::configure($root)->with(
     new HttpModule(allowedHosts: $config['allowedHosts'], diagnostics: $diagnostics),
-    new DatabaseModule(static fn () => (require $root . '/config/database.php')()),
+    new DatabaseModule(static fn() => (require $root . '/config/database.php')()),
     new RoutingModule($root . '/routes/web.php', resultResolver: TaskPageRenderer::class),
     new FrontendModule($root . '/routes/pages.php', require $root . '/config/frontend.php'),
     new SessionModule(new SessionConfig($config['sessionDir'], $root . '/public', cookieName: 'SLOYKASID')),

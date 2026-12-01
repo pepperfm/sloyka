@@ -12,7 +12,7 @@ ROOT = M1["ROOT"]
 check = M1["check"]
 DB = Path("tests/Fixtures/Distribution/database-only")
 TASKS = M1["TASKS"]
-DB_GRAPH = M1["CORE_GRAPH"] | {"pepperfm/framework-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache", "psr/log"}
+DB_GRAPH = M1["CORE_GRAPH"] | {"pepperfm/sloyka-database", "doctrine/dbal", "doctrine/deprecations", "psr/cache", "psr/log"}
 sys.path.insert(0, str(ROOT / "research/spikes/m4"))
 from cluster import disposable, clean_env
 
@@ -101,7 +101,7 @@ def main():
         M1["verify_architecture"](root)
         graph = M1["install"](root / DB, env, root, DB_GRAPH)
         dev = M1["install"](root / TASKS, env, root)
-        check("doctrine/migrations" in dev and "pepperfm/framework-database" in dev, "Missing dev migration dependencies")
+        check("doctrine/migrations" in dev and "pepperfm/sloyka-database" in dev, "Missing dev migration dependencies")
         php(root / TASKS, ["bin/migrate", "migrations:status", "--no-interaction"], env, 2,
             "Invalid database configuration: Missing environment variable: TASKS_DB_PORT")
         check(not (root / "vendor").exists(), "Root vendor participated")

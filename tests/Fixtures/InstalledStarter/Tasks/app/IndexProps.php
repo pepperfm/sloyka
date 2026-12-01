@@ -17,6 +17,6 @@ final readonly class IndexProps implements PageProps
     /** @return array{tasks: list<array{id: int, title: string, created_at: string, completed: bool}>} */
     public function toArray(): array
     {
-        return ['tasks' => array_map(static fn (TaskData $task): array => $task->toArray(), $this->tasks)];
+        return ['tasks' => array_map(static fn(TaskData $task): array => $task->toArray(), $this->tasks)];
     }
 }

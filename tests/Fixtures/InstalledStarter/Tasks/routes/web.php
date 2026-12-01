@@ -10,7 +10,7 @@ use Sloyka\Frontend\PageResult;
 use Sloyka\Routing\Router;
 
 return static function (Router $router): void {
-    $router->get('/', static fn (): PageResult => Page::render('Welcome'))->name('home');
+    $router->get('/', static fn(): PageResult => Page::render('Welcome'))->name('home');
     $router->get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
     $router->get('/tasks/{id}', [TaskController::class, 'show'])->where('id', '[1-9][0-9]*')->name('tasks.show')->middleware(TaskId::class);
     $router->post('/tasks/{id}/complete', [TaskController::class, 'complete'])->where('id', '[1-9][0-9]*')->name('tasks.complete')->middleware(TaskId::class, TaskCsrf::class);

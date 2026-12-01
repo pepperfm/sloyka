@@ -10,6 +10,6 @@ use Sloyka\Routing\Router;
 return static function (Router $router): void {
     $router->get('/', [HomeController::class, 'index'])->name('home');
     $router->get('/dashboard/{name}', [HomeController::class, 'show'])->where('name', '[A-Za-z0-9_-]+')->name('dashboard');
-    $router->get('/unknown', static fn (): PageResult => Page::render('Unknown'))->name('unknown');
-    $router->get('/mismatch', static fn (): PageResult => Page::render('Dashboard'))->name('mismatch');
+    $router->get('/unknown', static fn(): PageResult => Page::render('Unknown'))->name('unknown');
+    $router->get('/mismatch', static fn(): PageResult => Page::render('Dashboard'))->name('mismatch');
 };
