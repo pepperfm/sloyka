@@ -7,7 +7,9 @@ namespace Sloyka\Http;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Around middleware: next действителен только в пределах handle. */
+/*
+ * Around middleware: next действителен только в пределах handle.
+ */
 interface Middleware
 {
     /**

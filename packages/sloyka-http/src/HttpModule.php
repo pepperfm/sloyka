@@ -11,7 +11,9 @@ use function DI\autowire;
 use function DI\get;
 use function DI\value;
 
-/* Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel. */
+/*
+ * Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel.
+ */
 final readonly class HttpModule implements Module
 {
     /**
@@ -54,7 +56,13 @@ final readonly class HttpModule implements Module
         ));
         $registration->define(MiddlewarePipeline::class, autowire(), overridable: false);
         $registration->define(RequestTransport::class, autowire(), overridable: false);
-        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class))->constructorParameter('diagnostics', get(DiagnosticPolicy::class)), overridable: false);
+        DiagnosticPolicy::class
+            |> get(...)
+            |> (fn($x) => autowire()
+                ->constructorParameter('middleware', value($middleware))
+                ->constructorParameter('transport', get(RequestTransport::class))
+                ->constructorParameter('diagnostics', $x))
+            |> (fn($x) => $registration->define(HttpEntrypoint::class, $x, overridable: false));
     }
 
     /**

@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
-/* Владеет HTTP boundary; send выполняется только в SAPI entrypoint. */
+/*
+ * Владеет HTTP boundary; send выполняется только в SAPI entrypoint.
+ */
 final readonly class HttpEntrypoint
 {
     /**
@@ -144,7 +146,7 @@ final readonly class HttpEntrypoint
                 }
                 $policy = $candidate;
             }
-            /* До завершения внешней границы проверяем и SAPI, не только prepare(). */
+            // До завершения внешней границы проверяем и SAPI, не только prepare().
             $boundary = $aroundPreparedResponse === null ? null : static function (Request $current, \Closure $next) use ($aroundPreparedResponse, $assertClean): Response {
                 return $aroundPreparedResponse($current, static function (Request $candidate) use ($next, $assertClean): Response {
                     $response = $next($candidate);
@@ -168,8 +170,8 @@ final readonly class HttpEntrypoint
             }
         }
 
-        /* Прямые send/header/flush, снятие защитного буфера и non-removable buffers */
-        /* не поддерживаются: произвольный доверенный PHP не является sandbox. */
+        // Прямые send/header/flush, снятие защитного буфера и non-removable buffers
+        // не поддерживаются: произвольный доверенный PHP не является sandbox.
         if (self::headersAlreadySent() || ob_get_level() !== $level) {
             throw new \LogicException('Cannot safely send the HTTP response.');
         }
