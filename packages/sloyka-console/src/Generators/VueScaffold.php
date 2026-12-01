@@ -6,7 +6,9 @@ namespace Sloyka\Console\Generators;
 
 final class VueScaffold
 {
-    /** @return array{path: string, component: string} */
+    /**
+     * @return array{path: string, component: string}
+     */
     public static function generate(ScaffoldWriter $writer, string $name): array
     {
         $parts = Name::segments($name, page: true);

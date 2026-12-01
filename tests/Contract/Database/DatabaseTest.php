@@ -93,7 +93,9 @@ final class DatabaseTest extends TestCase
         )->declare();
     }
 
-    /** @param array<string, mixed> $overrides */
+    /**
+     * @param array<string, mixed> $overrides
+     */
     #[DataProvider('provideInvalidConfigIsRejectedWithoutSecretsCases')]
     public function testInvalidConfigIsRejectedWithoutSecrets(array $overrides): void
     {
@@ -107,7 +109,9 @@ final class DatabaseTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{array<string, mixed>}> */
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
     public static function provideInvalidConfigIsRejectedWithoutSecretsCases(): iterable
     {
         yield 'no endpoint' => [[]];

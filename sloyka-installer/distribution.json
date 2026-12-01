@@ -1,0 +1,56 @@
+{
+    "package": [
+        "composer.json",
+        "README.md",
+        "bin/sloyka",
+        "src/OwnedProcess.php",
+        "src/Project.php",
+        "src/Template.php",
+        "distribution.json",
+        "LICENSE"
+    ],
+    "templates": {
+        "http": [
+            ".gitignore",
+            "README.md",
+            "bootstrap/app.php",
+            "config/app.php",
+            "composer.json",
+            "public/index.php",
+            "routes/web.php",
+            "LICENSE",
+            "bake",
+            "app/Http/Controllers/HomeController.php"
+        ],
+        "vue": [
+            ".gitignore",
+            "README.md",
+            "bootstrap/app.php",
+            "bootstrap/request.php",
+            "bun.lock",
+            "composer.json",
+            "config/app.php",
+            "config/frontend.php",
+            "config/database.local.example.php",
+            "config/database.php",
+            "package.json",
+            "routes/pages.php",
+            "public/index.php",
+            "routes/web.php",
+            "resources/js/Pages/Welcome.vue",
+            "resources/js/app.ts",
+            "resources/css/main.css",
+            "resources/js/generated/contracts.ts",
+            "resources/js/generated/pages.ts",
+            "resources/js/generated/routes.ts",
+            "tsconfig.json",
+            "type-exports.php",
+            "vite.config.ts",
+            "LICENSE",
+            "bake",
+            "app/Http/Controllers/HomeController.php",
+            "database/migrations/.gitkeep",
+            "config/migrations.php"
+        ]
+    }
+}

@@ -36,7 +36,9 @@ final class RegistrationTest extends TestCase
         $this->assertSame('user-value', $builder->build()->get('key'));
     }
 
-    /** @param list<string> $dependencies */
+    /**
+     * @param list<string> $dependencies
+     */
     #[DataProvider('provideInvalidBindingDeclarationsCases')]
     public function testInvalidBindingDeclarations(array $dependencies, ?string $owner, string $id, string $message): void
     {
@@ -53,7 +55,9 @@ final class RegistrationTest extends TestCase
         $builder->declare();
     }
 
-    /** @return iterable<string, array{list<string>, ?string, string, string}> */
+    /**
+     * @return iterable<string, array{list<string>, ?string, string, string}>
+     */
     public static function provideInvalidBindingDeclarationsCases(): iterable
     {
         yield 'duplicate' => [['base'], null, 'key', 'Duplicate binding'];
@@ -118,7 +122,9 @@ final class RegistrationTest extends TestCase
         $builder->declare();
     }
 
-    /** @return iterable<string, array{string}> */
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function forbiddenIds(): iterable
     {
         yield 'container' => [\DI\Container::class];

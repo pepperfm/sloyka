@@ -7,6 +7,8 @@ namespace Sloyka\Frontend;
 /* Явный контракт экспорта публичных props. */
 interface PageProps
 {
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array;
 }

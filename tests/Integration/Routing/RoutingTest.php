@@ -49,7 +49,9 @@ final readonly class ExampleController
 
 final class ExtraResolver implements ValueResolverInterface
 {
-    /** @return iterable<string> */
+    /**
+     * @return iterable<string>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         return match ($argument->getName()) {
@@ -62,7 +64,9 @@ final class ExtraResolver implements ValueResolverInterface
 
 final class SecondResolver implements ValueResolverInterface
 {
-    /** @return iterable<string> */
+    /**
+     * @return iterable<string>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         return $argument->getName() === 'extra' ? ['second'] : [];
@@ -71,7 +75,9 @@ final class SecondResolver implements ValueResolverInterface
 
 final class ServiceResolver implements ValueResolverInterface
 {
-    /** @return iterable<Label> */
+    /**
+     * @return iterable<Label>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         return $argument->getName() === 'service' ? [new Label('explicit')] : [];
@@ -80,7 +86,9 @@ final class ServiceResolver implements ValueResolverInterface
 
 final class WrongTypeResolver implements ValueResolverInterface
 {
-    /** @return iterable<int> */
+    /**
+     * @return iterable<int>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         return $argument->getName() === 'extra' ? [123] : [];
@@ -89,7 +97,9 @@ final class WrongTypeResolver implements ValueResolverInterface
 
 final class RoutingTest extends TestCase
 {
-    /** @param list<class-string<ValueResolverInterface>> $resolvers */
+    /**
+     * @param list<class-string<ValueResolverInterface>> $resolvers
+     */
     private function builder(array $resolvers = []): ApplicationBuilder
     {
         return Application::configure(__DIR__)->with(
@@ -113,7 +123,7 @@ final class RoutingTest extends TestCase
         $this->assertSame([ExampleController::class, '__invoke'], $router->freeze()->get('invoke')->handler);
         foreach (['__construct', '__destruct', '__call', '__callStatic', '__toString', '__get', '__INVOKE'] as $method) {
             try {
-                (new Router())->get('/magic', [ExampleController::class, $method]);
+                new Router()->get('/magic', [ExampleController::class, $method]);
                 $this->fail('Unexpected magic controller method accepted.');
             } catch (\InvalidArgumentException $error) {
                 $this->assertSame('Invalid controller metadata.', $error->getMessage());
@@ -146,7 +156,9 @@ final class RoutingTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{string, string, int, string}> */
+    /**
+     * @return iterable<string, array{string, string, int, string}>
+     */
     public static function provideResponseContractCases(): iterable
     {
         yield 'post' => ['/items/7', 'POST', 201, '7'];

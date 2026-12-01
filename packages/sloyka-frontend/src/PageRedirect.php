@@ -15,7 +15,9 @@ final readonly class PageRedirect
     {
     }
 
-    /** @param array<string, mixed> $parameters */
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function toRoute(string $name, array $parameters = []): RedirectResponse
     {
         if ($this->routes->get($name)->method !== 'GET') {

@@ -14,7 +14,9 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 /* Владеет HTTP boundary; send выполняется только в SAPI entrypoint. */
 final readonly class HttpEntrypoint
 {
-    /** @param list<\Closure|string> $middleware */
+    /**
+     * @param list<\Closure|string> $middleware
+     */
     public function __construct(
         private HttpKernelInterface $kernel,
         private HostPolicy $hosts,
@@ -133,7 +135,9 @@ final readonly class HttpEntrypoint
             $original = clone $request;
             $method = $request->getRealMethod();
             if ($diagnostics !== null) {
-                /** @var mixed $candidate PHP does not enforce the callback PHPDoc return type. */
+                /**
+                 * @var mixed $candidate PHP does not enforce the callback PHPDoc return type
+                 */
                 $candidate = $diagnostics();
                 if (!$candidate instanceof DiagnosticPolicy) {
                     throw new \LogicException('Invalid diagnostic policy.');

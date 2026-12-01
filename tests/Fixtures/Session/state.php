@@ -58,7 +58,9 @@ $assertRestored = static function () use ($stack, $ini, $handler): void {
     checkState($previous === $handler, 'Error handler leaked.');
 };
 
-/** @param array<string,string> $jar @param array<string,mixed> $headers */
+/**
+ * @param array<string,string> $jar @param array<string,mixed> $headers
+ */
 $request = static function (array &$jar, string $path = '/state', string $method = 'GET', int $expected = 200, array $headers = [], string $body = '') use ($entry, $boundary, $assertRestored, $stack): Response {
     $q = Request::create('https://localhost' . $path, $method, cookies: $jar, content: $body);
     $q->headers->add($headers);
@@ -89,7 +91,9 @@ $request = static function (array &$jar, string $path = '/state', string $method
     return $response;
 };
 
-/** @return array{count: int, csrf: string, errors: array<string, string>} */
+/**
+ * @return array{count: int, csrf: string, errors: array<string, string>}
+ */
 function state(Response $response): array
 {
     $data = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);

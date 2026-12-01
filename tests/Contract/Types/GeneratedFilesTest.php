@@ -129,7 +129,7 @@ final class GeneratedFilesTest extends TestCase
         mkdir($outside);
         symlink($outside, $this->root . '/src/generated');
         $this->expectExceptionMessage('Unsafe generated directory');
-        (new GeneratedFiles())->synchronize($this->root, self::FILES);
+        new GeneratedFiles()->synchronize($this->root, self::FILES);
     }
 
     public function testExplicitResourcesDirectoryDoesNotAffectLegacyOutput(): void

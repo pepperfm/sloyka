@@ -40,8 +40,8 @@ final class PhpStyleTest extends TestCase
         $this->assertStringContainsString('/* A plain description. */', $result);
         $this->assertStringContainsString('/* plain line */', $result);
         $this->assertStringContainsString('/* hash comment */', $result);
-        $this->assertStringContainsString('/** @internal */', $result);
-        $this->assertStringContainsString('/** @var list<string> $items */', $result);
+        $this->assertStringContainsString("/**\n     * @internal\n     */", $result);
+        $this->assertStringContainsString("/**\n         * @var list<string> \$items\n         */", $result);
         $this->assertStringContainsString("['// literal', '# literal', '/** literal */']", $result);
         $this->assertStringContainsString('// @phpstan-ignore-next-line', $result);
         $this->assertStringContainsString('// contains */ and cannot safely become a block', $result);
@@ -103,7 +103,7 @@ final class PhpStyleTest extends TestCase
     public function testAliasedGlobalClassesAreNotRewrittenAsDifferentClasses(): void
     {
         $source = '<?php use \LogicException as Failure; function run(): Failure { return new Failure(); }';
-        $this->assertSame($source, (new GlobalScriptClassesFixer())->fix($source));
+        $this->assertSame($source, new GlobalScriptClassesFixer()->fix($source));
     }
 
     public function testMultipleNamespacesAreNotRewrittenByGlobalScriptFixer(): void
@@ -119,6 +119,6 @@ final class PhpStyleTest extends TestCase
                 function run(): Thing { return new Thing(); }
             }
             PHP;
-        $this->assertSame($source, (new GlobalScriptClassesFixer())->fix($source));
+        $this->assertSame($source, new GlobalScriptClassesFixer()->fix($source));
     }
 }

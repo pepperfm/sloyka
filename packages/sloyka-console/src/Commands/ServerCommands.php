@@ -15,7 +15,7 @@ final class ServerCommands
 {
     public static function register(Application $app, string $root, bool $vue, bool $diagnostics = false): void
     {
-        $serve = (new Command('serve'))
+        $serve = new Command('serve')
             ->setDescription('Start the local PHP development server')
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Loopback port', $vue ? '45174' : '8000')
             ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $vue, $diagnostics): int {
@@ -24,7 +24,7 @@ final class ServerCommands
 
                 return self::serve($root, $port, $output, $vue, $debug);
             });
-        $dev = (new Command('dev'))
+        $dev = new Command('dev')
             ->setDescription($vue ? 'Start PHP and Vite together' : 'Start the local PHP server')
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Loopback PHP port', $vue ? '45174' : '8000')
             ->addOption('vite-port', null, InputOption::VALUE_REQUIRED, 'Loopback Vite port (Vue)', '45173')

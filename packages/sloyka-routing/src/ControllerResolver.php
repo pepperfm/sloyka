@@ -8,7 +8,9 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerResolver as NativeControllerResolver;
 
-/* Нативное разрешение callable с DI вместо самостоятельного new. */
+/*
+ * Нативное разрешение callable с DI вместо самостоятельного new.
+ */
 final class ControllerResolver extends NativeControllerResolver
 {
     public function __construct(private readonly ContainerInterface $container)
@@ -24,7 +26,7 @@ final class ControllerResolver extends NativeControllerResolver
             && is_string($handler[0] ?? null)
             && is_string($handler[1] ?? null)
         ) {
-            if (!(new \ReflectionMethod($handler[0], $handler[1]))->isPublic()) {
+            if (!new \ReflectionMethod($handler[0], $handler[1])->isPublic()) {
                 throw new \LogicException('Controller method is not public.');
             }
         }

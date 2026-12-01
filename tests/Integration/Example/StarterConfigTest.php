@@ -20,7 +20,9 @@ final class StarterConfigTest extends TestCase
         'SLOYKA_DB_PORT' => '5432',
     ];
 
-    /** @param array<string, string> $values */
+    /**
+     * @param array<string, string> $values
+     */
     private function withEnvironment(array $values, \Closure $check): void
     {
         $keys = ['SLOYKA_APP_DEBUG', 'SLOYKA_SESSION_DIR', 'SLOYKA_VITE_ORIGIN'];

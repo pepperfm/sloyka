@@ -19,7 +19,9 @@ final class RouterTest extends TestCase
         $router->freeze();
     }
 
-    /** @return iterable<string, array{string}> */
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function provideInvalidRoutePathCases(): iterable
     {
         foreach (['relative', '//bad', '/{_controller}', '/{_route}', '/{_route_params}', '/{id}/{id}', '/{id', '/{id}.json', '/foo?bar', '/foo#bar', '/a\b'] as $path) {

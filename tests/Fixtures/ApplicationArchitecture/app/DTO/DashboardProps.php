@@ -12,7 +12,9 @@ final readonly class DashboardProps implements PageProps
     {
     }
 
-    /** @return array{name: string} */
+    /**
+     * @return array{name: string}
+     */
     public function toArray(): array
     {
         return ['name' => $this->name];

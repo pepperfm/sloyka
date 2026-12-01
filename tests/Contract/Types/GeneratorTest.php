@@ -72,14 +72,14 @@ final class GeneratorTest extends TestCase
         $selection = require $root . '/type-exports.php';
         $this->assertInstanceOf(ExportSelection::class, $selection);
         $snapshot = TaskApplication::configure($root)->declare();
-        $files = (new ContractGenerator())->generate($snapshot, $selection);
+        $files = new ContractGenerator()->generate($snapshot, $selection);
         $this->assertStringContainsString('"Tasks/Index": IndexProps & ProtocolProps & { readonly csrf: string }', $files['pages']);
         $this->assertStringContainsString('"Tasks/Show": ShowProps & ProtocolProps & { readonly csrf: string };', $files['pages']);
         $this->assertStringNotContainsString('backUrl', $files['contracts']);
         $this->assertStringNotContainsString('action:', $files['contracts']);
         $literal = Fixture::builder($this->root)->declare();
         $this->expectExceptionMessage('Literal page cannot be typed');
-        (new ContractGenerator())->generate($literal, new ExportSelection([], [], [['component' => 'Literal', 'csrf' => false]]));
+        new ContractGenerator()->generate($literal, new ExportSelection([], [], [['component' => 'Literal', 'csrf' => false]]));
     }
 
     public function testPageClassIdentityAgreesWithRuntime(): void
@@ -96,7 +96,7 @@ final class GeneratorTest extends TestCase
         $snapshot = new \Sloyka\Core\Declarations($this->root, [], [], [
             ['owner' => 'frontend', 'key' => 'pages', 'value' => $registry->metadata()],
         ]);
-        $files = (new ContractGenerator())->generate($snapshot, new ExportSelection([
+        $files = new ContractGenerator()->generate($snapshot, new ExportSelection([
             ['class' => IndexProps::class, 'name' => 'IndexProps'],
             ['class' => TaskData::class, 'name' => 'TaskData'],
         ], [], [['component' => 'Tasks/Index', 'csrf' => false]]));
@@ -134,7 +134,7 @@ final class GeneratorTest extends TestCase
         $alias = strtolower(TaskData::class);
         $this->assertTrue(class_exists($alias));
         $this->expectExceptionMessage('Duplicate canonical type export');
-        (new ContractGenerator())->generate($snapshot, new ExportSelection([
+        new ContractGenerator()->generate($snapshot, new ExportSelection([
             ['class' => TaskData::class, 'name' => 'TaskData'],
             ['class' => $alias, 'name' => 'TaskAlias'],
         ], []));
@@ -196,7 +196,9 @@ final readonly class FloatDto
 
 final readonly class MapDto
 {
-    /** @param array<string, string> $value */
+    /**
+     * @param array<string, string> $value
+     */
     public function __construct(public array $value)
     {
     }

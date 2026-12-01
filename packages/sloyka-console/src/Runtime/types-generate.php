@@ -31,8 +31,8 @@ try {
         throw new \LogicException('Expected ExportSelection.');
     }
     $snapshot = (require $root . '/bootstrap/app.php')->declare();
-    $files = (new ContractGenerator())->generate($snapshot, $selection);
-    (new GeneratedFiles())->synchronize($root, $files, $argc === 2, relativeDirectory: 'resources/js/generated');
+    $files = new ContractGenerator()->generate($snapshot, $selection);
+    new GeneratedFiles()->synchronize($root, $files, $argc === 2, relativeDirectory: 'resources/js/generated');
     fwrite(STDOUT, $argc === 2 ? "Generated contracts are current.\n" : "Generated contracts are current or updated.\n");
 } catch (\Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $bootstrap = static function (): Application {
-    /** @var Application|null $app */
+    /**
+     * @var Application|null $app
+     */
     static $app = null;
 
     return $app ??= require dirname(__DIR__) . '/bootstrap.php';

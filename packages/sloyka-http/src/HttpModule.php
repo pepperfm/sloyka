@@ -30,7 +30,9 @@ final readonly class HttpModule implements Module
         return 'http';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return [];
@@ -55,7 +57,9 @@ final readonly class HttpModule implements Module
         $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class))->constructorParameter('diagnostics', get(DiagnosticPolicy::class)), overridable: false);
     }
 
-    /** @param array<array-key, mixed> $middleware */
+    /**
+     * @param array<array-key, mixed> $middleware
+     */
     private static function validateMiddleware(array $middleware): void
     {
         if (!array_is_list($middleware)) {

@@ -57,7 +57,9 @@ final readonly class TaskController
             : ErrorMapper::response(404);
     }
 
-    /** @return array<array-key, mixed>|Response Unknown fields are ignored, never merged with query. */
+    /**
+     * @return array<array-key, mixed>|Response unknown fields are ignored, never merged with query
+     */
     private static function payload(Request $request): array|Response
     {
         $type = strtolower(trim(explode(';', $request->headers->get('Content-Type') ?? '', 2)[0]));

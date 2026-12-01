@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 namespace Sloyka\Types;
 
-/* Явный opt-in: экспорт DTO, named routes и typed pages. */
+/*
+ * Явный opt-in: экспорт DTO, named routes и typed pages.
+ */
 final readonly class ExportSelection
 {
-    /** @var list<array{class: string, name: string}> */
+    /**
+     * @var list<array{class: string, name: string}>
+     */
     public array $types;
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public array $routes;
 
-    /** @var list<array{component: string, csrf: bool}> */
+    /**
+     * @var list<array{component: string, csrf: bool}>
+     */
     public array $pages;
 
     /**
@@ -43,7 +51,7 @@ final readonly class ExportSelection
                 || trim($type['class']) !== $type['class']
                 || !is_string($type['name'] ?? null)
             ) {
-                throw new \InvalidArgumentException('Invalid type export at index ' . $index);
+                throw new \InvalidArgumentException("Invalid type export at index $index");
             }
             $name = $type['name'];
             $class = $type['class'];
@@ -53,7 +61,7 @@ final readonly class ExportSelection
                 || isset($classes[$class])
                 || isset($names[$name])
             ) {
-                throw new \InvalidArgumentException('Invalid or duplicate type export: ' . $name);
+                throw new \InvalidArgumentException("Invalid or duplicate type export: $name");
             }
             $classes[$class] = true;
             $names[$name] = true;
@@ -67,11 +75,11 @@ final readonly class ExportSelection
                 || trim($route) === ''
                 || trim($route) !== $route
             ) {
-                throw new \InvalidArgumentException('Invalid route export at index ' . $index);
+                throw new \InvalidArgumentException("Invalid route export at index $index");
             }
             $validatedRoutes[] = $route;
         }
-        if (count($validatedRoutes) !== count(array_unique($validatedRoutes, SORT_STRING))) {
+        if (count($validatedRoutes) !== count(array_unique($validatedRoutes))) {
             throw new \InvalidArgumentException('Duplicate route export.');
         }
 
@@ -85,12 +93,12 @@ final readonly class ExportSelection
                 || trim($page['component']) !== $page['component']
                 || !is_bool($page['csrf'] ?? null)
             ) {
-                throw new \InvalidArgumentException('Invalid page export at index ' . $index);
+                throw new \InvalidArgumentException("Invalid page export at index $index");
             }
             $validatedPages[] = ['component' => $page['component'], 'csrf' => $page['csrf']];
         }
         $components = array_column($validatedPages, 'component');
-        if (count($components) !== count(array_unique($components, SORT_STRING))) {
+        if (count($components) !== count(array_unique($components))) {
             throw new \InvalidArgumentException('Duplicate page export.');
         }
 

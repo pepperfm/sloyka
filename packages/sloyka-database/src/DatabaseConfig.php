@@ -46,13 +46,17 @@ final readonly class DatabaseConfig
         }
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     public function __debugInfo(): array
     {
         return ['driver' => $this->driver, 'configuration' => '[redacted]'];
     }
 
-    /** @return array{driver: 'pdo_pgsql', host: string, port: int, dbname: string, user: string, password: string} */
+    /**
+     * @return array{driver: 'pdo_pgsql', host: string, port: int, dbname: string, user: string, password: string}
+     */
     public function parameters(): array
     {
         return [

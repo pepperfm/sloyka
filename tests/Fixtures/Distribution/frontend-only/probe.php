@@ -38,7 +38,7 @@ if ($html->getStatusCode() !== 200 || !str_contains((string) $html->getContent()
 }
 
 foreach ([Application::class, HttpEntrypoint::class, RoutingModule::class, InertiaRenderer::class] as $class) {
-    $source = (new \ReflectionClass($class))->getFileName();
+    $source = new \ReflectionClass($class)->getFileName();
     $vendor = realpath(__DIR__ . '/vendor');
     if ($source === false || $vendor === false || !str_starts_with($source, $vendor . DIRECTORY_SEPARATOR)) {
         throw new \RuntimeException('Unexpected autoload source: ' . $class);

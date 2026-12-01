@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 /* Around middleware: next действителен только в пределах handle. */
 interface Middleware
 {
-    /** @param \Closure(Request): Response $next */
+    /**
+     * @param \Closure(Request): Response $next
+     */
     public function handle(Request $request, \Closure $next): Response;
 }

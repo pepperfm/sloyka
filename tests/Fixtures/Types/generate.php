@@ -42,7 +42,7 @@ foreach ([
         throw new \LogicException('Cannot write route variant.');
     }
 }
-(new GeneratedFiles())->synchronize($root, $files);
+new GeneratedFiles()->synchronize($root, $files);
 if (file_exists($root . '/storage') || file_exists($root . '/public')) {
     throw new \LogicException('Runtime files created during generation.');
 }
@@ -63,7 +63,7 @@ foreach ([
     $request = Request::create($url, $method);
     $context = new RequestContext();
     $context->setMethod($method);
-    $matched = (new UrlMatcher(RouteCollectionFactory::create($registry), $context))->match($request->getPathInfo());
+    $matched = new UrlMatcher(RouteCollectionFactory::create($registry), $context)->match($request->getPathInfo());
     if (($matched['_route'] ?? null) !== $name) {
         throw new \LogicException('Native route mismatch.');
     }
@@ -93,7 +93,9 @@ $renderer = new InertiaRenderer($app->get(PageRegistry::class), new ViteResolver
 $request = Request::create('/tasks', server: ['HTTP_X_INERTIA' => 'true', 'HTTP_X_INERTIA_VERSION' => 'dev']);
 $task = new TaskData(9007199254740991, 'Задача', '2026-01-01T00:00:00Z');
 
-/** @param array<string,string> $errors */
+/**
+ * @param array<string,string> $errors
+ */
 function props(InertiaRenderer $renderer, Request $request, PageResult $result, array $errors = [], ?string $csrf = null): string
 {
     $response = $renderer->render($request, $result, $errors, $csrf);

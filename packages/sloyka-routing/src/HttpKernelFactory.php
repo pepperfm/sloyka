@@ -16,10 +16,14 @@ use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/* Один нативный kernel; matching выполняется до него. */
+/*
+ * Один нативный kernel; matching выполняется до него.
+ */
 final class HttpKernelFactory
 {
-    /** @param class-string<ResultResolver>|null $resultResolver */
+    /**
+     * @param class-string<ResultResolver>|null $resultResolver
+     */
     public static function create(
         ControllerResolver $controllers,
         ArgumentValueResolver $arguments,
@@ -57,7 +61,7 @@ final class HttpKernelFactory
             $controllers,
             $stack,
             new ArgumentResolver(argumentValueResolvers: [$arguments]),
-            handleAllThrowables: true,
+            true,
         );
     }
 }

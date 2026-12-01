@@ -74,7 +74,9 @@ final class ApplicationCompositionSapiTest extends TestCase
         }
     }
 
-    /** @return array{string, list<string>} */
+    /**
+     * @return array{string, list<string>}
+     */
     private static function request(string $address, string $path, bool $inertia = false): array
     {
         $header = "Host: localhost\r\nConnection: close\r\n";

@@ -22,13 +22,17 @@ final readonly class Declarations
     ) {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function __debugInfo(): array
     {
         return ['modules' => $this->modules, 'bindings' => $this->bindings, 'metadata' => $this->metadata];
     }
 
-    /** @return array<array-key, mixed> */
+    /**
+     * @return array<array-key, mixed>
+     */
     public function metadataFor(string $owner, string $key): array
     {
         foreach ($this->metadata as $item) {

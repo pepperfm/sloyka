@@ -1,0 +1,28 @@
+{
+    "name": "pepperfm/sloyka-installer",
+    "description": "Sloyka project installer",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "ext-mbstring": "*",
+        "ext-pcntl": "*",
+        "ext-posix": "*",
+        "laravel/prompts": "^0.3.28",
+        "php": "^8.6",
+        "symfony/console": "^8.2"
+    },
+    "config": {
+        "platform": {
+            "php": "8.6.0"
+        },
+        "sort-packages": true
+    },
+    "bin": [
+        "bin/sloyka"
+    ],
+    "autoload": {
+        "psr-4": {
+            "Sloyka\\Installer\\": "src/"
+        }
+    }
+}

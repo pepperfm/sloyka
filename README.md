@@ -63,7 +63,7 @@ $router->get('/hello/{name}', [GreetingController::class, 'show'])
 
 ## Проверка
 
-Для проверки стиля используйте `composer style:check`, для автоисправления — `composer style:fix`. Нужен Pun в PATH.
+Для локальной разработки на PHP 8.6 используйте `make` (список команд), `make install`, `make lint` (только проверка), `make style` (автоисправление), `make stan`, `make test` и `make check`. Фильтр тестов: `make test TEST_ARGS="--filter=Example"`. Нужен Pun в PATH. Makefile вызывает те же локальные инструменты, что и Composer scripts; vendor и frozen sources не форматируются.
 
 Новый M4.2 gate запускается на чистом committed checkout с PHP 8.6 в PATH, Pun, Bun, Chromium, PostgreSQL binaries и доступом к upstream registry/audit:
 

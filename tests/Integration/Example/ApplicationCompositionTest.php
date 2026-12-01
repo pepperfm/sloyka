@@ -62,7 +62,7 @@ final class ApplicationCompositionTest extends TestCase
             $builder = require self::ROOT . '/bootstrap/app.php';
             $this->expectException(\InvalidArgumentException::class);
             $this->expectExceptionMessage('Literal page cannot be typed');
-            (new ContractGenerator())->generate($builder->declare(), new ExportSelection(
+            new ContractGenerator()->generate($builder->declare(), new ExportSelection(
                 types: [],
                 routes: [],
                 pages: [['component' => 'Welcome', 'csrf' => false]],

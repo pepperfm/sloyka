@@ -12,6 +12,16 @@ final class BlockCommentsFixer
         foreach ($tokens as $token) {
             if ($token->is(T_DOC_COMMENT) && preg_match('/@[A-Za-z][A-Za-z0-9_-]*/', $token->text) !== 1) {
                 $token->text = '/*' . substr($token->text, 3);
+                continue;
+            }
+
+            if ($token->is(T_DOC_COMMENT) && !str_contains($token->text, "\n")) {
+                $lineStart = strrpos(substr($source, 0, $token->pos), "\n");
+                $offset = $lineStart === false ? 0 : $lineStart + 1;
+                $before = substr($source, $offset, $token->pos - $offset);
+                $indent = substr($before, 0, strspn($before, " \t"));
+                $body = trim(substr($token->text, 3, -2));
+                $token->text = "/**\n" . $indent . ' * ' . $body . "\n" . $indent . ' */';
             }
 
             if (!$token->is(T_COMMENT)) {

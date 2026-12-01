@@ -18,7 +18,7 @@ final class MakeCommands
     public static function register(Application $app, string $root, bool $vue): void
     {
         foreach (array_keys(PhpScaffold::kinds()) as $kind) {
-            $app->addCommand((new Command('make:' . $kind))
+            $app->addCommand(new Command('make:' . $kind)
                 ->setDescription('Create a ' . $kind . ' class')
                 ->addArgument('name', InputArgument::REQUIRED, 'PascalCase class name, optionally nested')
                 ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $kind): int {
@@ -48,7 +48,7 @@ final class MakeCommands
     private static function registerPage(Application $app, string $root): void
     {
         $types = $app->has('types:generate');
-        $app->addCommand((new Command('make:page'))
+        $app->addCommand(new Command('make:page')
             ->setDescription('Create a Vue page component')
             ->addArgument('name', InputArgument::REQUIRED, 'PascalCase page name, optionally nested with /')
             ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $types): int {

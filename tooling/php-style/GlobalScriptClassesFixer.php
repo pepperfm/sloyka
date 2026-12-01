@@ -15,7 +15,7 @@ final class GlobalScriptClassesFixer
 {
     public function fix(string $source): string
     {
-        $nodes = (new ParserFactory())->createForNewestSupportedVersion()->parse($source) ?? [];
+        $nodes = new ParserFactory()->createForNewestSupportedVersion()->parse($source) ?? [];
         foreach ($nodes as $node) {
             if ($node instanceof Namespace_) {
                 return $source;
@@ -23,7 +23,9 @@ final class GlobalScriptClassesFixer
         }
 
         $resolver = new class extends NameResolver {
-            /** @var list<int> */
+            /**
+             * @var list<int>
+             */
             public array $positions = [];
 
             protected function resolveName(Name $name, int $type): Name
@@ -37,7 +39,7 @@ final class GlobalScriptClassesFixer
             }
         };
 
-        (new NodeTraverser($resolver))->traverse($nodes);
+        new NodeTraverser($resolver)->traverse($nodes);
         rsort($resolver->positions);
         foreach ($resolver->positions as $position) {
             $source = substr_replace($source, '\\', $position, 0);

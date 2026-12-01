@@ -7,7 +7,9 @@ namespace Sloyka\Routing;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
-/* Native matcher и generator используют одну декларативную модель. */
+/*
+ * Native matcher и generator используют одну декларативную модель.
+ */
 final class RouteCollectionFactory
 {
     public static function create(RouteRegistry $registry): RouteCollection
@@ -23,9 +25,9 @@ final class RouteCollectionFactory
     public static function route(RouteDefinition $definition): Route
     {
         return new Route(
-            $definition->path,
-            ['_controller' => $definition->handler],
-            $definition->constraints,
+            path: $definition->path,
+            defaults: ['_controller' => $definition->handler],
+            requirements: $definition->constraints,
             methods: [$definition->method],
         );
     }

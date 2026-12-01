@@ -51,7 +51,7 @@ function checkIdentity(Connection $db, string $prefix): void
 
 try {
     foreach ([Application::class, DatabaseModule::class, Connection::class] as $class) {
-        $path = (new \ReflectionClass($class))->getFileName();
+        $path = new \ReflectionClass($class)->getFileName();
         verify($path !== false && str_starts_with($path, __DIR__ . '/vendor/'), 'Non-local consumer class.');
     }
     foreach (['Sloyka\Http\HttpModule', 'Sloyka\Types\ContractGenerator', 'Doctrine\Migrations\DependencyFactory'] as $class) {

@@ -22,7 +22,7 @@ final class Process
                 return $path;
             }
         }
-        throw new \RuntimeException('Executable required: ' . $name);
+        throw new \RuntimeException("Executable required: $name");
     }
 
     /**

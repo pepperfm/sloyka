@@ -73,7 +73,9 @@ final class MinimalHttpTest extends TestCase
         }
     }
 
-    /** @return array{string, string} */
+    /**
+     * @return array{string, string}
+     */
     private static function request(string $address, string $path, string $method, int $status): array
     {
         $context = stream_context_create(['http' => [

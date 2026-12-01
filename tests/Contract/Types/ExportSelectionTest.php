@@ -22,7 +22,9 @@ final class ExportSelectionTest extends TestCase
         new ExportSelection($types, $routes, $pages);
     }
 
-    /** @return iterable<string, array{array<array-key, mixed>, array<array-key, mixed>, array<array-key, mixed>}> */
+    /**
+     * @return iterable<string, array{array<array-key, mixed>, array<array-key, mixed>, array<array-key, mixed>}>
+     */
     public static function provideRejectsInvalidConfigurationCases(): iterable
     {
         yield 'non-list types' => [['named' => ['class' => 'Dto', 'name' => 'Dto']], [], []];
@@ -49,6 +51,6 @@ final class ExportSelectionTest extends TestCase
     {
         $selection = new ExportSelection([], [], [['component' => 'Tasks/Show', 'csrf' => false]]);
         $this->assertFalse($selection->pages[0]['csrf']);
-        $this->assertSame([], (new ExportSelection([], []))->pages);
+        $this->assertSame([], new ExportSelection([], [])->pages);
     }
 }

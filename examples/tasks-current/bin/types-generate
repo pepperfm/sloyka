@@ -29,8 +29,8 @@ try {
         throw new \LogicException('Expected ExportSelection.');
     }
     $snapshot = TaskApplication::configure($root)->declare();
-    $files = (new ContractGenerator())->generate($snapshot, $selection);
-    (new GeneratedFiles())->synchronize($root, $files, $argc === 2);
+    $files = new ContractGenerator()->generate($snapshot, $selection);
+    new GeneratedFiles()->synchronize($root, $files, $argc === 2);
     fwrite(STDOUT, $argc === 2 ? "Generated contracts are current.\n" : "Generated contracts are current or updated.\n");
 } catch (\Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

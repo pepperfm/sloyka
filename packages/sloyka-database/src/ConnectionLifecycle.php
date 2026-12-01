@@ -14,12 +14,16 @@ final class ConnectionLifecycle
 
     private bool $closed = false;
 
-    /** @param \Closure(): DatabaseConfig $config */
+    /**
+     * @param \Closure(): DatabaseConfig $config
+     */
     public function __construct(private readonly \Closure $config)
     {
     }
 
-    /** @return array<string, bool> */
+    /**
+     * @return array<string, bool>
+     */
     public function __debugInfo(): array
     {
         return ['resolved' => $this->connection !== null, 'closed' => $this->closed];

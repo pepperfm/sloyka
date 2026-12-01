@@ -34,13 +34,17 @@ final class Registration
         ($this->write ?? throw new \LogicException('Registration is closed.'))($id, $definition, $expectedOwner, true);
     }
 
-    /** @param array<array-key, mixed> $value */
+    /**
+     * @param array<array-key, mixed> $value
+     */
     public function metadata(string $key, array $value): void
     {
         ($this->writeMetadata ?? throw new \LogicException('Registration is closed.'))($key, $value);
     }
 
-    /** @internal */
+    /**
+     * @internal
+     */
     public function close(): void
     {
         $this->write = null;

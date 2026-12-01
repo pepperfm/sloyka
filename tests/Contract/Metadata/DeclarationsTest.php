@@ -189,7 +189,9 @@ final class DeclarationsTest extends TestCase
         $builder->declare();
     }
 
-    /** @return iterable<string, array{class-string, string}> */
+    /**
+     * @return iterable<string, array{class-string, string}>
+     */
     public static function structuralBindings(): iterable
     {
         yield 'host policy' => [HostPolicy::class, 'http'];

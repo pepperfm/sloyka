@@ -75,7 +75,7 @@ final class ScaffoldTest extends TestCase
             $this->assertStringContainsString('Created app/' . $path . '.php', $tester->getDisplay());
             $class = 'App\\' . str_replace('/', '\\', $path);
             $this->assertTrue(class_exists($class));
-            $this->assertSame($this->root . '/app/' . $path . '.php', (new \ReflectionClass($class))->getFileName());
+            $this->assertSame($this->root . '/app/' . $path . '.php', new \ReflectionClass($class)->getFileName());
             $instance = new $class();
             if ($kind === 'controller') {
                 $this->assertIsCallable($instance);
@@ -173,7 +173,7 @@ final class ScaffoldTest extends TestCase
             $this->assertTrue(is_link($alias));
         }
         $this->expectException(\InvalidArgumentException::class);
-        (new ScaffoldWriter($this->root))->write(['app', '..'], ['Escape'], '.php', 'invalid');
+        new ScaffoldWriter($this->root)->write(['app', '..'], ['Escape'], '.php', 'invalid');
     }
 
     public function testWriteFailureRemovesOnlyOwnedPartialFileAndDirectories(): void

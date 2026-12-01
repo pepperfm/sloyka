@@ -1,3 +1,6 @@
+[php]
+version = "8.6"
+
 [files]
 paths = ["packages", "tests", "examples/minimal-http", "examples/tasks-current", "sloyka-installer", "tooling/php-style"]
 exclude = ["vendor", "cache", "node_modules", "build", ".cache", "dist", "storage"]
@@ -19,7 +22,11 @@ preset = "laravel"
 "casts/spacing" = "single"
 "classes/definition" = { single-line = true, single-item-single-line = true, multi-line-extends-each-single-line = false, space-before-parenthesis = true }
 "operators/concat-spacing" = "one"
+"operators/linebreak" = { only-booleans = true, position = "beginning" }
 "functions/declaration" = { closure-fn-spacing = "none" }
+"operators/new-expression-parentheses" = { use-parentheses = false }
+"phpdoc/line-span" = { const = "multi", method = "multi", property = "multi" }
+"phpdoc/single-line-var-spacing" = false
 "operators/new-parentheses" = { named-class = true, anonymous-class = false }
 "imports/ordered" = { sort = "none" }
 "phpdoc/align" = { align = "left", tags = ["param", "property", "property-read", "property-write", "var", "type", "throws", "return"] }

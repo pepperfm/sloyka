@@ -20,7 +20,9 @@ use function DI\factory;
 use function DI\get;
 use function DI\value;
 
-/* Регистрирует маршруты один раз, до создания runtime-контейнера. */
+/*
+ * Регистрирует маршруты один раз, до создания runtime-контейнера.
+ */
 final readonly class RoutingModule implements Module
 {
     /**
@@ -39,7 +41,9 @@ final readonly class RoutingModule implements Module
         return 'routing';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return ['http'];

@@ -123,7 +123,9 @@ final readonly class ViteResolver
         return '/build/' . $path;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private static function strings(mixed $value): array
     {
         if (!is_array($value) || !array_is_list($value)) {

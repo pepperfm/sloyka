@@ -33,7 +33,7 @@ final readonly class DeclarationExports
             }
             $class = new \ReflectionClass($type['class'])->getName();
             if (isset($types[$class])) {
-                throw new \InvalidArgumentException('Duplicate canonical type export: ' . $class);
+                throw new \InvalidArgumentException("Duplicate canonical type export: $class");
             }
             $types[$class] = $type['name'];
         }
@@ -41,21 +41,21 @@ final readonly class DeclarationExports
         $declaredPages = self::index($snapshot->metadataFor('frontend', 'pages'), 'component');
         foreach ($selection->pages as $page) {
             $component = $page['component'];
-            $metadata = $declaredPages[$component] ?? throw new \InvalidArgumentException('Unknown page: ' . $component);
+            $metadata = $declaredPages[$component] ?? throw new \InvalidArgumentException("Unknown page: $component");
             $class = $metadata['propsClass'] ?? null;
             if (!is_string($class) || !is_subclass_of($class, PageProps::class)) {
-                throw new \InvalidArgumentException('Literal page cannot be typed: ' . $component);
+                throw new \InvalidArgumentException("Literal page cannot be typed: $component");
             }
-            $class = (new \ReflectionClass($class))->getName();
+            $class = new \ReflectionClass($class)->getName();
             if (!isset($types[$class])) {
-                throw new \InvalidArgumentException('Page DTO must be explicitly exported: ' . $component);
+                throw new \InvalidArgumentException("Page DTO must be explicitly exported: $component");
             }
             $pages[$component] = ['type' => $types[$class], 'csrf' => $page['csrf']];
         }
         $routes = [];
         $declaredRoutes = self::index($snapshot->metadataFor('routing', 'routes'), 'name');
         foreach ($selection->routes as $name) {
-            $routes[$name] = $declaredRoutes[$name] ?? throw new \InvalidArgumentException('Unknown route: ' . $name);
+            $routes[$name] = $declaredRoutes[$name] ?? throw new \InvalidArgumentException("Unknown route: $name");
         }
         ksort($types, SORT_STRING);
         ksort($pages, SORT_STRING);
@@ -78,7 +78,7 @@ final readonly class DeclarationExports
                 || !is_string($item[$key] ?? null)
                 || isset($indexed[$item[$key]])
             ) {
-                throw new \InvalidArgumentException('Invalid declaration metadata: ' . $key);
+                throw new \InvalidArgumentException("Invalid declaration metadata: $key");
             }
             $indexed[$item[$key]] = $item;
         }

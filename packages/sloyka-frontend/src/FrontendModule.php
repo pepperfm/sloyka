@@ -22,7 +22,9 @@ final readonly class FrontendModule implements Module
         return 'frontend';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return ['routing'];

@@ -20,7 +20,7 @@ final class MigrationCommands
     {
         $modern = is_file($root . '/bootstrap/app.php');
         $script = $modern ? dirname(__DIR__) . '/Runtime/migrate.php' : 'bin/migrate';
-        $migrate = (new Command('migrate'))
+        $migrate = new Command('migrate')
             ->setDescription('Apply migrations using explicit database owner environment')
             ->addArgument('version', InputArgument::OPTIONAL, 'Target migration version', 'latest')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Preview migrations')
@@ -28,7 +28,7 @@ final class MigrationCommands
                 if (
                     !$input->getOption('dry-run')
                     && $input->isInteractive()
-                    && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Apply database migrations? [y/N] ', false))
+                    && !new QuestionHelper()->ask($input, $output, new ConfirmationQuestion('Apply database migrations? [y/N] ', false))
                 ) {
                     return 130;
                 }
@@ -44,13 +44,13 @@ final class MigrationCommands
         $app->addCommand($migrate);
 
         foreach (['migrate:status' => 'migrations:status', 'migrate:sync' => 'migrations:sync-metadata-storage'] as $name => $native) {
-            $app->addCommand((new Command($name))
+            $app->addCommand(new Command($name)
                 ->setDescription($name === 'migrate:status' ? 'Show migration status' : 'Initialize migration metadata')
                 ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $native, $script): int {
                     if (
                         $native === 'migrations:sync-metadata-storage'
                         && $input->isInteractive()
-                        && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Initialize migration metadata? [y/N] ', false))
+                        && !new QuestionHelper()->ask($input, $output, new ConfirmationQuestion('Initialize migration metadata? [y/N] ', false))
                     ) {
                         return 130;
                     }

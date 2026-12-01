@@ -26,7 +26,9 @@ final class CoreConsumerModule implements Module
         return 'consumer';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return [];
@@ -59,7 +61,7 @@ foreach (['Sloyka\Http\HttpModule', 'Sloyka\Routing\RoutingModule', 'Symfony\Com
         throw new \RuntimeException('Unexpected optional class: ' . $class);
     }
 }
-$path = (new \ReflectionClass(Application::class))->getFileName();
+$path = new \ReflectionClass(Application::class)->getFileName();
 $vendor = realpath(__DIR__ . '/vendor');
 if ($path === false || $vendor === false || !str_starts_with($path, $vendor . DIRECTORY_SEPARATOR)) {
     throw new \RuntimeException('Core was not loaded from the consumer vendor.');

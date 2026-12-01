@@ -4,6 +4,7 @@
     "type": "project",
     "require-dev": {
         "doctrine/migrations": "^3.10",
+        "laravel/prompts": "0.3.28",
         "nikic/php-parser": "^5.10",
         "pepperfm/sloyka-core": "0.2.0",
         "pepperfm/sloyka-database": "0.2.0",
@@ -98,6 +99,7 @@
     "autoload-dev": {
         "psr-4": {
             "Sloyka\\Tests\\": "tests/",
+            "Sloyka\\Installer\\": "sloyka-installer/src/",
             "Example\\Tasks\\": "examples/tasks-current/src/"
         }
     },

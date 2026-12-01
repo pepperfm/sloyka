@@ -9,12 +9,16 @@ use Sloyka\Frontend\PageProps;
 /* Публичный контракт страницы Tasks/Index. */
 final readonly class IndexProps implements PageProps
 {
-    /** @param list<TaskData> $tasks */
+    /**
+     * @param list<TaskData> $tasks
+     */
     public function __construct(public array $tasks)
     {
     }
 
-    /** @return array{tasks: list<array{id: int, title: string, created_at: string, completed: bool}>} */
+    /**
+     * @return array{tasks: list<array{id: int, title: string, created_at: string, completed: bool}>}
+     */
     public function toArray(): array
     {
         return ['tasks' => array_map(static fn(TaskData $task): array => $task->toArray(), $this->tasks)];

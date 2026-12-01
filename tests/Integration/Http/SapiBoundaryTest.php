@@ -148,7 +148,9 @@ final class SapiBoundaryTest extends TestCase
         }
     }
 
-    /** @return array{string, list<string>} */
+    /**
+     * @return array{string, list<string>}
+     */
     private static function request(string $address, string $path, string $method = 'GET', string $extraHeaders = ''): array
     {
         $context = stream_context_create(['http' => [

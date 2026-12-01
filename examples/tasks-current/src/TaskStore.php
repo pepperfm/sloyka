@@ -16,7 +16,9 @@ final readonly class TaskStore
     {
     }
 
-    /** @return list<TaskData> */
+    /**
+     * @return list<TaskData>
+     */
     public function all(): array
     {
         return array_map(self::map(...), $this->db->fetchAllAssociative('SELECT ' . self::COLUMNS . ' FROM tasks ORDER BY id ASC'));
@@ -62,7 +64,9 @@ final readonly class TaskStore
         return $id > 0 && $id <= 9007199254740991;
     }
 
-    /** @param array<string, mixed> $row */
+    /**
+     * @param array<string, mixed> $row
+     */
     private static function map(array $row): TaskData
     {
         $rawId = $row['id'] ?? null;

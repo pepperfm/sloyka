@@ -25,7 +25,7 @@ if (
         try {
             $request = Request::createFromGlobals();
             $config = require $root . '/config/app.php';
-            (new HostPolicy($config['allowedHosts']))->validate($request);
+            new HostPolicy($config['allowedHosts'])->validate($request);
             if (
                 !$request->headers->has('X-HTTP-METHOD-OVERRIDE')
                 && $request->getMethod() === $request->getRealMethod()

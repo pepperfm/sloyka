@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
 
-/* Нативная files session на границе подготовленного ответа. */
+/*
+ * Нативная files session на границе подготовленного ответа.
+ */
 final readonly class SessionBoundary
 {
     private const string LAST = '_framework.last_activity';
@@ -24,7 +26,9 @@ final readonly class SessionBoundary
     ) {
     }
 
-    /** @param \Closure(Request): Response $next */
+    /**
+     * @param \Closure(Request): Response $next
+     */
     public function handle(Request $request, \Closure $next): Response
     {
         if (
@@ -56,8 +60,8 @@ final readonly class SessionBoundary
         try {
             $session = self::native(function () use ($options, &$previous, $original, $name): Session {
                 foreach ($options as $key => $value) {
-                    $previous[$key] = ini_get('session.' . $key);
-                    if (ini_set('session.' . $key, $value) === false) {
+                    $previous[$key] = ini_get("session.$key");
+                    if (ini_set("session.$key", $value) === false) {
                         throw new \RuntimeException('Session configuration failed.');
                     }
                 }
@@ -141,7 +145,7 @@ final readonly class SessionBoundary
                     }
                     foreach (array_reverse($previous, true) as $key => $value) {
                         try {
-                            if (ini_set('session.' . $key, (string) $value) === false) {
+                            if (ini_set("session.$key", (string) $value) === false) {
                                 throw new \RuntimeException('Session option restore failed.');
                             }
                         } catch (\Throwable $error) {
@@ -183,7 +187,9 @@ final readonly class SessionBoundary
         }
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     */
     private static function status(): int
     {
         return session_status();

@@ -19,13 +19,19 @@ final class ApplicationBuilder
         'Invoker\InvokerInterface',
     ];
 
-    /** @var list<Module> */
+    /**
+     * @var list<Module>
+     */
     private array $modules = [];
 
-    /** @var list<array{id: string, owner: string, definition: mixed}> */
+    /**
+     * @var list<array{id: string, owner: string, definition: mixed}>
+     */
     private array $overrides = [];
 
-    /** @var list<array<string, mixed>> */
+    /**
+     * @var list<array<string, mixed>>
+     */
     private array $definitionSources = [];
 
     private bool $frozen = false;
@@ -41,7 +47,9 @@ final class ApplicationBuilder
         }
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function __debugInfo(): array
     {
         return ['frozen' => $this->frozen, 'declarations' => $this->declarations];
@@ -77,7 +85,7 @@ final class ApplicationBuilder
         $this->ensureOpen();
         $this->frozen = true;
 
-        $ordered = (new ModuleRegistry())->order($this->modules);
+        $ordered = new ModuleRegistry()->order($this->modules);
         $modules = [];
         $sources = [];
         $bindings = [];
@@ -168,22 +176,22 @@ final class ApplicationBuilder
             || str_contains($id, '*')
             || in_array($id, self::RESERVED_BINDINGS, true)
         ) {
-            throw new \InvalidArgumentException('Invalid binding id: ' . $id);
+            throw new \InvalidArgumentException("Invalid binding id: $id");
         }
 
         $current = $bindings[$id]['owner'] ?? null;
         if ($expectedOwner === null && $current !== null) {
-            throw new \LogicException('Duplicate binding: ' . $id . ' (' . $current . ', ' . $owner . ')');
+            throw new \LogicException("Duplicate binding: $id ($current, $owner)");
         }
         if ($expectedOwner !== null && (
             $current !== $expectedOwner
             || ($owner !== self::USER_OWNER && !in_array($expectedOwner, $dependencies, true))
         )) {
-            throw new \LogicException('Invalid override: ' . $id . ' by ' . $owner . ' expected ' . $expectedOwner);
+            throw new \LogicException("Invalid override: $id by $owner expected $expectedOwner");
         }
 
         if (isset($sealed[$id])) {
-            throw new \LogicException('Binding is not overridable: ' . $id);
+            throw new \LogicException("Binding is not overridable: $id");
         }
         if (!$overridable) {
             $sealed[$id] = true;
@@ -200,11 +208,11 @@ final class ApplicationBuilder
     private static function recordMetadata(array &$metadata, string $owner, string $key, array $value): void
     {
         if (trim($key) === '') {
-            throw new \InvalidArgumentException('Empty metadata key for ' . $owner);
+            throw new \InvalidArgumentException("Empty metadata key for $owner");
         }
         foreach ($metadata as $item) {
             if ($item['owner'] === $owner && $item['key'] === $key) {
-                throw new \LogicException('Duplicate metadata: ' . $owner . ' / ' . $key);
+                throw new \LogicException("Duplicate metadata: $owner / $key");
             }
         }
         $metadata[] = ['owner' => $owner, 'key' => $key, 'value' => self::copyMetadata($value)];

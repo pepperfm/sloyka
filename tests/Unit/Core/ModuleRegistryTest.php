@@ -72,7 +72,9 @@ final class ModuleRegistryTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{list<array{string, list<string>}>, class-string<\Throwable>, string}> */
+    /**
+     * @return iterable<string, array{list<array{string, list<string>}>, class-string<\Throwable>, string}>
+     */
     public static function provideInvalidGraphsFailBeforeRegisterCases(): iterable
     {
         yield 'duplicate' => [[['a', []], ['a', []]], \LogicException::class, 'Duplicate module: a'];

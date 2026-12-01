@@ -7,10 +7,14 @@ namespace Sloyka\Routing;
 /* Единственный замороженный источник маршрутов, в порядке декларации. */
 final readonly class RouteRegistry
 {
-    /** @var array<string, RouteDefinition> */
+    /**
+     * @var array<string, RouteDefinition>
+     */
     private array $named;
 
-    /** @param list<RouteDefinition> $routes */
+    /**
+     * @param list<RouteDefinition> $routes
+     */
     public function __construct(public array $routes)
     {
         $named = [];
@@ -19,7 +23,7 @@ final readonly class RouteRegistry
             self::validate($route);
             $key = $route->method . ' ' . $route->path;
             if (isset($named[$route->name]) || isset($paths[$key])) {
-                throw new \InvalidArgumentException('Duplicate route: ' . $route->name . ' (' . $key . ')');
+                throw new \InvalidArgumentException("Duplicate route: $route->name ($key)");
             }
             $named[$route->name] = $route;
             $paths[$key] = true;
@@ -29,7 +33,7 @@ final readonly class RouteRegistry
 
     public function get(string $name): RouteDefinition
     {
-        return $this->named[$name] ?? throw new \InvalidArgumentException('Unknown route: ' . $name);
+        return $this->named[$name] ?? throw new \InvalidArgumentException("Unknown route: $name");
     }
 
     private static function validate(RouteDefinition $route): void
@@ -39,7 +43,7 @@ final readonly class RouteRegistry
             || !str_starts_with($route->path, '/')
             || str_contains($route->path, '//')
         ) {
-            throw new \InvalidArgumentException('Invalid route path or method: ' . $route->path);
+            throw new \InvalidArgumentException("Invalid route path or method: $route->path");
         }
         $parameters = [];
         foreach (explode('/', $route->path) as $segment) {
@@ -48,26 +52,28 @@ final readonly class RouteRegistry
                     preg_match('/^\{([a-zA-Z][a-zA-Z0-9_]*)\}$/D', $segment, $match) !== 1
                     || isset($parameters[$match[1]])
                 ) {
-                    throw new \InvalidArgumentException('Invalid or repeated route parameter: ' . $route->path);
+                    throw new \InvalidArgumentException("Invalid or repeated route parameter: $route->path");
                 }
                 $parameters[$match[1]] = true;
             } elseif ($segment !== '' && preg_match('/^[^\x00-\x20\x7f?#\\\{}]+$/D', $segment) !== 1) {
-                throw new \InvalidArgumentException('Invalid route path: ' . $route->path);
+                throw new \InvalidArgumentException("Invalid route path: $route->path");
             }
         }
         foreach ($route->constraints as $parameter => $pattern) {
             if (!isset($parameters[$parameter]) || $pattern === '') {
-                throw new \InvalidArgumentException('Invalid constraint parameter: ' . $parameter);
+                throw new \InvalidArgumentException("Invalid constraint parameter: $parameter");
             }
         }
         /* Компиляция Symfony проверяет допустимость самого native маршрута. */
         $compiled = RouteCollectionFactory::route($route)->compile();
         if (@preg_match($compiled->getRegex(), '') === false) {
-            throw new \InvalidArgumentException('Invalid route constraint: ' . $route->name);
+            throw new \InvalidArgumentException("Invalid route constraint: $route->name");
         }
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function metadata(): array
     {
         return array_map(static fn(RouteDefinition $route): array => [

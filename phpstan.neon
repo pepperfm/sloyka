@@ -2,6 +2,8 @@ parameters:
     level: 8
     paths:
         - packages
+        - sloyka-installer/src
+        - sloyka-installer/bin/sloyka
         - tooling/php-style
         - tests
         - examples/minimal-http/src

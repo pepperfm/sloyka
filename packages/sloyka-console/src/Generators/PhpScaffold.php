@@ -7,7 +7,9 @@ namespace Sloyka\Console\Generators;
 /* No ORM, repository interface or dependency is implied by a class name. */
 final class PhpScaffold
 {
-    /** @return array<string, non-empty-list<string>> */
+    /**
+     * @return array<string, non-empty-list<string>>
+     */
     public static function kinds(): array
     {
         return [
@@ -39,7 +41,9 @@ final class PhpScaffold
                     }
                 PHP,
             'middleware' => <<<'PHP'
-                    /** @param \Closure(\Symfony\Component\HttpFoundation\Request): \Symfony\Component\HttpFoundation\Response $next */
+                    /**
+                     * @param \Closure(\Symfony\Component\HttpFoundation\Request): \Symfony\Component\HttpFoundation\Response $next
+                     */
                     public function handle(\Symfony\Component\HttpFoundation\Request $request, \Closure $next): \Symfony\Component\HttpFoundation\Response
                     {
                         return $next($request);

@@ -7,7 +7,9 @@ namespace Sloyka\Console\Generators;
 /* Portable ASCII class/page names, not arbitrary filesystem paths. */
 final class Name
 {
-    /** @return non-empty-list<string> */
+    /**
+     * @return non-empty-list<string>
+     */
     public static function segments(string $name, bool $page = false): array
     {
         if (

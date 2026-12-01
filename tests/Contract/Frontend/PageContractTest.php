@@ -43,7 +43,9 @@ final class PageContractTest extends TestCase
         Page::render('Tasks/Show', ['value' => $value]);
     }
 
-    /** @return iterable<string, array{mixed}> */
+    /**
+     * @return iterable<string, array{mixed}>
+     */
     public static function provideRejectsUnsupportedPropsCases(): iterable
     {
         yield 'nonfinite' => [INF];

@@ -10,15 +10,23 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-/* Приоритет: Request, текущий match, явные resolvers, DI, default. */
+/*
+ * Приоритет: Request, текущий match, явные resolvers, DI, default.
+ */
 final class ArgumentValueResolver implements ValueResolverInterface
 {
-    /** @var \WeakMap<Request, array<string, string>> */
+    /**
+     * @var \WeakMap<Request, array<string, string>>
+     */
     private \WeakMap $matches;
 
-    /** @param list<class-string<ValueResolverInterface>> $resolvers */
-    public function __construct(private readonly ContainerInterface $container, private readonly array $resolvers)
-    {
+    /**
+     * @param list<class-string<ValueResolverInterface>> $resolvers
+     */
+    public function __construct(
+        private readonly ContainerInterface $container,
+        private readonly array $resolvers
+    ) {
         $this->matches = new \WeakMap();
         if (count($resolvers) !== count(array_unique($resolvers))) {
             throw new \LogicException('Duplicate argument resolver.');
@@ -35,13 +43,17 @@ final class ArgumentValueResolver implements ValueResolverInterface
         $this->matches[$request] = $parameters;
     }
 
-    /** @internal */
+    /**
+     * @internal
+     */
     public function leave(Request $request): void
     {
         unset($this->matches[$request]);
     }
 
-    /** @return iterable<mixed> */
+    /**
+     * @return list<mixed>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         $type = $argument->getType();
@@ -85,7 +97,7 @@ final class ArgumentValueResolver implements ValueResolverInterface
             foreach ($resolver->resolve($request, $argument) as $value) {
                 $values[] = $value;
                 if (count($values) > 1) {
-                    throw new \LogicException('Ambiguous argument resolver: ' . $name);
+                    throw new \LogicException("Ambiguous argument resolver: $name");
                 }
             }
         }
@@ -138,7 +150,7 @@ final class ArgumentValueResolver implements ValueResolverInterface
             'bool' => is_bool($value),
             'float' => is_float($value),
             'array' => is_array($value),
-            default => is_object($value) && $value instanceof $type,
+            default => $value instanceof $type,
         };
         if (!$valid && !($nullable && $value === null)) {
             throw new \LogicException('Unsupported or invalid resolved argument.');

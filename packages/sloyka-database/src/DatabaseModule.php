@@ -12,12 +12,16 @@ use function DI\factory;
 
 final readonly class DatabaseModule implements Module
 {
-    /** @param \Closure(): DatabaseConfig $config */
+    /**
+     * @param \Closure(): DatabaseConfig $config
+     */
     public function __construct(private \Closure $config)
     {
     }
 
-    /** @return array<never, never> */
+    /**
+     * @return array<never, never>
+     */
     public function __debugInfo(): array
     {
         return [];
@@ -28,7 +32,9 @@ final readonly class DatabaseModule implements Module
         return 'database';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return [];

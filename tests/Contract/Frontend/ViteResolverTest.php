@@ -38,7 +38,9 @@ final class ViteResolverTest extends TestCase
         rmdir($this->root);
     }
 
-    /** @return array<string, array<string, mixed>> */
+    /**
+     * @return array<string, array<string, mixed>>
+     */
     private function graph(): array
     {
         return [
@@ -48,7 +50,9 @@ final class ViteResolverTest extends TestCase
         ];
     }
 
-    /** @param array<string, array<string, mixed>> $graph */
+    /**
+     * @param array<string, array<string, mixed>> $graph
+     */
     private function manifest(array $graph): void
     {
         file_put_contents($this->root . '/.vite/manifest.json', json_encode($graph, JSON_THROW_ON_ERROR));

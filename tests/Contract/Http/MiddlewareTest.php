@@ -20,10 +20,14 @@ use function DI\value;
 
 final class PipelineTrace
 {
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public array $events = [];
 
-    /** @var \Closure(Request): Response|null */
+    /**
+     * @var \Closure(Request): Response|null
+     */
     public ?\Closure $savedNext = null;
 }
 
@@ -92,7 +96,9 @@ final readonly class LateMiddleware implements Middleware
 
 final class MiddlewareTest extends TestCase
 {
-    /** @param list<\Closure|string> $middleware */
+    /**
+     * @param list<\Closure|string> $middleware
+     */
     private function app(PipelineTrace $trace, array $middleware): Application
     {
         return Application::configure(__DIR__)->with(
@@ -104,7 +110,9 @@ final class MiddlewareTest extends TestCase
         )->build();
     }
 
-    /** @return \Closure(Request, \Closure(Request): Response): Response */
+    /**
+     * @return \Closure(Request, \Closure(Request): Response): Response
+     */
     private function globalTrace(PipelineTrace $trace): \Closure
     {
         return static function (Request $request, \Closure $next) use ($trace): Response {

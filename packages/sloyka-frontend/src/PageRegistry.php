@@ -7,7 +7,9 @@ namespace Sloyka\Frontend;
 /* Одноразовая декларация и frozen snapshot для runtime и metadata. */
 final class PageRegistry
 {
-    /** @var array<string, class-string<PageProps>|null> */
+    /**
+     * @var array<string, class-string<PageProps>|null>
+     */
     private array $pages = [];
 
     private bool $frozen = false;
@@ -16,7 +18,9 @@ final class PageRegistry
     {
     }
 
-    /** @param class-string<PageProps>|null $propsClass Null означает явный literal map. */
+    /**
+     * @param class-string<PageProps>|null $propsClass null означает явный literal map
+     */
     public function add(string $component, ?string $propsClass = null): void
     {
         if ($this->frozen) {
@@ -41,13 +45,17 @@ final class PageRegistry
         $this->pages[$component] = $propsClass;
     }
 
-    /** @internal */
+    /**
+     * @internal
+     */
     public function freeze(): void
     {
         $this->frozen = true;
     }
 
-    /** @return list<array{component: string, propsClass: class-string<PageProps>|null}> */
+    /**
+     * @return list<array{component: string, propsClass: class-string<PageProps>|null}>
+     */
     public function metadata(): array
     {
         $result = [];

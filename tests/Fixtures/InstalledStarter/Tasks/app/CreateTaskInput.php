@@ -11,7 +11,9 @@ final readonly class CreateTaskInput
     {
     }
 
-    /** @return array{title: string}|self */
+    /**
+     * @return array{title: string}|self
+     */
     public static function validate(mixed $raw): array|self
     {
         if ($raw === null) {

@@ -23,7 +23,9 @@ final class TaskStoreTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{mixed, bool, ?string}> */
+    /**
+     * @return iterable<string, array{mixed, bool, ?string}>
+     */
     public static function provideProfileAValidationCases(): iterable
     {
         $path = dirname(__DIR__, 3) . '/research/profile-a/validation-cases.json';

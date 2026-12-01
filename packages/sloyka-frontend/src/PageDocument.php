@@ -6,7 +6,9 @@ namespace Sloyka\Frontend;
 
 final class PageDocument
 {
-    /** @param array<string, mixed> $page */
+    /**
+     * @param array<string, mixed> $page
+     */
     public static function json(array $page): string
     {
         return json_encode($page, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

@@ -121,7 +121,9 @@ final class ScaffoldWriter
         }
     }
 
-    /** @return array{int, int} */
+    /**
+     * @return array{int, int}
+     */
     private function directoryIdentity(string $path): array
     {
         clearstatcache(true, $path);
@@ -158,7 +160,9 @@ final class ScaffoldWriter
         return [$stat['dev'], $stat['ino']];
     }
 
-    /** @param array<string, array{int, int}> $known */
+    /**
+     * @param array<string, array{int, int}> $known
+     */
     private function assertDirectories(array $known): void
     {
         foreach ($known as $path => $identity) {
@@ -168,7 +172,9 @@ final class ScaffoldWriter
         }
     }
 
-    /** @param array<string, array{int, int}> $known */
+    /**
+     * @param array<string, array{int, int}> $known
+     */
     private function directoriesUnchanged(array $known): bool
     {
         try {
@@ -180,7 +186,9 @@ final class ScaffoldWriter
         }
     }
 
-    /** @param array{int, int} $identity */
+    /**
+     * @param array{int, int} $identity
+     */
     private function sameDirectory(string $path, array $identity): bool
     {
         try {
@@ -190,7 +198,9 @@ final class ScaffoldWriter
         }
     }
 
-    /** @param array{int, int} $identity */
+    /**
+     * @param array{int, int} $identity
+     */
     private function sameFile(string $path, array $identity): bool
     {
         clearstatcache(true, $path);

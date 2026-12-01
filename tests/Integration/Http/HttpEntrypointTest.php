@@ -45,7 +45,9 @@ final class HttpEntrypointTest extends TestCase
         $this->assertSame('Bad Request', $response->getContent());
     }
 
-    /** @return iterable<string, array{string}> */
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function provideInvalidHostCases(): iterable
     {
         foreach (['evil.test', 'example.test:0', 'example.test:65536', 'example.test:abc', 'example.test/path', 'example.test,evil.test', ' example.test'] as $host) {

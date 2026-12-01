@@ -15,7 +15,9 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 
-/* Matching seam перед единственным HttpKernel; место для around middleware. */
+/*
+ * Matching seam перед единственным HttpKernel; место для around middleware.
+ */
 final readonly class RoutingKernel implements HttpKernelInterface
 {
     private const array RESERVED_ATTRIBUTES = [
@@ -40,7 +42,7 @@ final readonly class RoutingKernel implements HttpKernelInterface
         foreach (self::RESERVED_ATTRIBUTES as $attribute) {
             $request->attributes->remove($attribute);
         }
-        $context = (new RequestContext())->fromRequest($request);
+        $context = new RequestContext()->fromRequest($request);
         $matcher = new UrlMatcher(RouteCollectionFactory::create($this->registry), $context);
         try {
             $match = $matcher->match($request->getPathInfo());
@@ -80,7 +82,9 @@ final readonly class RoutingKernel implements HttpKernelInterface
         }
     }
 
-    /** @param array<string, string> $parameters */
+    /**
+     * @param array<string, string> $parameters
+     */
     private static function applyMatch(Request $request, RouteDefinition $route, array $parameters): void
     {
         foreach (self::RESERVED_ATTRIBUTES as $attribute) {

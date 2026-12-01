@@ -67,7 +67,9 @@ return static function (Router $router): void {
     })->name('prepare-fail');
     $router->get('/save-fail', static function (Request $request): Response {
         $request->getSession()->set('invalid', new class {
-            /** @return array<never, never> */
+            /**
+             * @return array<never, never>
+             */
             public function __serialize(): array
             {
                 throw new \RuntimeException('Save failed.');

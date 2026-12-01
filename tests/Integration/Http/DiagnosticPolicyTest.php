@@ -52,7 +52,7 @@ final class DiagnosticPolicyTest extends TestCase
     public function testDefaultRemoteAndProxyRequestsStayOpaque(): void
     {
         $error = new \RuntimeException('PRIVATE_CANARY');
-        $this->assertSame('Internal Server Error', (new DiagnosticPolicy(self::ROOT))->response($error, $this->request())->getContent());
+        $this->assertSame('Internal Server Error', new DiagnosticPolicy(self::ROOT)->response($error, $this->request())->getContent());
         $policy = new DiagnosticPolicy(self::ROOT, enabled: true);
         $this->assertSame('Internal Server Error', $policy->response($error, $this->request('203.0.113.8'))->getContent());
         $this->assertSame('Internal Server Error', $policy->response($error, null)->getContent());
@@ -130,7 +130,7 @@ final class DiagnosticPolicyTest extends TestCase
         try {
             $error = require $file;
             $this->assertInstanceOf(\Throwable::class, $error);
-            $body = (new DiagnosticPolicy(self::ROOT, enabled: true))->response($error, $this->request())->getContent();
+            $body = new DiagnosticPolicy(self::ROOT, enabled: true)->response($error, $this->request())->getContent();
             $this->assertIsString($body);
             $this->assertStringContainsString('class unavailable', $body);
             $this->assertStringContainsString('[external or unavailable source]', $body);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
-/* Only trusted source metadata and fixed messages; no raw exception dump. */
+/*
+ * Only trusted source metadata and fixed messages; no raw exception dump.
+ */
 final readonly class DiagnosticRenderer
 {
     private ?string $root;

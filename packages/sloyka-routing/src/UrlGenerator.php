@@ -14,14 +14,18 @@ use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 
-/* Named URL из того же registry; абсолютный URL требует доверенного Host. */
+/*
+ * Named URL из того же registry; абсолютный URL требует доверенного Host.
+ */
 final readonly class UrlGenerator
 {
     public function __construct(private RouteRegistry $registry, private HostPolicy $hosts)
     {
     }
 
-    /** @param array<string, mixed> $parameters */
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function generate(
         string $name,
         array $parameters = [],
@@ -41,12 +45,12 @@ final readonly class UrlGenerator
         }
 
         $collection = RouteCollectionFactory::create($this->registry);
-        $url = (new NativeUrlGenerator($collection, $context))->generate($name, $parameters, $referenceType);
+        $url = new NativeUrlGenerator($collection, $context)->generate($name, $parameters, $referenceType);
         $route = $this->registry->get($name);
         $path = parse_url($url, PHP_URL_PATH);
         $base = $context->getBaseUrl();
         if (!is_string($path) || !str_starts_with($path, $base)) {
-            throw new InvalidParameterException('Invalid generated path for route: ' . $name);
+            throw new InvalidParameterException("Invalid generated path for route: $name");
         }
 
         /* Проверяем только именованный маршрут: пересечения разных маршрутов сохраняют declaration order. */
@@ -54,9 +58,9 @@ final readonly class UrlGenerator
         $single->add($name, RouteCollectionFactory::route($route));
         $matchingContext = (clone $context)->setMethod($route->method);
         try {
-            (new UrlMatcher($single, $matchingContext))->match(substr($path, strlen($base)));
+            new UrlMatcher($single, $matchingContext)->match(substr($path, strlen($base)));
         } catch (ResourceNotFoundException $error) {
-            throw new InvalidParameterException('Generated path does not satisfy route: ' . $name, previous: $error);
+            throw new InvalidParameterException("Generated path does not satisfy route: $name", previous: $error);
         }
 
         return $url;

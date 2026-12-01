@@ -8,12 +8,16 @@ use DI\Container;
 
 final readonly class Application
 {
-    /** @internal */
+    /**
+     * @internal
+     */
     public function __construct(private Container $container, private Declarations $snapshot)
     {
     }
 
-    /** @return array<never, never> */
+    /**
+     * @return array<never, never>
+     */
     public function __debugInfo(): array
     {
         return [];

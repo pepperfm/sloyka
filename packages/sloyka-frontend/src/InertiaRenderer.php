@@ -27,7 +27,9 @@ final readonly class InertiaRenderer implements ResultResolver
         return $this->render($request, $result);
     }
 
-    /** @param array<string, string> $errors Явные protocol props, не пользовательский export. */
+    /**
+     * @param array<string, string> $errors явные protocol props, не пользовательский export
+     */
     public function render(Request $request, PageResult $result, array $errors = [], ?string $csrf = null): Response
     {
         $this->registry->assertPage($result);

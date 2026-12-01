@@ -11,7 +11,9 @@ final readonly class TaskData
     {
     }
 
-    /** @return array{id: int, title: string, created_at: string, completed: bool} */
+    /**
+     * @return array{id: int, title: string, created_at: string, completed: bool}
+     */
     public function toArray(): array
     {
         return ['id' => $this->id, 'title' => $this->title, 'created_at' => $this->created_at, 'completed' => $this->completed];
