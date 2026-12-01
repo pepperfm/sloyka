@@ -50,7 +50,7 @@ final class Router
             || !is_string($handler[1])
             || preg_match('/^(?:\\\\)?[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*$/D', $handler[0]) !== 1
             || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $handler[1]) !== 1
-            || str_starts_with($handler[1], '__')
+            || (str_starts_with($handler[1], '__') && $handler[1] !== '__invoke')
         ) {
             throw new \InvalidArgumentException('Invalid controller metadata.');
         }

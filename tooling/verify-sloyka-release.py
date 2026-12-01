@@ -42,7 +42,7 @@ def registry(work, commit):
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     manifest.update(version="0.1.0", dist={"type": "zip", "url": archive.as_uri(),
         "shasum": hashlib.sha1(archive.read_bytes()).hexdigest()})
-    V["add_console"](path, index, fixtures / "packages/console", fixtures / "LICENSE")
+    V["add_console"](path, index, commit, fixtures / "LICENSE")
     index["packages"][manifest["name"]] = {"0.1.0": manifest}
     for item in json.loads((source / "composer.lock").read_text())["packages"]:
         index["packages"].setdefault(item["name"], {})[item["version"]] = item
@@ -161,6 +161,7 @@ def main():
                     # Explicit binary via PATH; no DB or frontend packages.
                     V["http"](app,local,"/",lambda body:json.loads(body)["app"]=="Sloyka")
                     require("doctrine/dbal" not in actual and not (app/"node_modules").exists(),"HTTP dependency leak")
+                    ST["verify_generators"](app, preset, local)
                 else:
                     run([php,"bin/types-generate","--check"],app,local)
                     run(["bun","audit"],app,{k:v for k,v in local.items() if k!="COMPOSER_DISABLE_NETWORK"},timeout=60)
@@ -173,6 +174,23 @@ def main():
                         run(["bun","run","scenario.mjs",origin,"welcome",
                             str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
                     print("Fresh Vue production browser, no DB PASS", flush=True)
+                    ST["verify_generators"](app, preset, hmr_env)
+                    generated = app / "resources/js/Pages/Admin/Generated.vue"
+                    original_generated = generated.read_bytes()
+                    ST["apply_overlay"](app, fixtures, "GeneratedPage", hmr_env)
+                    require(generated.read_bytes() == original_generated, "Generated page modified by registration")
+                    require("const routeData = {} as const;" in (app/"resources/js/generated/routes.ts").read_text(),
+                            "Literal page unexpectedly exported")
+                    db_config = app / "config/database.php"
+                    original_config = db_config.read_bytes()
+                    try:
+                        db_config.write_text("<?php throw new LogicException('Database must stay unresolved.');")
+                        with serve(app, hmr_env, php) as origin:
+                            run(["bun","run","scenario.mjs",origin,"generated-navigation",
+                                str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
+                    finally:
+                        db_config.write_bytes(original_config)
+                    print("Installed make:controller + make:page explicit registration and browser navigation PASS", flush=True)
                     ST["apply_overlay"](app, fixtures, "TypedPage", hmr_env)
                     with serve(app, hmr_env, php) as origin:
                         run(["bun","run","scenario.mjs",origin,"typed-navigation",

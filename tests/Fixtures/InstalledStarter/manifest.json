@@ -26,5 +26,11 @@
     "routes/pages.php",
     "routes/web.php",
     "type-exports.php"
+  ],
+  "GeneratedPage": [
+    "app/Http/Controllers/Admin/GeneratedController.php",
+    "resources/js/Pages/Welcome.vue",
+    "routes/pages.php",
+    "routes/web.php"
   ]
 }

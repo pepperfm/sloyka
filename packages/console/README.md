@@ -2,4 +2,50 @@
 
 Optional application CLI, PHP ^8.6 and Symfony Console. Include the package in the application require section, not require-dev. Core has no dependency on Console.
 
-The generated root entrypoint registers HTTP or Vue commands. Use php bake list, php bake serve or php bake dev. Servers bind only to loopback; the Vue dev command supervises PHP and Vite via Bun. Production migration commands require an explicitly configured database owner environment.
+## Commands and capabilities
+
+The generated root entrypoint registers HTTP or Vue server commands and selects type generation, migrations and scaffolding explicitly:
+
+    Bake::application(__DIR__, vue: true, types: true, migrations: true, generators: true)
+
+The legacy Bake::application(root, vue) signature retains its previous command list and defaults. Explicit types/migrations capabilities also require the corresponding installed package and script; they never inspect database configuration. Scaffolding is opt-in and targets the new App\ → app/ layout.
+
+- php bake list / help: no application bootstrap or database.
+- php bake serve: local PHP server; --port (HTTP 8000, Vue 45174).
+- php bake dev: HTTP server or Vue PHP + Vite via Bun; --port and --vite-port (45173 by default).
+- php bake types:generate [--check]: explicit exports, available when enabled.
+- php bake migrate [version] [--dry-run], migrate:status, migrate:sync: owner environment only.
+
+Long-running commands replace Bake via pcntl_exec; no independent process supervisor or shell interpolation. Servers bind only to loopback.
+
+## Generators
+
+    php bake make:controller Admin/UserController
+    php bake make:middleware Authenticate
+    php bake make:model User
+    php bake make:service Billing/InvoiceService
+    php bake make:repository UserRepository
+    php bake make:dto UserData
+    php bake make:page Admin/Dashboard
+
+PHP names are complete class names: no automatic Controller, Service or other suffix. Nested PHP names accept / or \ (quote a backslash name in a shell); do not mix the separators. Vue page names use / only. Each segment starts with an ASCII uppercase letter followed by ASCII letters, digits or underscores, at most 80 characters; at most 8 segments and 240 input bytes. PHP keywords/pseudo-types and portable reserved device names are rejected.
+
+Targets:
+
+| Command | Directory |
+| --- | --- |
+| make:controller | app/Http/Controllers |
+| make:middleware | app/Http/Middleware |
+| make:model | app/Models |
+| make:service | app/Services |
+| make:repository | app/Repositories |
+| make:dto | app/DTO |
+| make:page (Vue only) | resources/js/Pages |
+
+Controller has an invokable HTTP Response stub (register explicitly as [Controller::class, '__invoke']), middleware implements the actual HTTP Middleware interface, DTO is a plain readonly class; model/service/repository are plain PHP classes without ORM, properties or mandatory interfaces. Vue page is a minimal Nuxt UI component. There is no automatic routing, registry or export editing: register a route to a controller, add the page name in routes/pages.php and return Page::render('Admin/Dashboard'). For typed props, implement PageProps in a DTO, register the class with the page and select it explicitly in type-exports.php; run php bake types:generate. Literal pages require no typed export.
+
+## Filesystem safety
+
+Generation requires ext-posix and a canonical, owner-controlled application root. The first target directory (app or resources) must already exist; missing nested directories are created on demand. Every existing target ancestor must be a real directory owned by the effective user and not group/world writable. Names are case-collision checked on every supported filesystem. Existing files, symlinks (including dangling), hardlinks and path traversal are rejected. Exclusive file creation never overwrites; on a failed write only the verified owned partial file and newly created empty directories are eligible for cleanup. No --force option.
+
+The threat model is an owner-controlled project, not a hostile directory concurrently writable by another process with the same UID. Portable PHP filesystem checks and exclusive creation do not guarantee race-proof path traversal protection under such hostile mutation.

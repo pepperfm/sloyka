@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Framework\Console\Commands;
+
+use Framework\Console\Process;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
+
+final class MigrationCommands
+{
+    public static function register(Application $app, string $root): void
+    {
+        $app->addCommand((new Command('migrate'))
+            ->setDescription('Apply migrations using explicit database owner environment')
+            ->addArgument('version', InputArgument::OPTIONAL, 'Target migration version', 'latest')
+            ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Preview migrations')
+            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root): int {
+                if (
+                    !$input->getOption('dry-run')
+                    && $input->isInteractive()
+                    && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Apply database migrations? [y/N] ', false))
+                ) {
+                    return 130;
+                }
+                return Process::execute($root, PHP_BINARY, [
+                    'bin/migrate', 'migrations:migrate', (string) $input->getArgument('version'),
+                    '--no-interaction', ...($input->getOption('dry-run') ? ['--dry-run'] : []),
+                ]);
+            }));
+
+        foreach (['migrate:status' => 'migrations:status', 'migrate:sync' => 'migrations:sync-metadata-storage'] as $name => $native) {
+            $app->addCommand((new Command($name))
+                ->setDescription($name === 'migrate:status' ? 'Show migration status' : 'Initialize migration metadata')
+                ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $native): int {
+                    if (
+                        $native === 'migrations:sync-metadata-storage'
+                        && $input->isInteractive()
+                        && !(new QuestionHelper())->ask($input, $output, new ConfirmationQuestion('Initialize migration metadata? [y/N] ', false))
+                    ) {
+                        return 130;
+                    }
+                    return Process::execute($root, PHP_BINARY, ['bin/migrate', $native, '--no-interaction']);
+                }));
+        }
+    }
+}

@@ -38,4 +38,4 @@ python3 -B tooling/verify-sloyka-release.py
 
 ## Bake
 
-Generated projects require PHP 8.6 and include the application CLI. Run `php bake serve` or `php bake dev`; the Vue profile also exposes migration and TypeScript contract commands. Console, types and migrations are runtime Composer dependencies where applicable, including in --no-dev installations. HTTP does not require the Vue/database tooling.
+Generated projects require PHP 8.6 and include the application CLI. Run `php bake serve` or `php bake dev`; both new profiles expose PHP make:controller/middleware/model/service/repository/dto; Vue also exposes make:page, migration and TypeScript contract commands. Generators do not edit routes or exports and never overwrite files. Console, types and migrations are runtime Composer dependencies where applicable, including in --no-dev installations. HTTP does not require the Vue/database tooling.

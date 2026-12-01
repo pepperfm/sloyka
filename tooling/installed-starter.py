@@ -70,6 +70,84 @@ def apply_overlay(app, fixtures, name, env):
     print(name + " overlay: generated contracts, typecheck and production build PASS", flush=True)
 
 
+def verify_generators(app, preset, env):
+    names = {
+        "controller": ("Fixture/ProbeController", "Http/Controllers/Fixture/ProbeController"),
+        "middleware": ("Fixture\\ProbeMiddleware", "Http/Middleware/Fixture/ProbeMiddleware"),
+        "model": ("Fixture/ProbeModel", "Models/Fixture/ProbeModel"),
+        "service": ("Fixture/ProbeService", "Services/Fixture/ProbeService"),
+        "repository": ("Fixture/ProbeRepository", "Repositories/Fixture/ProbeRepository"),
+        "dto": ("Fixture/ProbeDto", "DTO/Fixture/ProbeDto"),
+    }
+    untouched = {path:(app/path).read_bytes() for path in
+                 ("routes/web.php", "routes/pages.php", "type-exports.php") if (app/path).is_file()}
+
+    def bake(*args, expected=0):
+        result = subprocess.run(["php", "bake", *args, "--no-interaction"],
+                                cwd=app, env=env, capture_output=True, text=True, timeout=30)
+        check(result.returncode == expected, "Unexpected installed Bake result: " + args[0])
+        return result.stdout + result.stderr
+
+    db = app / "config/database.php"
+    original = db.read_bytes() if db.is_file() else None
+    if original is not None:
+        db.write_text("<?php throw new LogicException('Database must not be resolved by generators.');\n")
+    try:
+        commands = bake("list", "--raw")
+        registered = {line.split()[0] for line in commands.splitlines() if line.strip()}
+        check({f"make:{kind}" for kind in names} <= registered, "Missing PHP generators")
+        check(("make:page" in registered) == (preset == "vue"), "Incorrect page capability")
+        check(("migrate" in registered) == (preset == "vue"), "Incorrect migration capability")
+        check(("types:generate" in registered) == (preset == "vue"), "Incorrect types capability")
+        for kind, (name, relative) in names.items():
+            output = bake("make:" + kind, name)
+            path = app / "app" / (relative + ".php")
+            check("Created app/" + relative + ".php" in output and path.is_file(), "Missing generated class")
+            original_class = path.read_bytes()
+            bake("make:" + kind, name, expected=1)
+            check(path.read_bytes() == original_class, "Generator overwrote its target")
+            lint = subprocess.run(["php", "-l", str(path)], cwd=app, env=env, capture_output=True, timeout=15)
+            check(lint.returncode == 0, "Generated class failed PHP lint")
+        for name in ("../Escape", "Class", "Fixture/../Escape", "Fixture/PROBESERVICE"):
+            bake("make:service", name, expected=1)
+        classes = ["App\\" + relative.replace("/", "\\") for _, relative in names.values()]
+        code = r"""
+require 'vendor/autoload.php';
+foreach (array_slice($argv, 1) as $class) {
+    if (!class_exists($class)) exit(2);
+    $file = (new ReflectionClass($class))->getFileName();
+    if (!str_starts_with($file, getcwd() . '/app/')) exit(3);
+    new $class();
+}
+$controller = new App\Http\Controllers\Fixture\ProbeController();
+if (!$controller() instanceof Symfony\Component\HttpFoundation\Response) exit(4);
+$middleware = new App\Http\Middleware\Fixture\ProbeMiddleware();
+$response = new Symfony\Component\HttpFoundation\Response('ok');
+if ($middleware->handle(Symfony\Component\HttpFoundation\Request::create('/'), fn () => $response) !== $response) exit(5);
+"""
+        result = subprocess.run(["php", "-r", code, *classes], cwd=app, env=env, capture_output=True, timeout=15)
+        check(result.returncode == 0, "Installed generated class autoload or runtime contract failed")
+        if preset == "vue":
+            bake("make:controller", "Admin/GeneratedController")
+            output = bake("make:page", "Admin/Generated")
+            check("routes/pages.php" in output and "Page::render('Admin/Generated')" in output
+                  and "php bake types:generate" in output, "Missing registration instructions")
+            page = app / "resources/js/Pages/Admin/Generated.vue"
+            check(page.is_file(), "Generated page missing")
+            original_page = page.read_bytes()
+            for name in ("Admin/Generated", "Admin/GENERATED", "../Escape", "Admin\\Escape"):
+                bake("make:page", name, expected=1)
+            check(page.read_bytes() == original_page, "Page overwritten")
+        else:
+            bake("make:page", "Unavailable", expected=1)
+            check(not (app / "resources").exists(), "HTTP page generator wrote resources")
+        check(all((app/path).read_bytes() == data for path,data in untouched.items()), "Generator edited routes or exports")
+    finally:
+        if original is not None:
+            db.write_bytes(original)
+    print(preset + " installed make commands: lint, autoload, actual middleware/controller, no-clobber and no DB PASS", flush=True)
+
+
 def profile(cluster, base, role):
     endpoint = cluster.probe_env("framework", role)
     env = {k:v for k,v in base.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))}
@@ -80,8 +158,8 @@ def profile(cluster, base, role):
     return env
 
 
-def migration(app, env, *args, expected=0):
-    result = subprocess.run(["php", "bin/migrate", *args, "--no-interaction"],
+def migration(app, env, *args, expected=0, bake=False):
+    result = subprocess.run(["php", "bake" if bake else "bin/migrate", *args, "--no-interaction"],
                             cwd=app, env=env, capture_output=True, text=True, timeout=60)
     for key, value in env.items():
         if key.endswith(("_PASSWORD", "_MARKER")) and value:
@@ -99,7 +177,7 @@ def initialize_metadata(app, cluster, owner):
     migration(app, owner, "migrations:sync-metadata-storage", expected=1)
     check(sql(cluster, f"SELECT to_regnamespace('{SCHEMA}') IS NULL;") == "t", "CLI provisioned schema implicitly")
     sql(cluster, f"CREATE SCHEMA {SCHEMA}; REVOKE ALL ON SCHEMA {SCHEMA} FROM PUBLIC;")
-    migration(app, owner, "migrations:sync-metadata-storage")
+    migration(app, owner, "migrate:sync", bake=True)
     check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "0", "Unexpected initial metadata")
     check(sql(cluster, f"SELECT has_schema_privilege(current_user, '{SCHEMA}', 'USAGE');", "framework_runtime") == "f",
           "Runtime has metadata access")
@@ -109,7 +187,7 @@ def verify_empty_migrations(app, env):
     with disposable() as cluster:
         owner = profile(cluster, env, "framework_owner")
         initialize_metadata(app, cluster, owner)
-        status = migration(app, owner, "migrations:status")
+        status = migration(app, owner, "migrate:status", bake=True)
         check("Executed: 0" in status and "Available: 0" in status and "New: 0" in status,
               "Starter migration set not empty")
         migration(app, owner, "migrations:migrate", "latest", "--allow-no-migration", "--dry-run")
@@ -125,13 +203,13 @@ def installed_tasks_database(base, app):
         owner = profile(cluster, base, "framework_owner")
         runtime = profile(cluster, base, "framework_runtime")
         initialize_metadata(app, cluster, owner)
-        status = migration(app, owner, "migrations:status")
+        status = migration(app, owner, "migrate:status", bake=True)
         check("Available: 1" in status and "New: 1" in status, "User migration not discovered")
-        dry = migration(app, owner, "migrations:migrate", "latest", "--dry-run")
+        dry = migration(app, owner, "migrate", "latest", "--dry-run", bake=True)
         check("CREATE TABLE tasks" in dry and sql(cluster, "SELECT to_regclass('tasks') IS NULL;") == "t",
               "User migration dry-run changed schema")
         check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "0", "Dry-run changed metadata")
-        migration(app, owner, "migrations:migrate", "latest")
+        migration(app, owner, "migrate", "latest", bake=True)
         check(sql(cluster, f"SELECT count(*) FROM {METADATA};") == "1", "User migration metadata mismatch")
         # Status may see an empty metadata catalog when the role cannot inspect the schema.
         # Assert actual permissions, not the driver's interpretation of an empty catalog.

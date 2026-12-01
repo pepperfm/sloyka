@@ -36,7 +36,7 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   if (mode === 'welcome-hmr') {
     await verifyWelcomeHmr(page, manifest)
-  } else if (mode === 'welcome' || mode === 'typed-navigation') {
+  } else if (mode === 'welcome' || mode === 'typed-navigation' || mode === 'generated-navigation') {
     const requested = []
     page.on('request', request => requested.push(request.url()))
     expect((await page.goto(origin + '/'))?.status()).toBe(200)
@@ -47,6 +47,18 @@ try {
     if (mode === 'welcome') {
       await expect(page.getByRole('link')).toHaveCount(0)
       expect((await page.request.get(origin + '/tasks')).status()).toBe(404)
+    } else if (mode === 'generated-navigation') {
+      await page.evaluate(() => { window.__sloykaNavigationProbe = 'retained' })
+      await page.getByRole('link', { name: 'Open generated page' }).click()
+      await expect(page).toHaveURL(origin + '/generated')
+      await expect(page.getByRole('heading', { name: 'Generated', exact: true })).toBeVisible()
+      expect(await page.evaluate(() => window.__sloykaNavigationProbe)).toBe('retained')
+      await page.goBack()
+      await expect(page).toHaveURL(origin + '/')
+      await expect(page.getByRole('heading', { name: 'Your application is ready.', exact: true })).toBeVisible()
+      expect(await page.evaluate(() => window.__sloykaNavigationProbe)).toBe('retained')
+      expect((await page.goto(origin + '/generated'))?.status()).toBe(200)
+      await expect(page.getByRole('heading', { name: 'Generated', exact: true })).toBeVisible()
     } else {
       await page.evaluate(() => { window.__sloykaNavigationProbe = 'retained' })
       await page.getByRole('link', { name: 'Open about page' }).click()

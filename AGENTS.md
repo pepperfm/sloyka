@@ -37,7 +37,13 @@
 - `installer/templates/http` и `installer/templates/vue` — чистые приложения, точный файловый состав в `installer/distribution.json`.
 - `app/Http/Controllers/HomeController.php`, `bootstrap/app.php`, `config/app.php`, `routes/web.php`, `public/index.php`, `bake` — entry points нового приложения.
 - Vue дополнительно: `routes/pages.php`, `resources/js/{app.ts,Pages,generated}`, `resources/css/main.css`, `type-exports.php`, `config/migrations.php`, `database/migrations/.gitkeep`. Миграции user-authored, metadata schema provisioned by owner.
-- `tests/Fixtures/InstalledStarter/{TypedPage,Tasks}` — тестовые overlays только для независимых установленных consumers; `tooling/installed-starter.py` управляет проверками. Не переносить их в installer templates и не изменять frozen `examples/tasks`.
+- `tests/Fixtures/InstalledStarter/{GeneratedPage,TypedPage,Tasks}` — тестовые overlays только для независимых установленных consumers; `tooling/installed-starter.py` управляет проверками. Не переносить их в installer templates и не изменять frozen `examples/tasks`.
+
+## Bake CLI (M4.2)
+
+- packages/console/src/Bake.php — регистрация явных capabilities; Commands/{ServerCommands,TypeCommands,MigrationCommands,MakeCommands}.php — группы команд; Process.php — прежний pcntl_exec handoff.
+- Generators/{Name,ScaffoldWriter,PhpScaffold,VueScaffold}.php — проверенные имена, no-clobber запись и минимальные stubs. Не генерировать маршруты или exports автоматически, не навязывать ORM/слои. Legacy двухаргументный Bake API сохраняет список команд.
+- Генераторы только для owner-controlled app tree (ext-posix), никакой гарантии race-proof при hostile same-UID mutation. Тестовые fixtures и CLI проверки не поставляются в installer ZIP.
 
 ## Рабочий процесс
 

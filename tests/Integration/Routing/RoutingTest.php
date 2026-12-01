@@ -106,6 +106,21 @@ final class RoutingTest extends TestCase
         return Request::create('https://example.test' . $path, $method);
     }
 
+    public function testOnlyExplicitInvokeIsAllowedAmongMagicControllerMethods(): void
+    {
+        $router = new Router();
+        $router->get('/invoke', [ExampleController::class, '__invoke'])->name('invoke');
+        self::assertSame([ExampleController::class, '__invoke'], $router->freeze()->get('invoke')->handler);
+        foreach (['__construct', '__destruct', '__call', '__callStatic', '__toString', '__get', '__INVOKE'] as $method) {
+            try {
+                (new Router())->get('/magic', [ExampleController::class, $method]);
+                self::fail('Unexpected magic controller method accepted.');
+            } catch (\InvalidArgumentException $error) {
+                self::assertSame('Invalid controller metadata.', $error->getMessage());
+            }
+        }
+    }
+
     public function testNativeControllerAndMetadata(): void
     {
         $builder = $this->builder();

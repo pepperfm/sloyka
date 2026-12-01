@@ -53,14 +53,12 @@ def verify_app_graph(lock, expected, preset):
     require(("doctrine/migrations" in resolved) == (preset == "vue"), "Migrations leaked or missing")
 
 
-def add_console(path, index, console, license):
-    console_manifest = json.loads((console / "composer.json").read_text())
-    console_manifest["name"] = "pepperfm/sloyka-console"
+def add_console(path, index, commit, license):
+    files = DIST["DIST"]["module_files"](ROOT, commit, "console")
+    files["LICENSE"] = license.read_bytes()
+    console_manifest = json.loads(files["composer.json"])
     console_manifest["version"] = "0.1.0"
     console_zip = path / "console.zip"
-    files = {"composer.json": json.dumps({k:v for k,v in console_manifest.items() if k != "version"}).encode(),
-             "LICENSE": license.read_bytes(),
-             "src/Bake.php": (console / "src/Bake.php").read_bytes()}
     DIST["DIST"]["write_zip"](console_zip, files)
     console_manifest["dist"] = {"type":"zip","url":console_zip.as_uri()}
     index["packages"][console_manifest["name"]] = {"0.1.0":console_manifest}
@@ -81,7 +79,7 @@ def registry(work):
     paths = packer["build"](source, archive)
     with zipfile.ZipFile(archive) as z:
         require(sorted(z.namelist()) == paths, "Installer archive differs from distribution manifest")
-    add_console(path, index, fixtures / "packages/console", fixtures / "LICENSE")
+    add_console(path, index, commit, fixtures / "LICENSE")
     manifest["version"] = "0.1.0"
     manifest["dist"] = {"type": "zip", "url": archive.as_uri()}
     index["packages"][manifest["name"]] = {"0.1.0": manifest}
