@@ -347,24 +347,27 @@ def main():
 
         cli = runpy.run_path(str(ROOT / "research/spikes/m4-1/verify-cli.py"))
         terminal = cli["terminal"]
-        php85 = os.environ.get("SLOYKA_PHP85", "/opt/homebrew/opt/php@8.5/bin/php")
-        require(Path(php85).is_file(), "Set SLOYKA_PHP85 to PHP 8.5")
-        out = terminal(work, env, ["new", "--no-install", "--git"],
-                       [(b"Project name", b"rich-app\r"), (b"Choose a preset", b"\r"),
-                        (b"Create project", b"\r")], php=php85, program=str(binary), columns=60)
+        out = terminal(work, env, ["new", "--no-install", "--git", "--database=skip"],
+                       [(b"Project name", b"rich-app\r"), (b"Choose a preset", b"\x1b[B"),
+                        (b"Choose a preset", b"\r"), (b"Create project", b"\r")],
+                       program=str(binary), columns=60)
         require(b"Created rich-app." in out and (work / "rich-app/.git").is_dir()
-                and not (work / "rich-app/vendor").exists(), "Actual rich TUI failed")
+                and (work / "rich-app/package.json").is_file()
+                and not (work / "rich-app/vendor").exists()
+                and b"Deprecated:" not in out and b"ReflectionMethod::invoke" not in out,
+                "PHP 8.6 rich TUI arrow selection failed")
         out = terminal(work, env, ["new", "--no-install"],
                        [(b"Project name", b"fallback-app\n"), (b"Choose a preset", b"vue\n"),
                         (b"Initialize Git", b"no\n"), (b"Database setup", b"configure\n"),
-                        (b"Create project", b"yes\n")], program=str(binary))
+                        (b"Create project", b"yes\n")], program=str(binary), term="dumb")
         require(b"Created fallback-app." in out and not (work / "fallback-app/.git").exists()
                 and (work / "fallback-app/config/database.local.php").is_file(), "Actual fallback failed")
-        for php, term in [(php85, "xterm-256color"), ("php", "xterm-256color"), ("php", "dumb")]:
+        for term in ("xterm-256color", "dumb"):
             out = terminal(work, env, ["new"], [(b"Project name", b"\x03")],
-                           expected=130, term=term, php=php, program=str(binary))
-            require(b"Cancelled" in out, "Actual installer prompt cancellation failed")
-        print("Actual PHP 8.5/8.6 TUI and prompt Ctrl+C PASS", flush=True)
+                           expected=130, term=term, program=str(binary))
+            require(b"Cancelled" in out and b"ReflectionMethod::invoke" not in out,
+                    "Actual installer prompt cancellation failed")
+        print("Actual PHP 8.6 rich arrow selection, dumb fallback and Ctrl+C PASS", flush=True)
 
         slow = work / "slow-bin"
         slow.mkdir()

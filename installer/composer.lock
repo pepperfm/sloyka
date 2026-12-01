@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "49aa7e6fc42ccc59c3acdadb625fec97",
+    "content-hash": "4d7018acfef9fc78a318d18658878c6a",
     "packages": [
         {
             "name": "laravel/prompts",
@@ -902,11 +902,11 @@
         "ext-mbstring": "*",
         "ext-pcntl": "*",
         "ext-posix": "*",
-        "php": "^8.5"
+        "php": "^8.6"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.5.0"
+        "php": "8.6.0"
     },
     "plugin-api-version": "2.11.0"
 }

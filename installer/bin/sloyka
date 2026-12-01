@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 use Composer\InstalledVersions;
 use Laravel\Prompts\Prompt;
+use Laravel\Prompts\Terminal as PromptsTerminal;
 use Sloyka\Installer\Project;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -22,7 +23,7 @@ require $_composer_autoload_path ?? dirname(__DIR__) . '/vendor/autoload.php';
 
 final class SetupCancelled extends ConsoleRuntimeException {}
 
-$app = new Application('Sloyka', '0.1.0');
+$app = new Application('Sloyka', InstalledVersions::getPrettyVersion('pepperfm/sloyka-installer') ?? 'dev');
 $command = new Command('new');
 $command->setDescription('Create a new Sloyka application')
     ->addArgument('name', InputArgument::OPTIONAL)
@@ -48,12 +49,29 @@ $command->setDescription('Create a new Sloyka application')
         }
         $interactive = $input->isInteractive() && stream_isatty(STDIN) && stream_isatty(STDOUT);
         $affected = PHP_VERSION_ID >= 80600 && ltrim(InstalledVersions::getPrettyVersion('laravel/prompts') ?? '', 'v') === '0.3.28';
-        $rich = $interactive && !$affected && getenv('TERM') !== 'dumb' && $output->isDecorated();
+        $rich = $interactive && getenv('TERM') !== 'dumb' && $output->isDecorated();
         if (!$interactive && (!$valid($name) || !isset($choices[$preset ?? '']) || !$input->getOption('yes'))) {
             $style->error('Non-interactive mode requires name, --preset and --yes.');
             return 2;
         }
         Prompt::cancelUsing(static function (): never { throw new SetupCancelled('Cancelled.'); });
+        // Prompts 0.3.28 renders correctly on PHP 8.6, but its terminal resize
+        // reflection call emits a deprecation on every redraw. Scope the workaround
+        // to the precise upstream diagnostic; do not modify vendor files.
+        $restoreHandler = false;
+        if ($rich && $affected) {
+            $terminalFile = (new ReflectionClass(PromptsTerminal::class))->getFileName();
+            $previousHandler = null;
+            $previousHandler = set_error_handler(static function (int $severity, string $message, string $file, int $line) use ($terminalFile, &$previousHandler): bool {
+                if ($severity === E_DEPRECATED && $file === $terminalFile
+                    && $message === 'Calling ReflectionMethod::invoke() for static method Symfony\\Component\\Console\\Terminal::initDimensions() does not need an object parameter') {
+                    return true;
+                }
+
+                return $previousHandler !== null ? (bool) $previousHandler($severity, $message, $file, $line) : false;
+            });
+            $restoreHandler = true;
+        }
         $previousAsync = pcntl_async_signals(true);
         $previous = [];
         try {
@@ -122,6 +140,9 @@ $command->setDescription('Create a new Sloyka application')
                 pcntl_signal($signal, $handler);
             }
             pcntl_async_signals($previousAsync);
+            if ($restoreHandler) {
+                restore_error_handler();
+            }
         }
     });
 $app->addCommand($command);
