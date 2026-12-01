@@ -17,7 +17,9 @@ final class ApplicationBuilder
 {
     public const string USER_OWNER = '@user';
 
-    /* PHP-DI самостоятельно регистрирует эти четыре идентификатора. */
+    /*
+     * PHP-DI самостоятельно регистрирует эти четыре идентификатора.
+     */
     private const array RESERVED_BINDINGS = [
         'DI\Container',
         'Psr\Container\ContainerInterface',

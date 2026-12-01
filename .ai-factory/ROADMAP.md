@@ -11,7 +11,7 @@
 - [x] Milestone A — NARROW (30.11.2026), пересмотрен 01.12.2026: GO на развитие персонального Sloyka по удобству автора, без ORM.
 - [ ] M4.1 — закрытие publication evidence: installer, starter и публичная дистрибуция уже существуют; сверить аудит, split tags, Packagist и clean install. [План](plans/m4-1-sloyka-installer.md).
 - [x] M4.2 — Application Architecture & Developer Experience (20/20, technical acceptance PASS). [План](plans/m4-2-application-architecture-dx.md).
-- [ ] M5 — Auth, sessions, authorization и HTTP security. [План](plans/m5-auth-security.md).
+- [x] M5 — Auth, sessions, authorization и HTTP security (12/12, technical acceptance PASS). [План](plans/m5-auth-security.md).
 - [ ] M6.1 — прикладной Console/Bake и lifecycle команд.
 - [ ] M6.2 — Events и Queue, worker lifecycle, профиль B.
 - [ ] M6.3 — Cache и Storage.
@@ -24,3 +24,5 @@
 **M4 (technical acceptance PASS):** Tasks 1–20 реализованы, DatabaseModule и persisted Tasks, Profile A 54/54, A3–A5 replay PASS всех трёх вариантов, walkthrough A4 smoke PASS 3/3. Task 19: два независимых strict M4 exit 0; Task 20: evidence/docs synchronized. M4 закрыт 30.11.2026. [План](plans/m4-postgresql-dx.md), [evaluation](../research/evaluation.md). Milestone A: NARROW. На 30.11.2026 M5–M7 были отложены; решение пересмотрено 01.12.2026.
 
 **M4.2 (technical acceptance PASS, 01.12.2026):** 20/20 tasks; clean HTTP/Vue starters, explicit composition, Bake generators, local diagnostics and verified developer handbook. Final strict gate 14/14 exit 0, including two independent release-shaped installs of both presets, current M1–M3/DB, browser and public audits. Это evidence на момент технической приёмки. Текущий monorepo опубликован; HEAD 5fb475a, tag v0.2.13. M4.1 требует сверки evidence. M5–M7 одобрены; активный следующий implementation plan — M5 после актуализации M4.1. [Evidence](plans/m4-2-application-architecture-dx.md).
+
+**M5 (technical acceptance PASS, 02.12.2026):** 12/12; optional auth, session lifecycle, CSRF, explicit ownership, durable SQLite limiter, trusted transport, independent Vue consumer and auth ZIP. Strict M5 exit 0 on c564019, M4.2 14/14. Publication and production gate separate. Next implementation milestone: M6.1 Console/Bake. [Evidence](plans/m5-auth-security.md).
