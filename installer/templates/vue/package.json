@@ -8,6 +8,7 @@
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
     "dev:php": "\"$SLOYKA_PHP_BINARY\" bake serve --port=\"$SLOYKA_PHP_PORT\"",
+    "dev:php:debug": "\"$SLOYKA_PHP_BINARY\" bake serve --port=\"$SLOYKA_PHP_PORT\" --debug",
     "dev:vite": "vite"
   },
   "dependencies": {

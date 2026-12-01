@@ -6,6 +6,8 @@ namespace Framework\Routing;
 
 use Framework\Core\Module;
 use Framework\Core\Registration;
+use Framework\Http\DiagnosticPolicy;
+use Framework\Http\RequestTransport;
 use Framework\Http\ResultResolver;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -77,8 +79,10 @@ final readonly class RoutingModule implements Module
             ArgumentValueResolver $arguments,
             RequestStack $stack,
             ContainerInterface $container,
+            DiagnosticPolicy $diagnostics,
+            RequestTransport $transport,
         ) use ($resultResolver): HttpKernel {
-            return HttpKernelFactory::create($controllers, $arguments, $stack, $container, $resultResolver);
+            return HttpKernelFactory::create($controllers, $arguments, $stack, $container, $resultResolver, $diagnostics, $transport);
         }), overridable: false);
         $registration->define(RoutingKernel::class, autowire(), overridable: false);
         $registration->define(HttpKernelInterface::class, get(RoutingKernel::class), overridable: false);

@@ -8,6 +8,7 @@ use Framework\Core\Application;
 use Framework\Database\ConnectionLifecycle;
 use Framework\Database\DatabaseConfig;
 use Framework\Database\DatabaseModule;
+use Framework\Http\DiagnosticPolicy;
 use Framework\Http\HttpEntrypoint;
 use Framework\Http\HttpModule;
 use Framework\Routing\RoutingModule;
@@ -70,7 +71,7 @@ final readonly class DatabaseController
 }
 
 /* Exercise the exact starter boundary, not a local reimplementation of its cleanup. */
-function verifyStarterBoundary(string $root, DatabaseConfig $config): void
+function verifyStarterBoundary(string $root, DatabaseConfig $config, bool $debug = false): void
 {
     $boundary = require dirname(__DIR__, 3) . '/installer/templates/vue/bootstrap/request.php';
     $storage = $root . '/sessions';
@@ -81,7 +82,7 @@ function verifyStarterBoundary(string $root, DatabaseConfig $config): void
     $savePath = ini_get('session.save_path');
     foreach (['open' => 200, 'fail' => 500, 'lost' => 500] as $action => $status) {
         $app = Application::configure($root)->with(
-            new HttpModule(),
+            new HttpModule(diagnostics: new DiagnosticPolicy(dirname(__DIR__, 3), enabled: $debug)),
             new RoutingModule($root . '/routes.php'),
             new DatabaseModule(static fn (): DatabaseConfig => $config),
             new SessionModule(new SessionConfig($storage, $public, cookieName: 'SLOYKASID')),
@@ -90,7 +91,7 @@ function verifyStarterBoundary(string $root, DatabaseConfig $config): void
         $lifecycle = $app->get(ConnectionLifecycle::class);
         $observation = new \CleanupObservation();
         $response = $app->get(HttpEntrypoint::class)->handle(
-            Request::create('http://localhost/' . $action, cookies: $cookie),
+            Request::create('http://localhost/' . $action, cookies: $cookie, server: ['REMOTE_ADDR' => '127.0.0.1']),
             static function (Request $request, \Closure $next) use ($app, $boundary, $observation, $action): Response {
                 try {
                     return $boundary($app, $request, static function (Request $current) use ($next, $observation, $action): Response {
@@ -108,7 +109,19 @@ function verifyStarterBoundary(string $root, DatabaseConfig $config): void
         );
 
         verify($response->getStatusCode() === $status, 'Unexpected starter boundary status: ' . $action);
-        verify($response->getContent() === ($status === 500 ? 'Internal Server Error' : 'open'), 'Unsafe starter boundary body.');
+        $body = $response->getContent();
+        if ($debug && $status === 500) {
+            if (!is_string($body)) {
+                throw new \ProbeFailure('Missing diagnostic body.');
+            }
+            verify(str_contains($body, 'Local diagnostics'), 'Missing local DB diagnostic.');
+            verify($response->headers->hasCacheControlDirective('no-store'), 'Diagnostic cache policy missing.');
+            foreach (['private SQL detail', 'DOCTRINE_2', '3B001', getenv('M4_DB_PASSWORD'), getenv('M4_DB_HOST')] as $private) {
+                verify(!is_string($private) || $private === '' || !str_contains($body, $private), 'Database diagnostic disclosed private data.');
+            }
+        } else {
+            verify($body === ($status === 500 ? 'Internal Server Error' : 'open'), 'Unsafe starter boundary body.');
+        }
         verify(!$connection->isConnected(), 'Starter did not close connection: ' . $action);
         verify($lifecycle->__debugInfo() === ['resolved' => false, 'closed' => true], 'Starter graph not closed.');
         verify(session_status() === PHP_SESSION_NONE && session_id() === $sessionId && ini_get('session.save_path') === $savePath, 'Native session state not restored.');
@@ -128,7 +141,6 @@ function verifyStarterBoundary(string $root, DatabaseConfig $config): void
         }
     }
 
-    echo "Starter request boundary: controller failure, native rollback failure, session commit/abort and graph closure PASS\n";
 }
 
 try {
@@ -213,6 +225,8 @@ try {
     );
     verify($response->getStatusCode() === 500 && $response->getContent() === 'Internal Server Error' && $calls === 1, 'Unsafe failed factory.');
     verifyStarterBoundary($root, $config);
+    verifyStarterBoundary($root, $config, debug: true);
+    echo "Starter request boundary: controller failure, native rollback failure, session commit/abort and graph closure PASS (debug=0 and debug=1)\n";
     echo "HTTP success, throw, native rollback failure, host/factory boundary PASS\n";
 } catch (\ProbeFailure $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

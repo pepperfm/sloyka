@@ -21,6 +21,7 @@ final readonly class HttpEntrypoint
         private MiddlewarePipeline $pipeline,
         private array $middleware = [],
         private RequestTransport $transport = new RequestTransport(),
+        private DiagnosticPolicy $diagnostics = new DiagnosticPolicy(),
     ) {
     }
 
@@ -35,8 +36,10 @@ final readonly class HttpEntrypoint
     {
         $method = 'GET';
         $entered = false;
+        $original = null;
         try {
             $method = $request->getRealMethod();
+            $original = clone $request;
             $this->hosts->validate($request);
             /* M1 не поддерживает HTTP method override и не меняет глобальные настройки Symfony. */
             if ($request->headers->has('X-HTTP-METHOD-OVERRIDE') || $request->getMethod() !== $method) {
@@ -74,7 +77,7 @@ final readonly class HttpEntrypoint
 
             return $response;
         } catch (\Throwable $error) {
-            $response = ErrorMapper::fromThrowable($error);
+            $response = $this->diagnostics->response($error, $original);
             /* Error preparation не должна повторно разбирать некорректный method override. */
             return $response->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
@@ -86,10 +89,14 @@ final readonly class HttpEntrypoint
 
     /**
      * @param callable(): Application $bootstrap
+     * @param (\Closure(): DiagnosticPolicy)|null $diagnostics Trusted config factory, evaluated inside the SAPI guard.
      * @param (\Closure(Request, \Closure(Request): Response): Response)|null $aroundPreparedResponse
      */
-    public static function serve(callable $bootstrap, ?\Closure $aroundPreparedResponse = null): void
-    {
+    public static function serve(
+        callable $bootstrap,
+        ?\Closure $aroundPreparedResponse = null,
+        ?\Closure $diagnostics = null,
+    ): void {
         if (self::headersAlreadySent()) {
             throw new \LogicException('HTTP entrypoint requires unsent headers.');
         }
@@ -119,9 +126,20 @@ final readonly class HttpEntrypoint
             }
         };
 
+        $original = null;
+        $policy = new DiagnosticPolicy();
         try {
             $request = Request::createFromGlobals();
+            $original = clone $request;
             $method = $request->getRealMethod();
+            if ($diagnostics !== null) {
+                /** @var mixed $candidate PHP does not enforce the callback PHPDoc return type. */
+                $candidate = $diagnostics();
+                if (!$candidate instanceof DiagnosticPolicy) {
+                    throw new \LogicException('Invalid diagnostic policy.');
+                }
+                $policy = $candidate;
+            }
             /* До завершения внешней границы проверяем и SAPI, не только prepare(). */
             $boundary = $aroundPreparedResponse === null ? null : static function (Request $current, \Closure $next) use ($aroundPreparedResponse, $assertClean): Response {
                 return $aroundPreparedResponse($current, static function (Request $candidate) use ($next, $assertClean): Response {
@@ -133,11 +151,11 @@ final readonly class HttpEntrypoint
             };
             $response = $bootstrap()->get(self::class)->handle($request, $boundary);
             $assertClean();
-        } catch (\Throwable) {
+        } catch (\Throwable $error) {
+            $response = $policy->serverError($error, $original)->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
             if (!self::headersAlreadySent()) {
                 header_remove();
             }
-            $response = ErrorMapper::response(500)->prepare(new Request(server: ['REQUEST_METHOD' => $method]));
         } finally {
             while (ob_get_level() > $level) {
                 if (!ob_end_clean()) {

@@ -30,6 +30,11 @@ final class BakeTest extends TestCase
     {
         $http = Bake::application(self::ROOT);
         $vue = Bake::application(self::ROOT, vue: true);
+        self::assertFalse($http->get('serve')->getDefinition()->hasOption('debug'));
+        self::assertFalse($vue->get('dev')->getDefinition()->hasOption('debug'));
+        $modern = Bake::application(self::ROOT, diagnostics: true);
+        self::assertTrue($modern->get('serve')->getDefinition()->hasOption('debug'));
+        self::assertTrue($modern->get('dev')->getDefinition()->hasOption('debug'));
         self::assertSame('8000', $http->get('serve')->getDefinition()->getOption('port')->getDefault());
         self::assertSame('45174', $vue->get('serve')->getDefinition()->getOption('port')->getDefault());
         self::assertSame('45173', $vue->get('dev')->getDefinition()->getOption('vite-port')->getDefault());

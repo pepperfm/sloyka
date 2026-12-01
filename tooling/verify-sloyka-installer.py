@@ -130,7 +130,7 @@ def http(app, env, path, check):
 
 
 
-def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=False):
+def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=False, debug=False):
     """Test the actual CLI, from outside the application, with owned process cleanup."""
     with socket.socket() as php, socket.socket() as vite:
         php.bind(("127.0.0.1", 0))
@@ -142,6 +142,8 @@ def bake_server(app, env, vue, *, welcome=False, on_ready=None, composer_script=
     if composer_script:
         require(not vue, "Expected HTTP composer script probe")
         command = ["composer", "--working-dir=" + str(app), "run-script", "serve", "--", "--port=" + str(ports[0])]
+    if debug:
+        command.append("--debug")
     clean = {k:v for k,v in env.items() if k not in ("TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
     proc = subprocess.Popen(command, cwd=app.parent, env=clean,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

@@ -36,7 +36,7 @@ For an intentionally empty migration set, pass --allow-no-migration to the nativ
 
 ## Configuration
 
-SLOYKA_SESSION_DIR may override the private absolute session directory; the cookie is SLOYKASID. SLOYKA_APP_DEBUG accepts 0 or 1 (default 0); diagnostic rendering is not enabled by this configuration alone. See config/app.php and config/frontend.php.
+SLOYKA_SESSION_DIR may override the private absolute session directory; the cookie is SLOYKASID. SLOYKA_APP_DEBUG accepts 0 or 1 (default off). See config/app.php and config/frontend.php.
 
 Sloyka is experimental. Without a Composer lock the first dependency resolution creates one; commit the resulting application lock only when it contains portable distribution URLs.
 
@@ -54,6 +54,15 @@ Generators use the complete PascalCase class name (no automatic suffix), create 
     php bake make:page Admin/Dashboard
 
 Add $pages->add('Admin/Dashboard') in routes/pages.php and a route to a controller returning Page::render('Admin/Dashboard') in routes/web.php. A literal page needs no type export. For typed props, add a PageProps DTO and explicit exports, then run php bake types:generate.
+
+## Local exception diagnostics
+
+    php bake serve --debug
+    php bake dev --debug
+
+Diagnostics are opt-in. A valid SLOYKA_APP_DEBUG=1 also enables them for the local PHP CLI server; --debug overrides 0, and invalid values are rejected. Only the PHP child receives debug in Bake dev. Built assets, type generation and Vite origin do not enable it. Do not expose debug servers via a public listener, reverse proxy or tunnel. Other SAPIs (including FPM), non-loopback transport and requests with proxy headers remain opaque even when configured on.
+
+HTTP 500 errors render bounded HTML with the exception class, allowed project-relative PHP file/line and up to 12 trace locations. Arbitrary exception messages, previous exceptions, arguments, source lines, request data, SQL/credentials and external paths are omitted. HEAD has no body; an Inertia request gets a normal non-Inertia error response. There is no integrated logging. Failures before trusted config, or in the renderer itself, return the neutral 500. HTTP 400/404/405 and normal responses are unchanged.
 
 ## PHP coding conventions
 

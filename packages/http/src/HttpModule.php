@@ -21,6 +21,7 @@ final readonly class HttpModule implements Module
     public function __construct(
         private array $allowedHosts = ['localhost', '127.0.0.1', '[::1]'],
         private array $middleware = [],
+        private DiagnosticPolicy $diagnostics = new DiagnosticPolicy(),
     ) {
     }
 
@@ -37,6 +38,7 @@ final readonly class HttpModule implements Module
 
     public function register(Registration $registration): void
     {
+        $registration->define(DiagnosticPolicy::class, value($this->diagnostics), overridable: false);
         $registration->define(HostPolicy::class, value(new HostPolicy($this->allowedHosts)), overridable: false);
         self::validateMiddleware($this->middleware);
         /* Копируем значения, не сохраняя PHP references элементов исходного массива. */
@@ -50,7 +52,7 @@ final readonly class HttpModule implements Module
         ));
         $registration->define(MiddlewarePipeline::class, autowire(), overridable: false);
         $registration->define(RequestTransport::class, autowire(), overridable: false);
-        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class)), overridable: false);
+        $registration->define(HttpEntrypoint::class, autowire()->constructorParameter('middleware', value($middleware))->constructorParameter('transport', get(RequestTransport::class))->constructorParameter('diagnostics', get(DiagnosticPolicy::class)), overridable: false);
     }
 
     /** @param array<array-key, mixed> $middleware */

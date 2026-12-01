@@ -6,7 +6,7 @@ Optional application CLI, PHP ^8.6 and Symfony Console. Include the package in t
 
 The generated root entrypoint registers HTTP or Vue server commands and selects type generation, migrations and scaffolding explicitly:
 
-    Bake::application(__DIR__, vue: true, types: true, migrations: true, generators: true)
+    Bake::application(__DIR__, vue: true, types: true, migrations: true, generators: true, diagnostics: true)
 
 The legacy Bake::application(root, vue) signature retains its previous command list and defaults. Explicit types/migrations capabilities also require the corresponding installed package and script; they never inspect database configuration. Scaffolding is opt-in and targets the new App\ → app/ layout.
 
@@ -15,6 +15,8 @@ The legacy Bake::application(root, vue) signature retains its previous command l
 - php bake dev: HTTP server or Vue PHP + Vite via Bun; --port and --vite-port (45173 by default).
 - php bake types:generate [--check]: explicit exports, available when enabled.
 - php bake migrate [version] [--dry-run], migrate:status, migrate:sync: owner environment only.
+
+Explicit diagnostics capability adds --debug to serve/dev for new starters only. A valid SLOYKA_APP_DEBUG=1 also opts in; --debug overrides 0, invalid values fail before starting a process. For Vue, Bake removes the app debug variable from the shared Bun environment and selects the dev:php:debug script, which enables the flag for PHP only. No debug flag is inferred from Vite origin or build commands. Do not use reverse proxies or tunnels with debug. Legacy Bake consumers retain their original options and environment.
 
 Long-running commands replace Bake via pcntl_exec; no independent process supervisor or shell interpolation. Servers bind only to loopback.
 

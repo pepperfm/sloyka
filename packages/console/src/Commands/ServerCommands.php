@@ -13,24 +13,26 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 final class ServerCommands
 {
-    public static function register(Application $app, string $root, bool $vue): void
+    public static function register(Application $app, string $root, bool $vue, bool $diagnostics = false): void
     {
-        $app->addCommand((new Command('serve'))
+        $serve = (new Command('serve'))
             ->setDescription('Start the local PHP development server')
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Loopback port', $vue ? '45174' : '8000')
-            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root): int {
+            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $diagnostics): int {
                 $port = self::port($input->getOption('port'));
-                return self::serve($root, $port, $output);
-            }));
+                $debug = $diagnostics ? self::debug($input) : null;
 
-        $app->addCommand((new Command('dev'))
+                return self::serve($root, $port, $output, $debug);
+            });
+        $dev = (new Command('dev'))
             ->setDescription($vue ? 'Start PHP and Vite together' : 'Start the local PHP server')
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Loopback PHP port', $vue ? '45174' : '8000')
             ->addOption('vite-port', null, InputOption::VALUE_REQUIRED, 'Loopback Vite port (Vue)', '45173')
-            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $vue): int {
+            ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $vue, $diagnostics): int {
                 $port = self::port($input->getOption('port'));
+                $debug = $diagnostics ? self::debug($input) : null;
                 if (!$vue) {
-                    return self::serve($root, $port, $output);
+                    return self::serve($root, $port, $output, $debug);
                 }
                 $vitePort = self::port($input->getOption('vite-port'));
                 if ($port === $vitePort) {
@@ -38,6 +40,7 @@ final class ServerCommands
                 }
                 if (!is_file($root . '/node_modules/vite/bin/vite.js')) {
                     $output->writeln('<error>Run bun install first.</error>');
+
                     return 1;
                 }
                 $bun = Process::executable('bun');
@@ -48,9 +51,31 @@ final class ServerCommands
                 /* Existing consumers retain the legacy dev-origin contract. */
                 $originVariable = is_file($root . '/bootstrap/app.php') ? 'SLOYKA_VITE_ORIGIN' : 'TASKS_VITE_ORIGIN';
                 $env[$originVariable] = 'http://127.0.0.1:' . $vitePort;
+                if ($diagnostics) {
+                    /* Only the PHP child receives the explicit app debug flag. */
+                    unset($env['SLOYKA_APP_DEBUG']);
+                }
                 $output->writeln('Application: http://127.0.0.1:' . $port);
-                return Process::execute($root, $bun, ['run', '--parallel', 'dev:php', 'dev:vite'], $env);
-            }));
+
+                return Process::execute($root, $bun, ['run', '--parallel', $debug === true ? 'dev:php:debug' : 'dev:php', 'dev:vite'], $env);
+            });
+        if ($diagnostics) {
+            foreach ([$serve, $dev] as $command) {
+                $command->addOption('debug', null, InputOption::VALUE_NONE, 'Enable sanitized local exception diagnostics');
+            }
+        }
+        $app->addCommand($serve);
+        $app->addCommand($dev);
+    }
+
+    private static function debug(InputInterface $input): bool
+    {
+        $value = getenv('SLOYKA_APP_DEBUG');
+        if ($value !== false && !in_array($value, ['0', '1'], true)) {
+            throw new \InvalidArgumentException('Invalid SLOYKA_APP_DEBUG: expected 0 or 1.');
+        }
+
+        return $input->getOption('debug') === true || $value === '1';
     }
 
     private static function port(mixed $value): int
@@ -63,13 +88,19 @@ final class ServerCommands
         return $port;
     }
 
-    private static function serve(string $root, int $port, OutputInterface $output): int
+    private static function serve(string $root, int $port, OutputInterface $output, ?bool $debug = null): int
     {
         if (!is_dir($root . '/public') || !is_file($root . '/router.php')) {
             $output->writeln('<error>Missing application public directory or router.</error>');
+
             return 1;
         }
+        $env = getenv();
+        if ($debug !== null) {
+            $env['SLOYKA_APP_DEBUG'] = $debug ? '1' : '0';
+        }
         $output->writeln('Application: http://127.0.0.1:' . $port);
-        return Process::execute($root, PHP_BINARY, ['-S', '127.0.0.1:' . $port, '-t', 'public', 'router.php']);
+
+        return Process::execute($root, PHP_BINARY, ['-S', '127.0.0.1:' . $port, '-t', 'public', 'router.php'], $env);
     }
 }

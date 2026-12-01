@@ -87,6 +87,91 @@ def serve(app, env, php, *, path="/"):
                 proc.wait(timeout=5)
 
 
+def verify_diagnostics(app, preset, env, php):
+    routes = app / "routes/web.php"
+    original = routes.read_text()
+    vite = app / "vite.config.ts"
+    vite_original = vite.read_text() if preset == "vue" else None
+    db = app / "config/database.php"
+    db_original = db.read_bytes() if preset == "vue" else None
+    insertion = r"""
+    $router->get('/diagnostic-error', static fn (): never => throw new \RuntimeException('MESSAGE_PRIVATE_CANARY <script>bad</script>'))->name('diagnostic.error');
+    $router->get('/diagnostic-input', static fn (): never => throw new \Framework\Http\InputError('INPUT_PRIVATE_CANARY'))->name('diagnostic.input');
+"""
+    if preset == "vue":
+        insertion += r"""
+    $router->get('/diagnostic-renderer', static fn (): \Framework\Frontend\PageResult => \Framework\Frontend\Page::render('MissingDiagnosticPage'))->name('diagnostic.renderer');
+    $router->get('/diagnostic-db', static fn (\Doctrine\DBAL\Connection $db): never => throw new \LogicException('UNREACHABLE_DB_CANARY'))->name('diagnostic.db');
+"""
+    source = original.replace("return static function (Router $router): void {",
+        "if (($_SERVER['REQUEST_URI'] ?? '') === '/diagnostic-bootstrap') { throw new \\RuntimeException('BOOTSTRAP_PRIVATE_CANARY'); }\nreturn static function (Router $router): void {")
+    require(source != original and source.rstrip().endswith("};"), "Unexpected diagnostic fixture routes")
+    routes.write_text(source.rstrip()[:-2] + insertion + "};\n")
+    clean = {k:v for k,v in env.items() if k != "SLOYKA_APP_DEBUG"}
+    def request(origin, path, status, *, debug=False, method="GET", proxy=False):
+        headers = {"Accept":"application/json","X-Inertia":"true","Cookie":"private=COOKIE_PRIVATE_CANARY",
+                   "Authorization":"Bearer AUTH_PRIVATE_CANARY"}
+        if proxy:
+            headers["X-Forwarded-For"] = "127.0.0.1"
+        try:
+            urllib.request.urlopen(urllib.request.Request(origin + path, headers=headers, method=method), timeout=5)
+        except urllib.error.HTTPError as error:
+            body = error.read().decode()
+            require(error.code == status, "Unexpected diagnostic HTTP status")
+            require("PRIVATE_CANARY" not in body and str(app) not in body and "<script>" not in body,
+                    "Diagnostic disclosed private data")
+            require(not error.headers.get("X-Inertia"), "Error emitted Inertia")
+            if status == 500:
+                require(not error.headers.get("Set-Cookie"), "Server error emitted session cookie")
+            if method == "HEAD":
+                require(body == "", "HEAD emitted diagnostic body")
+            elif debug:
+                require("Local diagnostics" in body and "Exception" in body and len(body.encode()) <= 8192,
+                        "Missing local diagnostic")
+            else:
+                require(body == {400:"Bad Request",500:"Internal Server Error"}[status], "Expected neutral error")
+            if debug:
+                require("no-store" in error.headers.get("Cache-Control", "") and
+                        error.headers.get("Content-Type","").startswith("text/html"), "Diagnostic headers invalid")
+        else:
+            raise RuntimeError("Expected HTTP diagnostic failure")
+
+    def matrix(origin, debug):
+        for path in ["/diagnostic-error", "/diagnostic-bootstrap"] + (
+                ["/diagnostic-renderer", "/diagnostic-db"] if preset == "vue" else []):
+            request(origin, path, 500, debug=debug)
+        request(origin, "/diagnostic-error", 500, proxy=True)
+        request(origin, "/diagnostic-error", 500, debug=debug, method="HEAD")
+        request(origin, "/diagnostic-input", 400)
+
+    try:
+        if vite_original is not None:
+            # Vite must not inherit the actual application debug flag.
+            vite.write_text("if (process.env.SLOYKA_APP_DEBUG !== undefined) throw new Error('Unexpected app debug env')\n" + vite_original)
+        if db_original is not None:
+            db.write_text("<?php throw new LogicException('DATABASE_PRIVATE_CANARY');\n")
+        with serve(app, clean, php) as origin:
+            matrix(origin, False)
+        with serve(app, dict(clean, SLOYKA_APP_DEBUG="1"), php) as origin:
+            matrix(origin, True)
+        V["bake_server"](app, clean, preset == "vue", welcome=preset == "vue",
+                         on_ready=lambda origin: matrix(origin, False))
+        V["bake_server"](app, dict(clean, SLOYKA_APP_DEBUG="0"), preset == "vue", welcome=preset == "vue",
+                         on_ready=lambda origin: matrix(origin, True), debug=True)
+        V["bake_server"](app, dict(clean, SLOYKA_APP_DEBUG="1"), preset == "vue", welcome=preset == "vue",
+                         on_ready=lambda origin: matrix(origin, True))
+        invalid = subprocess.run([php, "bake", "serve", "--debug"], cwd=app,
+                                 env=dict(clean, SLOYKA_APP_DEBUG="invalid"), capture_output=True, timeout=10)
+        require(invalid.returncode != 0, "Invalid debug env accepted by Bake")
+    finally:
+        routes.write_text(original)
+        if vite_original is not None:
+            vite.write_text(vite_original)
+        if db_original is not None:
+            db.write_bytes(db_original)
+    print(preset + " installed diagnostics: direct SAPI/default, explicit config, Bake opt-in, proxy/HEAD/Inertia, no secrets PASS", flush=True)
+
+
 def audit(app, env, composer):
     # Resolve advisory data from public Packagist, never the offline fixture registry.
     # This is upstream package auditing only: the experimental Sloyka names
@@ -162,6 +247,7 @@ def main():
                     V["http"](app,local,"/",lambda body:json.loads(body)["app"]=="Sloyka")
                     require("doctrine/dbal" not in actual and not (app/"node_modules").exists(),"HTTP dependency leak")
                     ST["verify_generators"](app, preset, local)
+                    verify_diagnostics(app, preset, local, php)
                 else:
                     run([php,"bin/types-generate","--check"],app,local)
                     run(["bun","audit"],app,{k:v for k,v in local.items() if k!="COMPOSER_DISABLE_NETWORK"},timeout=60)
@@ -174,6 +260,7 @@ def main():
                         run(["bun","run","scenario.mjs",origin,"welcome",
                             str(app/"public/build/.vite/manifest.json")],browser,hmr_env,timeout=60)
                     print("Fresh Vue production browser, no DB PASS", flush=True)
+                    verify_diagnostics(app, preset, hmr_env, php)
                     ST["verify_generators"](app, preset, hmr_env)
                     generated = app / "resources/js/Pages/Admin/Generated.vue"
                     original_generated = generated.read_bytes()

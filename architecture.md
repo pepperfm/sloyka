@@ -340,6 +340,9 @@ Bake сохраняет legacy application(root, vue), а новый entrypoint 
 
 ## 11. Инструментарий и диагностика
 
+Локальная диагностика исключений (ADR 0009): HttpModule владеет единой DiagnosticPolicy; Symfony listener и HttpEntrypoint используют snapshot исходного транспорта. Только explicit debug + CLI-server/direct CLI loopback без proxy headers; FPM и прочие SAPI остаются opaque. ErrorMapper сохраняет классификацию, HTML 500 не содержит raw messages/trace arguments/request/env/SQL, source locations только project-relative; no-store, HEAD empty, Inertia non-Inertia error. SAPI policy factory вызывается внутри output guard; до доверенной конфигурации и при ошибке рендера — neutral 500. Без логирования, без новых зависимостей. Bake --debug только для новых starters, Vue включает debug лишь в PHP child.
+
+
 Единая CLI-точка входа опциональна для Core. На этапе 1 диагностика доступна через тестируемый API; на этапе 3 php bin/types-generate вызывает сервис генерации без Console; на этапе 6 Symfony Console регистрирует routes:list, modules:list и types:generate через существующие сервисы, без второй реализации. Позже dev/build/test при доказанной пользе. Не создавать второй package manager или собственный process supervisor.
 
 Диагностика должна объяснять:

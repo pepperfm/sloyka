@@ -19,11 +19,12 @@ final class Bake
         ?bool $types = null,
         ?bool $migrations = null,
         bool $generators = false,
+        bool $diagnostics = false,
     ): Application {
         $generatorRoot = $root;
         $root = realpath($root) ?: throw new \RuntimeException('Invalid application root.');
         $app = new Application('Sloyka Bake', '0.1.0');
-        ServerCommands::register($app, $root, $vue);
+        ServerCommands::register($app, $root, $vue, $diagnostics);
 
         /* The two-argument API keeps its original command list for existing consumers. */
         if ($types === null ? $vue : (
