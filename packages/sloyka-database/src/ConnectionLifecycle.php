@@ -7,7 +7,9 @@ namespace Sloyka\Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 
-/* Владелец ресурса одного application graph. Не управляет commit бизнес-операций. */
+/*
+ * Владелец ресурса одного application graph. Не управляет commit бизнес-операций.
+ */
 final class ConnectionLifecycle
 {
     private ?Connection $connection = null;

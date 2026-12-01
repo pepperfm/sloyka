@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Example\Tasks;
 
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-/* Публичный контракт страницы Tasks/Show. */
-final readonly class ShowProps implements PageProps
+/*
+ * Публичный контракт страницы Tasks/Show.
+ */
+final readonly class ShowProps implements PagePropsContract
 {
     public function __construct(public TaskData $task)
     {

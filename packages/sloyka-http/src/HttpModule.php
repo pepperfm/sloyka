@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Http;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\autowire;
@@ -14,7 +14,7 @@ use function DI\value;
 /*
  * Регистрирует HTTP entrypoint без выбора маршрутизатора или kernel.
  */
-final readonly class HttpModule implements Module
+final readonly class HttpModule implements ModuleContract
 {
     /**
      * @param list<string> $allowedHosts

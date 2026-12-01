@@ -16,16 +16,16 @@ final readonly class ViteResolver
         if ($this->config->devOrigin !== null) {
             $origin = $this->config->devOrigin;
             if (
-                preg_match('~^http://(?:localhost|127\.0\.0\.1|\[::1\]):([1-9][0-9]{0,4})$~D', $origin, $match) !== 1
+                preg_match('~^http://(?:localhost|127\.0\.0\.1|\[::1]):([1-9][0-9]{0,4})$~D', $origin, $match) !== 1
                 || (int) $match[1] > 65535
             ) {
                 throw new \LogicException('Invalid Vite dev origin.');
             }
-            return new ViteAssets('dev', [], [$origin . '/build/@vite/client', $origin . '/build/' . $entry]);
+            return new ViteAssets('dev', [], ["$origin/build/@vite/client", "$origin/build/$entry"]);
         }
 
         $root = realpath($this->config->buildRoot);
-        $manifest = $root === false ? false : realpath($root . '/.vite/manifest.json');
+        $manifest = $root === false ? false : realpath("$root/.vite/manifest.json");
         if (
             $root === false
             || $manifest === false
@@ -89,7 +89,7 @@ final readonly class ViteResolver
         $visited = [];
         $active = [];
         self::walk($entry, $normalized, $styles, $visited, $active);
-        /* Проверяем циклы и в недостижимых статических ветках. */
+        // Проверяем циклы и в недостижимых статических ветках.
         foreach (array_keys($normalized) as $key) {
             $unused = [];
             self::walk($key, $normalized, $unused, $visited, $active);
@@ -111,7 +111,7 @@ final readonly class ViteResolver
     private static function asset(string $root, string $path): string
     {
         $path = self::path($path);
-        $real = realpath($root . '/' . $path);
+        $real = realpath("$root/$path");
         if (
             $real === false
             || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)
@@ -120,7 +120,7 @@ final readonly class ViteResolver
         ) {
             throw new \LogicException('Missing or unsafe build asset.');
         }
-        return '/build/' . $path;
+        return "/build/$path";
     }
 
     /**

@@ -14,7 +14,7 @@
     php bake make:dto UserData
     php bake make:page Admin/Dashboard
 
-Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Sloyka\Http\Middleware, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
+Имя полное, суффикс не добавляется. Вложенные PHP-имена через / или экранированный \, Vue — только /. Имена PascalCase ASCII, без path traversal/reserved names; существующий файл не перезаписывается. Owner-controlled project, ext-posix. Контроллер invokable, middleware реализует Sloyka\Http\MiddlewareContract, DTO readonly; остальные классы обычные PHP. Никаких обязательных слоёв, ORM, route/DI auto-registration.
 
 ## Literal page без БД
 
@@ -69,9 +69,9 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-final readonly class AboutProps implements PageProps
+final readonly class AboutProps implements PagePropsContract
 {
     public function __construct(public string $name)
     {

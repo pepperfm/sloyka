@@ -13,6 +13,7 @@ use Sloyka\Routing\RouteRegistry;
 use Sloyka\Routing\Router;
 use Sloyka\Routing\RoutingModule;
 use Sloyka\Routing\UrlGenerator;
+use Sloyka\Routing\UrlReference;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 use function DI\factory;
 use function DI\value;
@@ -229,9 +229,18 @@ final class RoutingTest extends TestCase
             'SCRIPT_NAME' => '/base/index.php', 'SCRIPT_FILENAME' => '/var/www/base/index.php',
         ]);
         $this->assertSame('/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request));
-        $this->assertSame('https://example.test/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request, UrlGeneratorInterface::ABSOLUTE_URL));
+        $this->assertSame('https://example.test/base/index.php/items/2', $url->generate('items.show', ['id' => 2], $request, UrlReference::AbsoluteUrl));
         $this->expectException(SuspiciousOperationException::class);
-        $url->generate('items.show', ['id' => 2], Request::create('https://evil.test'), UrlGeneratorInterface::ABSOLUTE_URL);
+        $url->generate('items.show', ['id' => 2], Request::create('https://evil.test'), UrlReference::AbsoluteUrl);
+    }
+
+    public function testAbsoluteUrlRequiresARequest(): void
+    {
+        $url = $this->builder()->build()->get(UrlGenerator::class);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Absolute URL requires a validated request.');
+        $url->generate('items.show', ['id' => 2], referenceType: UrlReference::AbsoluteUrl);
     }
 
     public function testNamedUrlCannotViolateCaseSensitiveConstraint(): void
@@ -255,11 +264,11 @@ final class RoutingTest extends TestCase
             'upper',
             ['id' => 'ABC', 'q' => 'one two'],
             $request,
-            UrlGeneratorInterface::ABSOLUTE_URL,
+            UrlReference::AbsoluteUrl,
         ));
         $this->assertSame('/items/2', $url->generate('items.create', ['id' => 2]));
         $this->expectException(InvalidParameterException::class);
-        $url->generate('upper', ['id' => 'abc'], $request, UrlGeneratorInterface::ABSOLUTE_URL);
+        $url->generate('upper', ['id' => 'abc'], $request, UrlReference::AbsoluteUrl);
     }
 
     public function testRouteRegistryCannotBeReplacedAfterDeclaration(): void

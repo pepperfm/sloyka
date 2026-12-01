@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Console;
 
-/* Replace Bake with the selected process; no supervisor. */
+/*
+ * Replace Bake with the selected process; no supervisor.
+ */
 final class Process
 {
     public static function executable(string $name): string
@@ -13,7 +15,7 @@ final class Process
             if ($directory === '' || !str_starts_with($directory, '/')) {
                 continue;
             }
-            $path = realpath($directory . '/' . $name);
+            $path = realpath("$directory/$name");
             if (
                 $path !== false
                 && is_file($path)
@@ -37,6 +39,7 @@ final class Process
             throw new \RuntimeException('Cannot enter application directory.');
         }
         pcntl_exec($executable, $args, $env ?? getenv());
+
         return 127;
     }
 }

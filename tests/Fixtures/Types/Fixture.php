@@ -17,7 +17,9 @@ use Sloyka\Types\ExportSelection;
 
 use function DI\factory;
 
-/* Тот же composition entrypoint, typed pages и дополнительные route fixtures. */
+/*
+ * Тот же composition entrypoint, typed pages и дополнительные route fixtures.
+ */
 final class Fixture
 {
     public static function builder(string $root): ApplicationBuilder

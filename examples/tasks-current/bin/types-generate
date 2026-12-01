@@ -9,7 +9,7 @@ use Sloyka\Types\ExportSelection;
 use Sloyka\Types\GeneratedFiles;
 
 $root = dirname(__DIR__);
-$autoload = $root . '/vendor/autoload.php';
+$autoload = "$root/vendor/autoload.php";
 if (!is_file($autoload)) {
     fwrite(STDERR, "Run composer install with dev dependencies in examples/tasks.\n");
     exit(1);
@@ -24,7 +24,7 @@ if (!isset($argc, $argv) || $argc > 2 || ($argc === 2 && $argv[1] !== '--check')
     exit(1);
 }
 try {
-    $selection = require $root . '/type-exports.php';
+    $selection = require "$root/type-exports.php";
     if (!$selection instanceof ExportSelection) {
         throw new \LogicException('Expected ExportSelection.');
     }

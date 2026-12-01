@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Example;
 
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Изменяет уже полученный ответ контроллера. */
-final class ResponseHeader implements Middleware
+/*
+ * Изменяет уже полученный ответ контроллера.
+ */
+final class ResponseHeader implements MiddlewareContract
 {
     public function handle(Request $request, \Closure $next): Response
     {

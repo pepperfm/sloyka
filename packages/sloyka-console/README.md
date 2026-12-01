@@ -44,7 +44,7 @@ Targets:
 | make:dto | app/DTO |
 | make:page (Vue only) | resources/js/Pages |
 
-Controller has an invokable HTTP Response stub (register explicitly as [Controller::class, '__invoke']), middleware implements the actual HTTP Middleware interface, DTO is a plain readonly class; model/service/repository are plain PHP classes without ORM, properties or mandatory interfaces. Vue page is a minimal Nuxt UI component. There is no automatic routing, registry or export editing: register a route to a controller, add the page name in routes/pages.php and return Page::render('Admin/Dashboard'). For typed props, implement PageProps in a DTO, register the class with the page and select it explicitly in type-exports.php; run php bake types:generate. Literal pages require no typed export.
+Controller has an invokable HTTP Response stub (register explicitly as [Controller::class, '__invoke']), middleware implements the actual HTTP `MiddlewareContract` interface, DTO is a plain readonly class; model/service/repository are plain PHP classes without ORM, properties or mandatory interfaces. Vue page is a minimal Nuxt UI component. There is no automatic routing, registry or export editing: register a route to a controller, add the page name in routes/pages.php and return Page::render('Admin/Dashboard'). For typed props, implement `PagePropsContract` in a DTO, register the class with the page and select it explicitly in type-exports.php; run php bake types:generate. Literal pages require no typed export.
 
 ## Filesystem safety
 

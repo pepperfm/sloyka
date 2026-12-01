@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\DTO;
 
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-final readonly class AboutProps implements PageProps
+final readonly class AboutProps implements PagePropsContract
 {
     public function __construct(public string $name)
     {

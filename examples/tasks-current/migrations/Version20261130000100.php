@@ -7,7 +7,9 @@ namespace Example\Tasks\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/* Каноническая таблица профиля A. Seed выполняется отдельно, только tooling. */
+/*
+ * Каноническая таблица профиля A. Seed выполняется отдельно, только tooling.
+ */
 final class Version20261130000100 extends AbstractMigration
 {
     public function up(Schema $schema): void

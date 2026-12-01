@@ -7,7 +7,9 @@ namespace Example;
 use Sloyka\Routing\UrlGenerator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
-/* Пример constructor DI и генерации именованной ссылки. */
+/*
+ * Пример constructor DI и генерации именованной ссылки.
+ */
 final readonly class GreetingController
 {
     public function __construct(private UrlGenerator $urls)
@@ -17,7 +19,7 @@ final readonly class GreetingController
     public function show(string $name): JsonResponse
     {
         return new JsonResponse([
-            'message' => 'Hello, ' . $name,
+            'message' => "Hello, $name",
             'url' => $this->urls->generate('hello', ['name' => $name]),
         ]);
     }

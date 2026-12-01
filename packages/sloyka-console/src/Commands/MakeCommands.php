@@ -18,8 +18,8 @@ final class MakeCommands
     public static function register(Application $app, string $root, bool $vue): void
     {
         foreach (array_keys(PhpScaffold::kinds()) as $kind) {
-            $app->addCommand(new Command('make:' . $kind)
-                ->setDescription('Create a ' . $kind . ' class')
+            $app->addCommand(new Command("make:$kind")
+                ->setDescription("Create a $kind class")
                 ->addArgument('name', InputArgument::REQUIRED, 'PascalCase class name, optionally nested')
                 ->setCode(static function (InputInterface $input, OutputInterface $output) use ($root, $kind): int {
                     $name = $input->getArgument('name');
@@ -35,7 +35,7 @@ final class MakeCommands
 
                         return 1;
                     }
-                    $output->writeln('Created ' . $path);
+                    $output->writeln("Created $path");
 
                     return 0;
                 }));
@@ -70,7 +70,7 @@ final class MakeCommands
                 $output->writeln('routes/pages.php: $pages->add(\'' . $component . '\');');
                 $output->writeln('routes/web.php: register a route to a controller returning Page::render(\'' . $component . '\').');
                 if ($types) {
-                    $output->writeln('For typed props, add a PageProps DTO, register its type in routes/pages.php and select exports in type-exports.php.');
+                    $output->writeln('For typed props, add a PagePropsContract DTO, register its type in routes/pages.php and select exports in type-exports.php.');
                     $output->writeln('Run php bake types:generate after changing explicit exports.');
                 }
 

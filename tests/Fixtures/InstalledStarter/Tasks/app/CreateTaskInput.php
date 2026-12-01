@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App;
 
-/* Валидация raw input по замороженному профилю A, без coercion. */
+/*
+ * Валидация raw input по замороженному профилю A, без coercion.
+ */
 final readonly class CreateTaskInput
 {
     private function __construct(public string $title)

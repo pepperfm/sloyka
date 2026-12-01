@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Fixtures\Types;
 
 use Example\Tasks\TaskData;
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-/* Независимый typed fixture для генератора. */
-final readonly class IndexProps implements PageProps
+/*
+ * Независимый typed fixture для генератора.
+ */
+final readonly class IndexProps implements PagePropsContract
 {
     /**
      * @param list<TaskData> $tasks

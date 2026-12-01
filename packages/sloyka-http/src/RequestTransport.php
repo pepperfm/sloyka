@@ -6,7 +6,9 @@ namespace Sloyka\Http;
 
 use Symfony\Component\HttpFoundation\Request;
 
-/* Исходный транспорт запроса, изолированный от изменений middleware. */
+/*
+ * Исходный транспорт запроса, изолированный от изменений middleware.
+ */
 final class RequestTransport
 {
     /**
@@ -30,7 +32,9 @@ final class RequestTransport
         $this->originals[$request] = clone $request;
     }
 
-    /* Копия исходного транспорта; не использовать для session или controller state. */
+    /*
+     * Копия исходного транспорта; не использовать для session или controller state.
+     */
     public function original(Request $request): Request
     {
         return clone ($this->originals[$request] ?? throw new \LogicException('No active HTTP transport.'));

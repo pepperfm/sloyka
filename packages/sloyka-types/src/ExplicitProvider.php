@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Types;
 
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptTypeAttributeContract;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
@@ -56,7 +56,7 @@ final readonly class ExplicitProvider implements TransformedProvider
                 }
                 $public++;
                 if (
-                    is_subclass_of($class, PageProps::class)
+                    is_subclass_of($class, PagePropsContract::class)
                     && in_array($property->getName(), ['errors', 'csrf'], true)
                 ) {
                     throw new \LogicException("Reserved page property: $class::$" . $property->getName());

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sloyka\Frontend;
 
 use Sloyka\Http\RequestTransport;
-use Sloyka\Http\ResultResolver;
+use Sloyka\Http\ResultResolverContract;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final readonly class InertiaRenderer implements ResultResolver
+final readonly class InertiaRenderer implements ResultResolverContract
 {
     public function __construct(
         private PageRegistry $registry,

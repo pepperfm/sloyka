@@ -8,7 +8,7 @@ use Sloyka\Core\Application;
 use Sloyka\Core\Registration;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
-use Sloyka\Http\ResultResolver;
+use Sloyka\Http\ResultResolverContract;
 use Sloyka\Routing\RoutingModule;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use function DI\factory;
 use function DI\value;
 
-final readonly class ProbeResultResolver implements ResultResolver
+final readonly class ProbeResultResolver implements ResultResolverContract
 {
     public function __construct(private RequestStack $stack)
     {
@@ -38,7 +38,7 @@ final readonly class ProbeResultResolver implements ResultResolver
     }
 }
 
-final readonly class UnavailableResultResolver implements ResultResolver
+final readonly class UnavailableResultResolver implements ResultResolverContract
 {
     public function __construct(private string $missing)
     {

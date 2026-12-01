@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Sloyka\Tests\Fixtures\Types;
 
 use Example\Tasks\TaskData;
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-final readonly class ShowProps implements PageProps
+final readonly class ShowProps implements PagePropsContract
 {
     public function __construct(public TaskData $task, private string $internal = 'fixture-private')
     {

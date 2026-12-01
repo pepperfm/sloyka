@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Console\Generators;
 
-/* Owner-controlled application tree; exclusive creation, no hostile-writer race guarantee. */
+/*
+ * Owner-controlled application tree; exclusive creation, no hostile-writer race guarantee.
+ */
 final class ScaffoldWriter
 {
     private readonly string $root;
@@ -58,7 +60,7 @@ final class ScaffoldWriter
             foreach ($directories as $index => $segment) {
                 $this->assertDirectories($known);
                 $this->assertCase($path, $segment);
-                $path .= '/' . $segment;
+                $path .= "/$segment";
                 clearstatcache(true, $path);
                 if (@lstat($path) === false) {
                     if ($index === 0 || !@mkdir($path, 0700)) {
@@ -71,7 +73,7 @@ final class ScaffoldWriter
             $this->assertDirectories($known);
             $name = $leaf . $extension;
             $this->assertCase($path, $name);
-            $file = $path . '/' . $name;
+            $file = "$path/$name";
             clearstatcache(true, $file);
             if (@lstat($file) !== false) {
                 throw new \RuntimeException('Target already exists; nothing overwritten.');

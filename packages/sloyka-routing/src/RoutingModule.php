@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Sloyka\Routing;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 use Sloyka\Http\DiagnosticPolicy;
 use Sloyka\Http\RequestTransport;
-use Sloyka\Http\ResultResolver;
+use Sloyka\Http\ResultResolverContract;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
@@ -23,11 +23,11 @@ use function DI\value;
 /*
  * Регистрирует маршруты один раз, до создания runtime-контейнера.
  */
-final readonly class RoutingModule implements Module
+final readonly class RoutingModule implements ModuleContract
 {
     /**
      * @param list<class-string<ValueResolverInterface>> $resolvers
-     * @param class-string<ResultResolver>|null $resultResolver
+     * @param class-string<ResultResolverContract>|null $resultResolver
      */
     public function __construct(
         private string $routes,

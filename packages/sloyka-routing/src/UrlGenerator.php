@@ -30,12 +30,9 @@ final readonly class UrlGenerator
         string $name,
         array $parameters = [],
         ?Request $request = null,
-        int $referenceType = UrlGeneratorInterface::ABSOLUTE_PATH,
+        UrlReference $referenceType = UrlReference::Path,
     ): string {
-        if (!in_array($referenceType, [UrlGeneratorInterface::ABSOLUTE_PATH, UrlGeneratorInterface::ABSOLUTE_URL], true)) {
-            throw new \LogicException('Unsupported URL reference type.');
-        }
-        if ($request === null && $referenceType === UrlGeneratorInterface::ABSOLUTE_URL) {
+        if ($request === null && $referenceType === UrlReference::AbsoluteUrl) {
             throw new \LogicException('Absolute URL requires a validated request.');
         }
         $context = new RequestContext();
@@ -45,7 +42,11 @@ final readonly class UrlGenerator
         }
 
         $collection = RouteCollectionFactory::create($this->registry);
-        $url = new NativeUrlGenerator($collection, $context)->generate($name, $parameters, $referenceType);
+        $nativeReferenceType = match ($referenceType) {
+            UrlReference::Path => UrlGeneratorInterface::ABSOLUTE_PATH,
+            UrlReference::AbsoluteUrl => UrlGeneratorInterface::ABSOLUTE_URL,
+        };
+        $url = new NativeUrlGenerator($collection, $context)->generate($name, $parameters, $nativeReferenceType);
         $route = $this->registry->get($name);
         $path = parse_url($url, PHP_URL_PATH);
         $base = $context->getBaseUrl();

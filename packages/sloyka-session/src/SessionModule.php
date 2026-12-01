@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Session;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\autowire;
@@ -13,7 +13,7 @@ use function DI\value;
 /*
  * Регистрация не запускает сессию; boundary подключается явно в entrypoint.
  */
-final readonly class SessionModule implements Module
+final readonly class SessionModule implements ModuleContract
 {
     public function __construct(private SessionConfig $config)
     {

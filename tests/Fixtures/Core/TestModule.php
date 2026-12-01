@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Core;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
-final readonly class TestModule implements Module
+final readonly class TestModule implements ModuleContract
 {
     /** @param list<string> $dependencies
      * @param \Closure(Registration): void|null $register

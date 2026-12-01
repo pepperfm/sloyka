@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App;
 
-/* Публичные scalar-данные задачи. */
+/*
+ * Публичные scalar-данные задачи.
+ */
 final readonly class TaskData
 {
     public function __construct(public int $id, public string $title, public string $created_at, public bool $completed = false)

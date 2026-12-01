@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Console\Generators;
 
-/* Portable ASCII class/page names, not arbitrary filesystem paths. */
+/*
+ * Portable ASCII class/page names, not arbitrary filesystem paths.
+ */
 final class Name
 {
     /**
@@ -39,7 +41,7 @@ final class Name
 
     private static function reserved(string $part): bool
     {
-        /* Keywords have dedicated lexer tokens; scalar/pseudo types may be T_STRING. */
+        // Keywords have dedicated lexer tokens; scalar/pseudo types may be T_STRING.
         $tokens = token_get_all('<?php ' . $part);
         return !isset($tokens[1])
             || !is_array($tokens[1])

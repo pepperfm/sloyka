@@ -6,7 +6,7 @@ namespace Sloyka\Tests\Unit\Core;
 
 use Sloyka\Core\Application;
 use Sloyka\Core\Registration;
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +38,7 @@ final class ModuleRegistryTest extends TestCase
 
     public function testMalformedDependencyTypeIsRejected(): void
     {
-        $module = $this->createMock(Module::class);
+        $module = $this->createMock(ModuleContract::class);
         $module->method('id')->willReturn('invalid');
         $module->method('dependencies')->willReturn([123]);
         $module->expects($this->never())->method('register');

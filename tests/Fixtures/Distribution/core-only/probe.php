@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Sloyka\Core\Application;
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\factory;
@@ -19,7 +19,7 @@ final readonly class CoreConsumer
     }
 }
 
-final class CoreConsumerModule implements Module
+final class CoreConsumerModule implements ModuleContract
 {
     public function id(): string
     {

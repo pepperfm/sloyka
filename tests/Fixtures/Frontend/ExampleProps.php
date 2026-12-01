@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Tests\Fixtures\Frontend;
 
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
-final class ExampleProps implements PageProps
+final class ExampleProps implements PagePropsContract
 {
     /**
      * @return array<string, mixed>

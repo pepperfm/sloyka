@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Installer;
 
-/* Only explicitly listed regular files are part of an installer template. */
+/*
+ * Only explicitly listed regular files are part of an installer template.
+ */
 final class Template
 {
     /**
@@ -36,7 +38,7 @@ final class Template
             if (!is_string($file) || isset($seen[$file])) {
                 throw new \RuntimeException('Invalid or duplicate template path.');
             }
-            self::regularFile($root, 'templates/' . $preset . '/' . $file);
+            self::regularFile($root, "templates/$preset/$file");
             $seen[$file] = true;
         }
 
@@ -64,7 +66,7 @@ final class Template
             ) {
                 throw new \RuntimeException('Unsafe distribution path.');
             }
-            $path .= '/' . $part;
+            $path .= "/$part";
             clearstatcache(true, $path);
             if (is_link($path)) {
                 throw new \RuntimeException('Distribution links are not allowed.');

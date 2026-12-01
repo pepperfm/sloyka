@@ -38,7 +38,7 @@ final class ServerCommands
                 if ($port === $vitePort) {
                     throw new \RuntimeException('PHP and Vite ports must differ.');
                 }
-                if (!is_file($root . '/node_modules/vite/bin/vite.js')) {
+                if (!is_file("$root/node_modules/vite/bin/vite.js")) {
                     $output->writeln('<error>Run bun install first.</error>');
 
                     return 1;
@@ -49,13 +49,13 @@ final class ServerCommands
                 $env['SLOYKA_PHP_PORT'] = (string) $port;
                 $env['SLOYKA_VITE_PORT'] = (string) $vitePort;
                 /* Existing consumers retain the legacy dev-origin contract. */
-                $originVariable = is_file($root . '/bootstrap/app.php') ? 'SLOYKA_VITE_ORIGIN' : 'TASKS_VITE_ORIGIN';
-                $env[$originVariable] = 'http://127.0.0.1:' . $vitePort;
+                $originVariable = is_file("$root/bootstrap/app.php") ? 'SLOYKA_VITE_ORIGIN' : 'TASKS_VITE_ORIGIN';
+                $env[$originVariable] = "http://127.0.0.1:$vitePort";
                 if ($diagnostics) {
                     /* Only the PHP child receives the explicit app debug flag. */
                     unset($env['SLOYKA_APP_DEBUG']);
                 }
-                $output->writeln('Application: http://127.0.0.1:' . $port);
+                $output->writeln("Application: http://127.0.0.1:$port");
 
                 return Process::execute($root, $bun, ['run', '--parallel', $debug === true ? 'dev:php:debug' : 'dev:php', 'dev:vite'], $env);
             });
@@ -90,10 +90,10 @@ final class ServerCommands
 
     private static function serve(string $root, int $port, OutputInterface $output, bool $vue, ?bool $debug = null): int
     {
-        $router = is_file($root . '/bootstrap/app.php')
+        $router = is_file("$root/bootstrap/app.php")
             ? dirname(__DIR__) . '/Runtime/' . ($vue ? 'vue-server.php' : 'http-server.php')
-            : $root . '/router.php';
-        if (!is_dir($root . '/public') || !is_file($router)) {
+            : "$root/router.php";
+        if (!is_dir("$root/public") || !is_file($router)) {
             $output->writeln('<error>Missing application public directory or router.</error>');
 
             return 1;
@@ -102,8 +102,8 @@ final class ServerCommands
         if ($debug !== null) {
             $env['SLOYKA_APP_DEBUG'] = $debug ? '1' : '0';
         }
-        $output->writeln('Application: http://127.0.0.1:' . $port);
+        $output->writeln("Application: http://127.0.0.1:$port");
 
-        return Process::execute($root, PHP_BINARY, ['-S', '127.0.0.1:' . $port, '-t', $root . '/public', $router], $env);
+        return Process::execute($root, PHP_BINARY, ['-S', "127.0.0.1:$port", '-t', "$root/public", $router], $env);
     }
 }

@@ -7,7 +7,7 @@ namespace Sloyka\Tests\Integration\Console;
 use Composer\Autoload\ClassLoader;
 use Sloyka\Console\Bake;
 use Sloyka\Console\Generators\ScaffoldWriter;
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\HttpFoundation\Request;
@@ -81,7 +81,7 @@ final class ScaffoldTest extends TestCase
                 $this->assertIsCallable($instance);
                 $this->assertInstanceOf(Response::class, $instance());
             } elseif ($kind === 'middleware') {
-                $this->assertInstanceOf(Middleware::class, $instance);
+                $this->assertInstanceOf(MiddlewareContract::class, $instance);
                 $response = new Response('next');
                 $this->assertSame($response, $instance->handle(Request::create('/'), static fn() => $response));
             }

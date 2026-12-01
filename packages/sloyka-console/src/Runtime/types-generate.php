@@ -7,7 +7,7 @@ use Sloyka\Types\ExportSelection;
 use Sloyka\Types\GeneratedFiles;
 
 $root = getcwd() ?: throw new \RuntimeException('Cannot determine application directory.');
-$autoload = $root . '/vendor/autoload.php';
+$autoload = "$root/vendor/autoload.php";
 if (!is_file($autoload)) {
     fwrite(STDERR, "Run composer install in your project.\n");
     exit(1);
@@ -26,11 +26,11 @@ if (
     exit(1);
 }
 try {
-    $selection = require $root . '/type-exports.php';
+    $selection = require "$root/type-exports.php";
     if (!$selection instanceof ExportSelection) {
         throw new \LogicException('Expected ExportSelection.');
     }
-    $snapshot = (require $root . '/bootstrap/app.php')->declare();
+    $snapshot = (require "$root/bootstrap/app.php")->declare();
     $files = new ContractGenerator()->generate($snapshot, $selection);
     new GeneratedFiles()->synchronize($root, $files, $argc === 2, relativeDirectory: 'resources/js/generated');
     fwrite(STDOUT, $argc === 2 ? "Generated contracts are current.\n" : "Generated contracts are current or updated.\n");

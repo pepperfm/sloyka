@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Database;
 
-/* Явная конфигурация одного подключения PostgreSQL, без DSN и env. */
+/*
+ * Явная конфигурация одного подключения PostgreSQL, без DSN и env.
+ */
 final readonly class DatabaseConfig
 {
     public function __construct(

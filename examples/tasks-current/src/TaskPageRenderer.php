@@ -6,14 +6,16 @@ namespace Example\Tasks;
 
 use Sloyka\Frontend\InertiaRenderer;
 use Sloyka\Frontend\PageResult;
-use Sloyka\Http\ResultResolver;
+use Sloyka\Http\ResultResolverContract;
 use Sloyka\Session\CsrfTokens;
 use Sloyka\Session\FlashErrors;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Общая CSRF scope для форм создания и завершения. */
-final readonly class TaskPageRenderer implements ResultResolver
+/*
+ * Общая CSRF scope для форм создания и завершения.
+ */
+final readonly class TaskPageRenderer implements ResultResolverContract
 {
     public function __construct(
         private InertiaRenderer $renderer,

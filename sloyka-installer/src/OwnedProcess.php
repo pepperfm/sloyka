@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Installer;
 
-/* POSIX CLI probe runner. Owns an isolated process group, not arbitrary PIDs. */
+/*
+ * POSIX CLI probe runner. Owns an isolated process group, not arbitrary PIDs.
+ */
 final class OwnedProcess
 {
     /*

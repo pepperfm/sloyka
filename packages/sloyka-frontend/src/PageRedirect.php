@@ -8,7 +8,9 @@ use Sloyka\Routing\RouteRegistry;
 use Sloyka\Routing\UrlGenerator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
-/* Только явный named same-origin redirect, после мутации всегда 303. */
+/*
+ * Только явный named same-origin redirect, после мутации всегда 303.
+ */
 final readonly class PageRedirect
 {
     public function __construct(private UrlGenerator $urls, private RouteRegistry $routes)

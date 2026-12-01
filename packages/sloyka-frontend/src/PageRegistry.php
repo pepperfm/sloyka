@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Sloyka\Frontend;
 
-/* Одноразовая декларация и frozen snapshot для runtime и metadata. */
+/*
+ * Одноразовая декларация и frozen snapshot для runtime и metadata.
+ */
 final class PageRegistry
 {
     /**
-     * @var array<string, class-string<PageProps>|null>
+     * @var array<string, class-string<PagePropsContract>|null>
      */
     private array $pages = [];
 
@@ -19,7 +21,7 @@ final class PageRegistry
     }
 
     /**
-     * @param class-string<PageProps>|null $propsClass null означает явный literal map
+     * @param class-string<PagePropsContract>|null $propsClass null означает явный literal map
      */
     public function add(string $component, ?string $propsClass = null): void
     {
@@ -33,7 +35,7 @@ final class PageRegistry
             throw new \InvalidArgumentException('Invalid or duplicate page declaration.');
         }
         if ($propsClass !== null) {
-            if (!class_exists($propsClass) || !is_subclass_of($propsClass, PageProps::class)) {
+            if (!class_exists($propsClass) || !is_subclass_of($propsClass, PagePropsContract::class)) {
                 throw new \InvalidArgumentException('Invalid or duplicate page declaration.');
             }
             $reflection = new \ReflectionClass($propsClass);
@@ -54,7 +56,7 @@ final class PageRegistry
     }
 
     /**
-     * @return list<array{component: string, propsClass: class-string<PageProps>|null}>
+     * @return list<array{component: string, propsClass: class-string<PagePropsContract>|null}>
      */
     public function metadata(): array
     {

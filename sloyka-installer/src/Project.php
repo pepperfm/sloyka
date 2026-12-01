@@ -15,7 +15,7 @@ final class Project
             if ($directory === '' || !str_starts_with($directory, '/')) {
                 continue;
             }
-            $path = realpath($directory . '/' . $name);
+            $path = realpath("$directory/$name");
             if (
                 $path !== false
                 && is_file($path)
@@ -52,9 +52,9 @@ final class Project
         }
         /* Explicit settings also override user-level Composer path configuration. */
         if ($composer) {
-            $environment['COMPOSER'] = $stage . '/composer.json';
-            $environment['COMPOSER_VENDOR_DIR'] = $stage . '/vendor';
-            $environment['COMPOSER_BIN_DIR'] = $stage . '/vendor/bin';
+            $environment['COMPOSER'] = "$stage/composer.json";
+            $environment['COMPOSER_VENDOR_DIR'] = "$stage/vendor";
+            $environment['COMPOSER_BIN_DIR'] = "$stage/vendor/bin";
             $environment['COMPOSER_NO_INTERACTION'] = '1';
         }
         /* Git's template directory is user-configurable; never copy external hooks. */
@@ -116,7 +116,7 @@ final class Project
             throw new \RuntimeException('Current directory is not writable.');
         }
         $parentIdentity = $this->identity($parent);
-        $target = $parent . '/' . $name;
+        $target = "$parent/$name";
         clearstatcache(true, $target);
         if (file_exists($target) || is_link($target)) {
             throw new \RuntimeException('Destination already exists.');
@@ -145,9 +145,9 @@ final class Project
         $stageIdentity = $this->identity($stage, true);
         $marker = '.sloyka-incomplete';
         try {
-            $this->write($stage . '/' . $marker, "Installation incomplete; inspect before retrying.\n");
+            $this->write("$stage/$marker", "Installation incomplete; inspect before retrying.\n");
             $this->copyTemplate(dirname(__DIR__), $preset, $stage);
-            $manifest = $stage . '/composer.json';
+            $manifest = "$stage/composer.json";
             $contents = file_get_contents($manifest);
             if ($contents === false) {
                 throw new \RuntimeException('Cannot read application manifest.');
@@ -158,24 +158,24 @@ final class Project
                 throw new \RuntimeException('Cannot write application manifest.');
             }
             if ($preset === 'vue') {
-                if (!mkdir($stage . '/storage', 0700) || !mkdir($stage . '/storage/sessions', 0700)) {
+                if (!mkdir("$stage/storage", 0700) || !mkdir("$stage/storage/sessions", 0700)) {
                     throw new \RuntimeException('Cannot prepare private session storage.');
                 }
                 if ($database === 'configure') {
                     /* Real local configuration, no secrets and no database operations. */
-                    $sample = file_get_contents($stage . '/config/database.local.example.php');
+                    $sample = file_get_contents("$stage/config/database.local.example.php");
                     if ($sample === false) {
                         throw new \RuntimeException('Missing local database configuration template.');
                     }
                     $sample = str_replace("'name' => '',", "'name' => '" . str_replace('-', '_', $name) . "',", $sample);
-                    $this->write($stage . '/config/database.local.php', $sample);
-                    chmod($stage . '/config/database.local.php', 0600);
+                    $this->write("$stage/config/database.local.php", $sample);
+                    chmod("$stage/config/database.local.php", 0600);
                 }
             }
 
             $runner = new OwnedProcess();
             foreach ($commands as $argv) {
-                if ($argv[1] === 'update' && is_file($stage . '/composer.lock')) {
+                if ($argv[1] === 'update' && is_file("$stage/composer.lock")) {
                     $argv[1] = 'install';
                 }
                 $label = basename($argv[0]) . ' ' . $argv[1];
@@ -210,7 +210,7 @@ final class Project
                 throw new \RuntimeException('Destination appeared during installation.');
             }
             $targetIdentity = $this->identity($target, true);
-            $this->write($target . '/' . $marker, 'Installation incomplete; staging: ' . basename($stage) . "\n");
+            $this->write("$target/$marker", 'Installation incomplete; staging: ' . basename($stage) . "\n");
             foreach (new \FilesystemIterator($stage, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_FILEINFO) as $entry) {
                 if (!$entry instanceof \SplFileInfo) {
                     throw new \RuntimeException('Unexpected staging directory entry.');
@@ -222,7 +222,7 @@ final class Project
                 $this->assertIdentity($parent, $parentIdentity);
                 $this->assertIdentity($stage, $stageIdentity, true);
                 $this->assertIdentity($target, $targetIdentity, true);
-                $destination = $target . '/' . $file;
+                $destination = "$target/$file";
                 clearstatcache(true, $destination);
                 if (
                     file_exists($destination)
@@ -236,9 +236,9 @@ final class Project
             $this->assertIdentity($stage, $stageIdentity, true);
             $this->assertIdentity($target, $targetIdentity, true);
             if (
-                !unlink($stage . '/' . $marker)
+                !unlink("$stage/$marker")
                 || !rmdir($stage)
-                || !unlink($target . '/' . $marker)
+                || !unlink("$target/$marker")
             ) {
                 throw new \RuntimeException('Cannot finalize installation; inspect destination.');
             }
@@ -270,8 +270,8 @@ final class Project
     private function copyTemplate(string $root, string $preset, string $target): void
     {
         foreach (Template::files($root, $preset) as $relative) {
-            $source = Template::regularFile($root, 'templates/' . $preset . '/' . $relative);
-            $destination = $target . '/' . $relative;
+            $source = Template::regularFile($root, "templates/$preset/$relative");
+            $destination = "$target/$relative";
             $directory = dirname($destination);
             if (!is_dir($directory) && !mkdir($directory, 0700, true)) {
                 throw new \RuntimeException('Cannot create template directory.');

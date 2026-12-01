@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Routing;
 
-/* Единственный замороженный источник маршрутов, в порядке декларации. */
+/*
+ * Единственный замороженный источник маршрутов, в порядке декларации.
+ */
 final readonly class RouteRegistry
 {
     /**

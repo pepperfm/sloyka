@@ -41,12 +41,12 @@ return static function (bool $allowLocal = true): DatabaseConfig {
             return null;
         }
         if (!is_string($value)) {
-            throw new \InvalidArgumentException('Invalid database setting: ' . $key);
+            throw new \InvalidArgumentException("Invalid database setting: $key");
         }
         return $value;
     };
     $required = static fn(string $key): string => $optional($key)
-        ?? throw new \InvalidArgumentException('Missing database setting: ' . $key);
+        ?? throw new \InvalidArgumentException("Missing database setting: $key");
     $port = $required('port');
     if (!ctype_digit($port) || strlen($port) > 5) {
         throw new \InvalidArgumentException('Invalid database port.');

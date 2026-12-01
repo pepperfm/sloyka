@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Core;
 
-interface Module
+interface ModuleContract
 {
     public function id(): string;
 

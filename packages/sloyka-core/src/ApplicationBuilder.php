@@ -6,7 +6,9 @@ namespace Sloyka\Core;
 
 use DI\ContainerBuilder;
 
-/* Владеет декларативной сборкой одного графа приложения. */
+/*
+ * Владеет декларативной сборкой одного графа приложения.
+ */
 final class ApplicationBuilder
 {
     public const string USER_OWNER = '@user';
@@ -20,7 +22,7 @@ final class ApplicationBuilder
     ];
 
     /**
-     * @var list<Module>
+     * @var list<ModuleContract>
      */
     private array $modules = [];
 
@@ -59,7 +61,7 @@ final class ApplicationBuilder
     {
     }
 
-    public function with(Module ...$modules): self
+    public function with(ModuleContract ...$modules): self
     {
         $this->ensureOpen();
         foreach ($modules as $module) {

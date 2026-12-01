@@ -18,7 +18,7 @@ final class MigrationCommands
 {
     public static function register(Application $app, string $root): void
     {
-        $modern = is_file($root . '/bootstrap/app.php');
+        $modern = is_file("$root/bootstrap/app.php");
         $script = $modern ? dirname(__DIR__) . '/Runtime/migrate.php' : 'bin/migrate';
         $migrate = new Command('migrate')
             ->setDescription('Apply migrations using explicit database owner environment')

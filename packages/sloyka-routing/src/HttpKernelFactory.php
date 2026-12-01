@@ -6,7 +6,7 @@ namespace Sloyka\Routing;
 
 use Sloyka\Http\DiagnosticPolicy;
 use Sloyka\Http\RequestTransport;
-use Sloyka\Http\ResultResolver;
+use Sloyka\Http\ResultResolverContract;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class HttpKernelFactory
 {
     /**
-     * @param class-string<ResultResolver>|null $resultResolver
+     * @param class-string<ResultResolverContract>|null $resultResolver
      */
     public static function create(
         ControllerResolver $controllers,
@@ -46,7 +46,7 @@ final class HttpKernelFactory
         if ($resultResolver !== null) {
             $events->addListener(KernelEvents::VIEW, static function (ViewEvent $event) use ($container, $resultResolver): void {
                 $resolver = $container->get($resultResolver);
-                if (!$resolver instanceof ResultResolver) {
+                if (!$resolver instanceof ResultResolverContract) {
                     throw new \LogicException('Invalid result resolver.');
                 }
                 $response = $resolver->resolve($event->getRequest(), $event->getControllerResult());

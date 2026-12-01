@@ -11,7 +11,9 @@ use Sloyka\Console\Commands\ServerCommands;
 use Sloyka\Console\Commands\TypeCommands;
 use Symfony\Component\Console\Application;
 
-/* Optional commands are explicit capabilities, not a live database probe. */
+/*
+ * Optional commands are explicit capabilities, not a live database probe.
+ */
 final class Bake
 {
     public static function application(
@@ -30,25 +32,24 @@ final class Bake
         $app = new Application('Sloyka Bake', $version ?? 'dev');
         ServerCommands::register($app, $root, $vue, $diagnostics);
 
-        $modern = is_file($root . '/bootstrap/app.php');
+        $modern = is_file("$root/bootstrap/app.php");
 
-        /* The two-argument API keeps its original command list for existing consumers. */
+        // The two-argument API keeps its original command list for existing consumers.
         if ($types === null ? $vue : (
-            $types && ($modern ? is_file($root . '/type-exports.php') : is_file($root . '/bin/types-generate'))
+            $types && ($modern ? is_file("$root/type-exports.php") : is_file("$root/bin/types-generate"))
             && class_exists('Sloyka\Types\ContractGenerator')
         )) {
             TypeCommands::register($app, $root);
         }
         if ($migrations === null ? $vue : (
             $migrations && ($modern ? (
-                is_file($root . '/config/database.php') && is_file($root . '/config/migrations.php')
-            ) : is_file($root . '/bin/migrate'))
+                is_file("$root/config/database.php") && is_file("$root/config/migrations.php")
+            ) : is_file("$root/bin/migrate"))
             && class_exists('Doctrine\Migrations\DependencyFactory')
             && class_exists('Sloyka\Database\DatabaseModule')
         )) {
             MigrationCommands::register($app, $root);
         }
-
         if ($generators) {
             MakeCommands::register($app, $generatorRoot, $vue);
         }

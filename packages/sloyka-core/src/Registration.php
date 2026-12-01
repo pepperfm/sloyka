@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Core;
 
-/* Ограниченный writer, действующий только внутри Module::register(). */
+/*
+ * Ограниченный writer, действующий только внутри ModuleContract::register().
+ */
 final class Registration
 {
     /**

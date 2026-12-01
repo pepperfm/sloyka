@@ -8,7 +8,7 @@ use Sloyka\Core\Application;
 use Sloyka\Core\Registration;
 use Sloyka\Http\HttpEntrypoint;
 use Sloyka\Http\HttpModule;
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use Sloyka\Routing\RoutingModule;
 use Sloyka\Tests\Fixtures\Core\TestModule;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +55,7 @@ final readonly class PipelineController
     }
 }
 
-final readonly class RouteTraceMiddleware implements Middleware
+final readonly class RouteTraceMiddleware implements MiddlewareContract
 {
     public function __construct(private PipelineTrace $trace, private RequestStack $stack)
     {
@@ -81,7 +81,7 @@ final readonly class RouteTraceMiddleware implements Middleware
     }
 }
 
-final readonly class LateMiddleware implements Middleware
+final readonly class LateMiddleware implements MiddlewareContract
 {
     public function __construct(PipelineTrace $trace)
     {

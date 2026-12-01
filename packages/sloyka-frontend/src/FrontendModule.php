@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Sloyka\Frontend;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\autowire;
 use function DI\value;
 
-/* Опциональный frontend: декларация страниц не загружает build manifest. */
-final readonly class FrontendModule implements Module
+/*
+ * Опциональный frontend: декларация страниц не загружает build manifest.
+ */
+final readonly class FrontendModule implements ModuleContract
 {
     public function __construct(private string $pages, private ViteConfig $vite)
     {

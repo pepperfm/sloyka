@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 /*
  * Around middleware: next действителен только в пределах handle.
  */
-interface Middleware
+interface MiddlewareContract
 {
     /**
      * @param \Closure(Request): Response $next

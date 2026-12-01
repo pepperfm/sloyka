@@ -14,7 +14,7 @@ final class TypeCommands
 {
     public static function register(Application $app, string $root): void
     {
-        $script = is_file($root . '/bootstrap/app.php')
+        $script = is_file("$root/bootstrap/app.php")
             ? dirname(__DIR__) . '/Runtime/types-generate.php'
             : 'bin/types-generate';
         $app->addCommand(new Command('types:generate')

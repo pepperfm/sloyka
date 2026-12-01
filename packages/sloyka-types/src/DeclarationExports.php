@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sloyka\Types;
 
 use Sloyka\Core\Declarations;
-use Sloyka\Frontend\PageProps;
+use Sloyka\Frontend\PagePropsContract;
 
 /*
  * Выбор из замороженной metadata, без создания runtime container.
@@ -43,7 +43,7 @@ final readonly class DeclarationExports
             $component = $page['component'];
             $metadata = $declaredPages[$component] ?? throw new \InvalidArgumentException("Unknown page: $component");
             $class = $metadata['propsClass'] ?? null;
-            if (!is_string($class) || !is_subclass_of($class, PageProps::class)) {
+            if (!is_string($class) || !is_subclass_of($class, PagePropsContract::class)) {
                 throw new \InvalidArgumentException("Literal page cannot be typed: $component");
             }
             $class = new \ReflectionClass($class)->getName();

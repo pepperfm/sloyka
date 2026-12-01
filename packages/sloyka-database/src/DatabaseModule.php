@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Sloyka\Database;
 
 use Doctrine\DBAL\Connection;
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\factory;
 
-final readonly class DatabaseModule implements Module
+final readonly class DatabaseModule implements ModuleContract
 {
     /**
      * @param \Closure(): DatabaseConfig $config

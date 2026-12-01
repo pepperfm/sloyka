@@ -8,7 +8,7 @@ use Sloyka\Core\Application;
 use Sloyka\Core\Registration;
 use Sloyka\Http\HttpModule;
 use Sloyka\Http\HostPolicy;
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use Sloyka\Http\MiddlewarePipeline;
 use Sloyka\Routing\ArgumentValueResolver;
 use Sloyka\Routing\ControllerResolver;
@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
 use function DI\factory;
 use function DI\value;
 
-final class OriginalMiddleware implements Middleware
+final class OriginalMiddleware implements MiddlewareContract
 {
     public function handle(Request $request, \Closure $next): Response
     {
@@ -36,7 +36,7 @@ final class OriginalMiddleware implements Middleware
     }
 }
 
-final class ReplacementMiddleware implements Middleware
+final class ReplacementMiddleware implements MiddlewareContract
 {
     public function handle(Request $request, \Closure $next): Response
     {

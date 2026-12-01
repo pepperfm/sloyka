@@ -16,17 +16,17 @@ $config = null;
 $diagnostics = null;
 HttpEntrypoint::serve(
     static function () use ($root, &$app, &$config, &$diagnostics): Application {
-        return $app = (require $root . '/bootstrap/app.php')->build();
+        return $app = (require "$root/bootstrap/app.php")->build();
     },
     static function (Request $request, \Closure $next) use ($root, &$app): Response {
         if (!$app instanceof Application) {
             throw new \LogicException('Application is not initialized.');
         }
 
-        return (require $root . '/bootstrap/request.php')($app, $request, $next);
+        return (require "$root/bootstrap/request.php")($app, $request, $next);
     },
     diagnostics: static function () use ($root, &$config, &$diagnostics): DiagnosticPolicy {
-        $config = require $root . '/config/app.php';
+        $config = require "$root/config/app.php";
 
         return $diagnostics = new DiagnosticPolicy($root, enabled: $config['debug']);
     },

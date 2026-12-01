@@ -20,11 +20,11 @@ use function DI\factory;
 use function DI\get;
 use function DI\value;
 
-interface Clock
+interface ClockContract
 {
 }
 
-final class RealClock implements Clock
+final class RealClock implements ClockContract
 {
 }
 
@@ -37,7 +37,7 @@ final readonly class Config
 
 final readonly class Entrypoint
 {
-    public function __construct(public Clock $clock, public Config $config)
+    public function __construct(public ClockContract $clock, public Config $config)
     {
     }
 }
@@ -76,7 +76,7 @@ final class ApplicationTest extends TestCase
     {
         $constructed = 0;
         $module = new TestModule('core', [], static function (Registration $r) use (&$constructed): void {
-            $r->define(Clock::class, get(RealClock::class));
+            $r->define(ClockContract::class, get(RealClock::class));
             $r->define(RealClock::class, factory(static function () use (&$constructed): RealClock {
                 $constructed++;
                 return new RealClock();
@@ -95,7 +95,7 @@ final class ApplicationTest extends TestCase
         $entry = $first->get(Entrypoint::class);
         $this->assertSame('configured', $entry->config->name);
         $this->assertSame($entry, $first->get(Entrypoint::class));
-        $this->assertSame($entry->clock, $first->get(Clock::class));
+        $this->assertSame($entry->clock, $first->get(ClockContract::class));
         $this->assertSame(1, $constructed);
         $second = Application::configure(__DIR__)->with($module)->build()->get(Entrypoint::class);
         $this->assertNotSame($entry, $second);
@@ -145,12 +145,12 @@ final class ApplicationTest extends TestCase
     public function testMissingAliasIsLazyDeveloperError(): void
     {
         $app = Application::configure(__DIR__)->with(new TestModule('alias', [], static function (Registration $r): void {
-            $r->define(Clock::class, get('missing.clock'));
+            $r->define(ClockContract::class, get('missing.clock'));
         }))->build();
 
         $this->expectException(NotFoundException::class);
         $this->expectExceptionMessage('missing.clock');
-        $app->get(Clock::class);
+        $app->get(ClockContract::class);
     }
 
     public function testExplicitConstructorScalarAndUnionDefinitions(): void

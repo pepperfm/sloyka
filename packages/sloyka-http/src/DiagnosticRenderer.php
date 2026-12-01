@@ -85,7 +85,7 @@ final readonly class DiagnosticRenderer
             return '[external or unavailable source]';
         }
 
-        return $relative . ':' . $line;
+        return "$relative:$line";
     }
 
     private static function escape(string $value): string

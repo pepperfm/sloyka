@@ -7,7 +7,9 @@ namespace Example\Tasks;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
-/* Прикладные SQL-операции, без session state и дополнительного repository API. */
+/*
+ * Прикладные SQL-операции, без session state и дополнительного repository API.
+ */
 final readonly class TaskStore
 {
     private const string COLUMNS = 'id, title, completed, created_at';

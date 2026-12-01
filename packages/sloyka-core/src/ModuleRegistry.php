@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Sloyka\Core;
 
-/* Проверяет граф до запуска любой регистрации. */
+/*
+ * Проверяет граф до запуска любой регистрации.
+ */
 final class ModuleRegistry
 {
     /**
-     * @param list<Module> $modules
+     * @param list<ModuleContract> $modules
      *
-     * @return list<array{id: string, dependencies: list<string>, module: Module}>
+     * @return list<array{id: string, dependencies: list<string>, module: ModuleContract}>
      */
     public function order(array $modules): array
     {
@@ -39,7 +41,7 @@ final class ModuleRegistry
         foreach ($pending as $entry) {
             foreach ($entry['dependencies'] as $dependency) {
                 if (!isset($pending["#$dependency"])) {
-                    throw new \LogicException('Missing dependency: ' . $entry['id'] . ' -> ' . $dependency);
+                    throw new \LogicException('Missing dependency: ' . $entry['id'] . " -> $dependency");
                 }
             }
         }

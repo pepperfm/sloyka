@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 $root = getcwd() ?: throw new \RuntimeException('Cannot determine application directory.');
-require $root . '/vendor/autoload.php';
+require "$root/vendor/autoload.php";
 
 if (!class_exists(DependencyFactory::class)) {
     fwrite(STDERR, "Migrations require doctrine/migrations.\n");
@@ -30,7 +30,7 @@ try {
         fwrite(STDERR, "Explicit --no-interaction is required.\n");
         exit(2);
     }
-    $loadConfig = require $root . '/config/database.php';
+    $loadConfig = require "$root/config/database.php";
     try {
         $config = $loadConfig(allowLocal: false);
     } catch (\InvalidArgumentException $error) {
@@ -41,7 +41,7 @@ try {
     $app = Application::configure($root)->with(new DatabaseModule(static fn() => $config))->build();
     $lifecycle = $app->get(ConnectionLifecycle::class);
     $connection = $app->get(Connection::class);
-    $configuration = require $root . '/config/migrations.php';
+    $configuration = require "$root/config/migrations.php";
     $factory = DependencyFactory::fromConnection(new ExistingConfiguration($configuration), new ExistingConnection($connection));
     $cli = new Console('Sloyka migrations');
     $cli->setAutoExit(false);

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App;
 
 use Sloyka\Http\ErrorMapper;
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/* Прикладной JS-safe диапазон до преобразования аргументов маршрута. */
-final class TaskId implements Middleware
+/*
+ * Прикладной JS-safe диапазон до преобразования аргументов маршрута.
+ */
+final class TaskId implements MiddlewareContract
 {
     public function handle(Request $request, \Closure $next): Response
     {

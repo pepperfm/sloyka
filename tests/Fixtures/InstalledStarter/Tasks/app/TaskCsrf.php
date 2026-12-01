@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App;
 
-use Sloyka\Http\Middleware;
+use Sloyka\Http\MiddlewareContract;
 use Sloyka\Session\CsrfTokens;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final readonly class TaskCsrf implements Middleware
+final readonly class TaskCsrf implements MiddlewareContract
 {
     public const string ACTION = 'tasks.mutations';
 

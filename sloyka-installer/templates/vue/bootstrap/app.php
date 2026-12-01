@@ -14,13 +14,13 @@ use Sloyka\Session\SessionModule;
 
 $root = dirname(__DIR__);
 /* SAPI supplies its already validated config/policy; typegen uses the same composition standalone. */
-$config ??= require $root . '/config/app.php';
+$config ??= require "$root/config/app.php";
 $diagnostics ??= new DiagnosticPolicy($root, enabled: $config['debug']);
 
 return Application::configure($root)->with(
     new HttpModule(allowedHosts: $config['allowedHosts'], diagnostics: $diagnostics),
-    new DatabaseModule(static fn() => (require $root . '/config/database.php')()),
-    new RoutingModule($root . '/routes/web.php', resultResolver: InertiaRenderer::class),
-    new FrontendModule($root . '/routes/pages.php', require $root . '/config/frontend.php'),
-    new SessionModule(new SessionConfig($config['sessionDir'], $root . '/public', cookieName: 'SLOYKASID')),
+    new DatabaseModule(static fn() => (require "$root/config/database.php")()),
+    new RoutingModule("$root/routes/web.php", resultResolver: InertiaRenderer::class),
+    new FrontendModule("$root/routes/pages.php", require "$root/config/frontend.php"),
+    new SessionModule(new SessionConfig($config['sessionDir'], "$root/public", cookieName: 'SLOYKASID')),
 );
