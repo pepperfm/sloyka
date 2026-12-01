@@ -2,7 +2,7 @@ import { createApp, h, type DefineComponent } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
 import ui from '@nuxt/ui/vue-plugin'
 import 'vite/modulepreload-polyfill'
-import './css/main.css'
+import '../css/main.css'
 
 const pages = import.meta.glob<DefineComponent>('./Pages/**/*.vue', { eager: true, import: 'default' })
 

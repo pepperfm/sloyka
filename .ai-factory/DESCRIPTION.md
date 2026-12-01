@@ -37,4 +37,4 @@ M4.2 (NARROW, в реализации): [ADR 0008](../docs/adr/0008-application-
 
 PHP style M4.2: FQN глобальных классов, block comments, PHPDoc only types/contracts, multiline complex guards, concat spaces; PHP-CS-Fixer + local token rules for comments/global scripts, review for semantic guard ordering. Frozen examples/tasks и research исключены.
 
-M4.2 Tasks 1–4 выполнены, review pending: ADR 0008 composition spike, PHP style и baseline checks. M4.2 progress 4/20; starter migration/CLI/diagnostics не начинались.
+M4.2 Tasks 1–4 приняты (0e3ebad, review и strict M1 PASS). Tasks 5–8 реализованы: общие bootstrap/app.php, явные config/routes, безопасная request boundary, новые resources/js и resources/css, backward-compatible GeneratedFiles target. Проверки PHP 8.5/8.6, PHPStan, formatter, typed contracts, DB lifecycle и локальные ZIP installs/release с browser HMR PASS. M4.2 progress 8/20; review checkpoint pending. Transitional Tasks остаётся до Tasks 9–11; app/ PSR-4 migration, generators и diagnostics впереди.

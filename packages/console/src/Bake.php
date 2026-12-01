@@ -51,8 +51,10 @@ final class Bake
                 $env['SLOYKA_PHP_BINARY'] = PHP_BINARY;
                 $env['SLOYKA_PHP_PORT'] = (string) $port;
                 $env['SLOYKA_VITE_PORT'] = (string) $vitePort;
-                $env['TASKS_VITE_ORIGIN'] = 'http://127.0.0.1:' . $vitePort;
-                $output->writeln('Application: http://127.0.0.1:' . $port . '/tasks');
+                /* Existing consumers retain the legacy dev-origin contract. */
+                $originVariable = is_file($root . '/bootstrap/app.php') ? 'SLOYKA_VITE_ORIGIN' : 'TASKS_VITE_ORIGIN';
+                $env[$originVariable] = 'http://127.0.0.1:' . $vitePort;
+                $output->writeln('Application: http://127.0.0.1:' . $port);
                 return self::execute($root, $bun, ['run', '--parallel', 'dev:php', 'dev:vite'], $env);
             }));
 

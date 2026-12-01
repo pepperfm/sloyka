@@ -125,7 +125,7 @@ def http(app, env, path, check):
 
 
 
-def bake_server(app, env, vue):
+def bake_server(app, env, vue, *, welcome=False, on_ready=None):
     """Test the actual CLI, from outside the application, with owned process cleanup."""
     with socket.socket() as php, socket.socket() as vite:
         php.bind(("127.0.0.1", 0))
@@ -134,7 +134,7 @@ def bake_server(app, env, vue):
     command = ["php", str(app / "bake"), "dev", "--port=" + str(ports[-1]),
                "--vite-port=" + str(ports[0])] if vue else [
         "php", str(app / "bake"), "serve", "--port=" + str(ports[0])]
-    clean = {k:v for k,v in env.items() if k != "TASKS_VITE_ORIGIN"}
+    clean = {k:v for k,v in env.items() if k not in ("TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
     proc = subprocess.Popen(command, cwd=app.parent, env=clean,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             stdin=subprocess.DEVNULL, start_new_session=True)
@@ -148,17 +148,21 @@ def bake_server(app, env, vue):
         until = time.monotonic() + 30
         while time.monotonic() < until:
             require(proc.poll() is None, "Bake exited before readiness")
-            body = ready("http://127.0.0.1:" + str(ports[-1]) + ("/tasks" if vue else "/"))
+            origin = "http://127.0.0.1:" + str(ports[-1])
+            body = ready(origin + ("/tasks" if vue and not welcome else "/"))
             vite = ready("http://127.0.0.1:" + str(ports[0]) + "/build/@vite/client") if vue else b""
             if body is not None and vite is not None:
                 if vue:
-                    require(inertia_page(body) and ("127.0.0.1:" + str(ports[0])).encode() in body, "Bake dev did not select Vite")
+                    page_ok = b'"component":"Welcome"' in body if welcome else inertia_page(body)
+                    require(page_ok and ("127.0.0.1:" + str(ports[0])).encode() in body, "Bake dev did not select Vite")
                 else:
                     require(json.loads(body)["app"] == "Sloyka", "Bake serve response differs")
                 break
             time.sleep(.1)
         else:
             raise RuntimeError("Bake failed to reach readiness")
+        if on_ready is not None:
+            on_ready(origin)
         os.killpg(proc.pid, signal.SIGINT)
         proc.wait(timeout=10)
         require(proc.returncode in (0, 130, -signal.SIGINT), "Unexpected Bake shutdown code")
@@ -268,7 +272,7 @@ def main():
                 run(["php", "bin/types-generate", "--check"], app, env)
                 require((app / "config/database.local.php").is_file(), "Local configuration absent")
                 # A freshly generated starter must be reachable before configuring a database.
-                clean = {k:v for k,v in env.items() if not k.startswith("TASKS_DB_")}
+                clean = {k:v for k,v in env.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))}
                 http(app, clean, "/", lambda body: b'"component":"Welcome"' in body)
                 print("Fresh Vue welcome page without database PASS", flush=True)
                 with DB["tasks_database"](env, migration_app=app) as (_, db_env):
@@ -278,17 +282,18 @@ def main():
                     # Fill the isolated local runtime profile without emitting credentials.
                     mapping = {"name":"NAME", "user":"USER", "password":"PASSWORD", "port":"PORT",
                                "host":"HOST", "socket":"SOCKET"}
-                    values = {key: db_env.get("TASKS_DB_" + suffix) for key, suffix in mapping.items()}
+                    prefix = DB["profile_prefix"](app)
+                    values = {key: db_env.get(prefix + suffix) for key, suffix in mapping.items()}
                     code = "return " + subprocess.check_output(
                         ["php", "-r", "echo var_export(json_decode(stream_get_contents(STDIN), true), true);"],
                         input=json.dumps(values), text=True) + ";"
                     local = app / "config/database.local.php"
                     local.write_text("<?php\n" + code + "\n")
                     local.chmod(0o600)
-                    clean = {k:v for k,v in db_env.items() if not k.startswith("TASKS_DB_")}
+                    clean = {k:v for k,v in db_env.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))}
                     http(app, clean, "/tasks", inertia_page)
                     # Partial explicit env must never merge with local runtime credentials.
-                    partial = {**clean, "TASKS_DB_NAME": values["name"]}
+                    partial = {**clean, prefix + "NAME": values["name"]}
                     result = subprocess.run(["php", "-r",
                         "require 'vendor/autoload.php'; try {(require 'config/database.php')(); exit(3);} catch (InvalidArgumentException $e) {exit(0);}"],
                         cwd=app, env=partial, capture_output=True, timeout=15)

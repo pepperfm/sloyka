@@ -135,6 +135,8 @@ def main():
         M1["verify_consumer_versions"](root_graph, graph, dev)
         routes = Path(directory) / "routes"
         routes.mkdir()
+        (routes / "public").mkdir()
+        (routes / "sessions").mkdir(mode=0o700)
         (routes / "routes.php").write_text("""<?php
 return static function (Framework\\Routing\\Router $router): void {
     foreach (['open', 'fail', 'lost'] as $action) {

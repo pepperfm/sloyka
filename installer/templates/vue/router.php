@@ -23,7 +23,8 @@ if (
         require_once __DIR__ . '/vendor/autoload.php';
         try {
             $request = Request::createFromGlobals();
-            (require __DIR__ . '/bootstrap.php')->get(HostPolicy::class)->validate($request);
+            $config = require __DIR__ . '/config/app.php';
+            (new HostPolicy($config['allowedHosts']))->validate($request);
             if (
                 !$request->headers->has('X-HTTP-METHOD-OVERRIDE')
                 && $request->getMethod() === $request->getRealMethod()

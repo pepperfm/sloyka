@@ -3,7 +3,6 @@
 
 declare(strict_types=1);
 
-use App\TaskApplication;
 use Framework\Types\ContractGenerator;
 use Framework\Types\ExportSelection;
 use Framework\Types\GeneratedFiles;
@@ -32,9 +31,9 @@ try {
     if (!$selection instanceof ExportSelection) {
         throw new \LogicException('Expected ExportSelection.');
     }
-    $snapshot = TaskApplication::configure($root)->declare();
+    $snapshot = (require $root . '/bootstrap/app.php')->declare();
     $files = (new ContractGenerator())->generate($snapshot, $selection);
-    (new GeneratedFiles())->synchronize($root, $files, $argc === 2);
+    (new GeneratedFiles())->synchronize($root, $files, $argc === 2, relativeDirectory: 'resources/js/generated');
     fwrite(STDOUT, $argc === 2 ? "Generated contracts are current.\n" : "Generated contracts are current or updated.\n");
 } catch (\Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

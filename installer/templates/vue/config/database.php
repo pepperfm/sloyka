@@ -7,15 +7,18 @@ use Framework\Database\DatabaseConfig;
 /* Explicit process environment takes precedence as a complete profile, not field by field. */
 return static function (bool $allowLocal = true): DatabaseConfig {
     $keys = [
-        'name' => 'TASKS_DB_NAME',
-        'user' => 'TASKS_DB_USER',
-        'password' => 'TASKS_DB_PASSWORD',
-        'host' => 'TASKS_DB_HOST',
-        'socket' => 'TASKS_DB_SOCKET',
-        'port' => 'TASKS_DB_PORT',
+        'name' => 'SLOYKA_DB_NAME',
+        'user' => 'SLOYKA_DB_USER',
+        'password' => 'SLOYKA_DB_PASSWORD',
+        'host' => 'SLOYKA_DB_HOST',
+        'socket' => 'SLOYKA_DB_SOCKET',
+        'port' => 'SLOYKA_DB_PORT',
     ];
     $environment = [];
     foreach ($keys as $key => $variable) {
+        if (getenv('TASKS_DB_' . strtoupper($key)) !== false) {
+            throw new \InvalidArgumentException('Legacy database environment is not supported here; use a complete SLOYKA_DB_* profile.');
+        }
         $value = getenv($variable);
         if ($value !== false) {
             $environment[$key] = $value;

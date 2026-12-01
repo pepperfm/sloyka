@@ -162,6 +162,11 @@ def main():
                 else:
                     run([php,"bin/types-generate","--check"],app,local)
                     run(["bun","audit"],app,{k:v for k,v in local.items() if k!="COMPOSER_DISABLE_NETWORK"},timeout=60)
+                    hmr_env = {k:v for k,v in local.items() if not k.startswith(("TASKS_DB_", "SLOYKA_DB_"))
+                               and k not in ("TASKS_SESSION_DIR", "SLOYKA_SESSION_DIR", "TASKS_VITE_ORIGIN", "SLOYKA_VITE_ORIGIN")}
+                    V["bake_server"](app, hmr_env, True, welcome=True,
+                        on_ready=lambda origin: run(["bun","run","scenario.mjs",origin,"welcome-hmr",
+                            str(app/"resources/js/Pages/Welcome.vue")],browser,hmr_env,timeout=60))
                     with DB["tasks_database"](local,migration_app=app) as (cluster, db_env):
                         DB["verify_tasks_target"](app,db_env,ROOT/"tests/Fixtures/Database/owned-tasks.php")
                         no_dev(app,local,composer,lock)
@@ -169,7 +174,7 @@ def main():
                         # Runtime clone contains only PHP and prebuilt assets.
                         runtime=work/("runtime-"+version)
                         runtime.mkdir()
-                        for n in ("bootstrap.php","routes.php","pages.php","router.php","vendor","public","src"):
+                        for n in ("bootstrap","routes","router.php","vendor","public","src"):
                             src=app/n
                             if src.is_dir():
                                 if n=="src":
@@ -181,10 +186,11 @@ def main():
                             else:
                                 shutil.copy2(src,runtime/n)
                         (runtime/"config").mkdir()
-                        shutil.copy2(app/"config/database.php",runtime/"config/database.php")
+                        for file in ("app.php", "frontend.php", "database.php"):
+                            shutil.copy2(app/"config"/file, runtime/"config"/file)
                         (runtime/"storage").mkdir(mode=0o700)
                         (runtime/"storage/sessions").mkdir(mode=0o700)
-                        clean={k:v for k,v in db_env.items() if k not in ("TASKS_VITE_ORIGIN","TASKS_SESSION_DIR")}
+                        clean={k:v for k,v in db_env.items() if k not in ("TASKS_VITE_ORIGIN","TASKS_SESSION_DIR","SLOYKA_VITE_ORIGIN","SLOYKA_SESSION_DIR")}
                         require(not (runtime/"node_modules").exists() and not (runtime/"bin").exists(),"Dev artifacts leaked")
                         DB["verify_tasks_target"](runtime,clean,ROOT/"tests/Fixtures/Database/owned-tasks.php")
                         for mode in ("create","restart"):

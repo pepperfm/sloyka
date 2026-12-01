@@ -8,7 +8,7 @@ namespace Framework\Types;
 final class GeneratedFiles
 {
     /** @param array{contracts: string, pages: string, routes: string} $files */
-    public function synchronize(string $projectRoot, array $files, bool $check = false): void
+    public function synchronize(string $projectRoot, array $files, bool $check = false, string $relativeDirectory = 'src/generated'): void
     {
         /* Require an explicit canonical absolute root; do not silently follow aliases. */
         $projectRoot = rtrim($projectRoot, DIRECTORY_SEPARATOR);
@@ -22,11 +22,7 @@ final class GeneratedFiles
         ) {
             throw new \LogicException('Invalid project root.');
         }
-        $source = $root . '/src';
-        if (is_link($source) || !is_dir($source)) {
-            throw new \LogicException('Expected real src directory.');
-        }
-        $directory = $source . '/generated';
+        $directory = $this->directory($root, $relativeDirectory);
         $expected = [];
         foreach (['contracts', 'pages', 'routes'] as $name) {
             $content = $files[$name];
@@ -39,7 +35,11 @@ final class GeneratedFiles
             $expected[$name . '.ts'] = $content;
         }
         $exists = is_dir($directory);
-        if (is_link($directory) || (!$exists && file_exists($directory))) {
+        if (
+            is_link($directory)
+            || (!$exists && file_exists($directory))
+            || ($exists && realpath($directory) !== $directory)
+        ) {
             throw new \LogicException('Unsafe generated directory.');
         }
         $current = [];
@@ -80,6 +80,33 @@ final class GeneratedFiles
             throw new \LogicException('Cannot create generated directory.');
         }
         $this->replace($directory, $changed);
+    }
+
+    /* Parents must already exist and must not be aliases; only the last directory may be created. */
+    private function directory(string $root, string $relativeDirectory): string
+    {
+        if (
+            strlen($relativeDirectory) > 1024
+            || preg_match('~^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$~D', $relativeDirectory) !== 1
+        ) {
+            throw new \LogicException('Invalid relative generated directory.');
+        }
+
+        $parts = explode('/', $relativeDirectory);
+        $leaf = array_pop($parts);
+        $directory = $root;
+        foreach ($parts as $part) {
+            $directory .= '/' . $part;
+            if (
+                is_link($directory)
+                || !is_dir($directory)
+                || realpath($directory) !== $directory
+            ) {
+                throw new \LogicException('Expected real generated parent directory.');
+            }
+        }
+
+        return $directory . '/' . $leaf;
     }
 
     /** @param array<string, string> $files */

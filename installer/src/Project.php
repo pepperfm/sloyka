@@ -40,6 +40,8 @@ final class Project
                 (str_starts_with($key, 'COMPOSER') && (!$composer || !in_array($key, $allowed, true)))
                 || str_starts_with($key, 'GIT_')
                 || str_starts_with($key, 'TASKS_DB_')
+                || str_starts_with($key, 'SLOYKA_DB_')
+                || in_array($key, ['TASKS_VITE_ORIGIN', 'TASKS_SESSION_DIR', 'SLOYKA_VITE_ORIGIN', 'SLOYKA_SESSION_DIR', 'SLOYKA_APP_DEBUG'], true)
                 || $key === 'INIT_CWD'
             ) {
                 unset($environment[$key]);

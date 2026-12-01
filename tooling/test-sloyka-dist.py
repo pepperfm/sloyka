@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Regression tests for the local distribution builder."""
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 D = runpy.run_path(str(Path(__file__).with_name("build-sloyka-dist.py")))
@@ -57,6 +59,37 @@ class DistributionTest(unittest.TestCase):
         out = self.root / "fixtures"
         verify["extract_fixtures"](self.repo, commit, out, ["fixture.json"])
         self.assertEqual(json.loads((out / "fixture.json").read_text()), {"value": "committed"})
+
+    def test_isolated_composer_drops_inherited_application_configuration(self):
+        isolated = runpy.run_path(str(Path(__file__).with_name("sloyka-composer-env.py")))["isolated_composer"]
+        inherited = {
+            "TASKS_DB_NAME": "fixture",
+            "TASKS_DB_MARKER": "fixture",
+            "SLOYKA_DB_NAME": "fixture",
+            "SLOYKA_DB_PORT": "5432",
+            "TASKS_VITE_ORIGIN": "http://127.0.0.1:5173",
+            "TASKS_SESSION_DIR": "/fixture/legacy",
+            "SLOYKA_VITE_ORIGIN": "http://127.0.0.1:5174",
+            "SLOYKA_SESSION_DIR": "/fixture/current",
+            "SLOYKA_APP_DEBUG": "1",
+            "SLOYKA_PHP_BINARY": "/fixture/php",
+            "SLOYKA_PHP_PORT": "8000",
+            "SLOYKA_VITE_PORT": "5174",
+            "COMPOSER_VENDOR_DIR": "/fixture/vendor",
+            "COMPOSER_HOME": "/fixture/composer",
+        }
+        baseline = {"PATH": "/fixture/bin", "HOME": "/fixture/home"}
+        with patch.dict(os.environ, baseline | inherited, clear=True):
+            with patch("subprocess.check_output", side_effect=[str(self.root / "cache"), "true"]) as composer:
+                env = isolated(self.repo, self.root / "home")
+            self.assertEqual(dict(os.environ), baseline | inherited)
+        forbidden = set(inherited) - {"COMPOSER_HOME"}
+        for candidate in [env, *(call.kwargs["env"] for call in composer.call_args_list)]:
+            self.assertFalse(forbidden.intersection(candidate))
+            self.assertEqual(candidate["PATH"], baseline["PATH"])
+            self.assertEqual(candidate["HOME"], baseline["HOME"])
+        self.assertEqual(env["COMPOSER_HOME"], str(self.root / "home"))
+        self.assertEqual(env["COMPOSER_DISABLE_NETWORK"], "1")
 
     def test_collision_rejected(self):
         path = self.repo / "packages/core/composer.json"

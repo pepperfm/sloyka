@@ -7,7 +7,7 @@ composer install
 php bake serve
 ```
 
-Open http://127.0.0.1:8000/ (JSON), /health or /hello/world. Edit routes.php and src/. The PHP development server is loopback-only, not production deployment.
+Open http://127.0.0.1:8000/ (JSON), /health or /hello/world. Edit routes/web.php and src/. The composition root is bootstrap/app.php. The PHP development server is loopback-only, not production deployment.
 
 Sloyka is experimental. Without a Composer lock the first dependency resolution creates one; commit the resulting application lock only when it contains portable distribution URLs.
 

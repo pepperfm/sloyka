@@ -7,7 +7,7 @@ import ui from '@nuxt/ui/vite'
 // Vite checks lexical allow/deny paths; reject direct symlink aliases as well.
 function rejectSymlinkRequests(): Plugin {
   return {
-    name: 'tasks-dev-file-boundary',
+    name: 'sloyka-dev-file-boundary',
     apply: 'serve',
     configureServer(server) {
       const root = realpathSync(server.config.root)
@@ -56,7 +56,7 @@ export default defineConfig({
     cors: { origin: 'http://127.0.0.1:' + phpPort },
     fs: {
       strict: true,
-      allow: ['src', 'node_modules'],
+      allow: ['resources', 'node_modules'],
       // Preserve Vite 8.4 defaults when overriding the deny array.
       deny: [
         '.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**',
@@ -64,5 +64,5 @@ export default defineConfig({
       ]
     }
   },
-  build: { manifest: true, outDir: 'public/build', rollupOptions: { input: 'src/app.ts' } }
+  build: { manifest: true, outDir: 'public/build', rollupOptions: { input: 'resources/js/app.ts' } }
 })

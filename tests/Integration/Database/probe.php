@@ -11,6 +11,8 @@ use Framework\Database\DatabaseModule;
 use Framework\Http\HttpEntrypoint;
 use Framework\Http\HttpModule;
 use Framework\Routing\RoutingModule;
+use Framework\Session\SessionConfig;
+use Framework\Session\SessionModule;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -65,6 +67,68 @@ final readonly class DatabaseController
 
         return new Response('lost');
     }
+}
+
+/* Exercise the exact starter boundary, not a local reimplementation of its cleanup. */
+function verifyStarterBoundary(string $root, DatabaseConfig $config): void
+{
+    $boundary = require dirname(__DIR__, 3) . '/installer/templates/vue/bootstrap/request.php';
+    $storage = $root . '/sessions';
+    $public = $root . '/public';
+    $cookie = [];
+    $saved = null;
+    $sessionId = session_id();
+    $savePath = ini_get('session.save_path');
+    foreach (['open' => 200, 'fail' => 500, 'lost' => 500] as $action => $status) {
+        $app = Application::configure($root)->with(
+            new HttpModule(),
+            new RoutingModule($root . '/routes.php'),
+            new DatabaseModule(static fn (): DatabaseConfig => $config),
+            new SessionModule(new SessionConfig($storage, $public, cookieName: 'SLOYKASID')),
+        )->build();
+        $connection = $app->get(Connection::class);
+        $lifecycle = $app->get(ConnectionLifecycle::class);
+        $observation = new \CleanupObservation();
+        $response = $app->get(HttpEntrypoint::class)->handle(
+            Request::create('http://localhost/' . $action, cookies: $cookie),
+            static function (Request $request, \Closure $next) use ($app, $boundary, $observation, $action): Response {
+                try {
+                    return $boundary($app, $request, static function (Request $current) use ($next, $observation, $action): Response {
+                        $current->getSession()->set('boundary_probe', $action);
+                        $prepared = $next($current);
+                        $observation->returned = $prepared->getStatusCode() === 200 && $prepared->getContent() === $action;
+
+                        return $prepared;
+                    });
+                } catch (DriverException $error) {
+                    $observation->rollbackState = $error->getSQLState();
+                    throw $error;
+                }
+            },
+        );
+
+        verify($response->getStatusCode() === $status, 'Unexpected starter boundary status: ' . $action);
+        verify($response->getContent() === ($status === 500 ? 'Internal Server Error' : 'open'), 'Unsafe starter boundary body.');
+        verify(!$connection->isConnected(), 'Starter did not close connection: ' . $action);
+        verify($lifecycle->__debugInfo() === ['resolved' => false, 'closed' => true], 'Starter graph not closed.');
+        verify(session_status() === PHP_SESSION_NONE && session_id() === $sessionId && ini_get('session.save_path') === $savePath, 'Native session state not restored.');
+        verify($observation->rollbackState === ($action === 'lost' ? '3B001' : null), 'Unexpected starter rollback state.');
+        verify($observation->returned === ($action !== 'fail'), 'Unexpected prepared controller response.');
+        $cookies = $response->headers->getCookies();
+        if ($status === 200) {
+            verify(count($cookies) === 1 && $cookies[0]->getName() === 'SLOYKASID', 'Missing starter session cookie.');
+            $id = $cookies[0]->getValue();
+            verify(is_string($id) && preg_match('/^[a-zA-Z0-9,-]{22,250}$/D', $id) === 1, 'Invalid session identifier.');
+            $cookie = ['SLOYKASID' => $id];
+            $saved = file_get_contents($storage . '/sess_' . $id);
+            verify(is_string($saved) && str_contains($saved, 'open'), 'Successful session was not persisted.');
+        } else {
+            verify($cookies === [], 'Failed starter boundary emitted a cookie.');
+            verify(is_string($saved) && isset($cookie['SLOYKASID']) && file_get_contents($storage . '/sess_' . $cookie['SLOYKASID']) === $saved, 'Failed starter boundary changed persisted session.');
+        }
+    }
+
+    echo "Starter request boundary: controller failure, native rollback failure, session commit/abort and graph closure PASS\n";
 }
 
 try {
@@ -148,6 +212,7 @@ try {
         },
     );
     verify($response->getStatusCode() === 500 && $response->getContent() === 'Internal Server Error' && $calls === 1, 'Unsafe failed factory.');
+    verifyStarterBoundary($root, $config);
     echo "HTTP success, throw, native rollback failure, host/factory boundary PASS\n";
 } catch (\ProbeFailure $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);

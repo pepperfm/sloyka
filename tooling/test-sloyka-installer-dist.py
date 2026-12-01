@@ -62,6 +62,35 @@ class InstallerDistributionTest(unittest.TestCase):
         expected = json.loads((self.source / "distribution.json").read_text())["templates"]["vue"]
         self.assertEqual(actual, sorted(expected))
 
+    def test_installer_subprocess_environment_does_not_inherit_app_profile(self):
+        env = dict(__import__("os").environ)
+        for key in ("TASKS_DB_NAME", "TASKS_DB_MARKER", "SLOYKA_DB_NAME", "SLOYKA_DB_PORT",
+                    "TASKS_VITE_ORIGIN", "TASKS_SESSION_DIR", "SLOYKA_VITE_ORIGIN",
+                    "SLOYKA_SESSION_DIR", "SLOYKA_APP_DEBUG"):
+            env[key] = "fixture"
+        env["SLOYKA_PHP_BINARY"] = "fixture-runner"
+        env["SLOYKA_PHP_PORT"] = "45174"
+        env["SLOYKA_VITE_PORT"] = "45173"
+        code = r"""
+require $argv[1] . '/src/Project.php';
+$project = new Sloyka\Installer\Project();
+$method = new ReflectionMethod($project, 'environment');
+foreach ([true, false] as $composer) {
+    $values = $method->invoke($project, $argv[2], $composer);
+    foreach (array_keys($values) as $key) {
+        if (str_starts_with($key, 'TASKS_DB_') || str_starts_with($key, 'SLOYKA_DB_')
+            || in_array($key, ['TASKS_VITE_ORIGIN','TASKS_SESSION_DIR','SLOYKA_VITE_ORIGIN',
+                'SLOYKA_SESSION_DIR','SLOYKA_APP_DEBUG'], true)) exit(2);
+    }
+    if ($values['SLOYKA_PHP_BINARY'] !== 'fixture-runner'
+        || $values['SLOYKA_PHP_PORT'] !== '45174'
+        || $values['SLOYKA_VITE_PORT'] !== '45173') exit(3);
+}
+"""
+        result = subprocess.run(["php", "-r", code, str(self.source), str(self.target)],
+                                env=env, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0)
+
     def test_missing_allowed_file_fails_before_copy(self):
         (self.source / "templates/vue/src/TaskController.php").unlink()
         with self.assertRaises((ValueError, OSError)):
@@ -72,7 +101,7 @@ class InstallerDistributionTest(unittest.TestCase):
     def test_symlink_file_rejected(self):
         file = self.source / "templates/vue/src/TaskController.php"
         file.unlink()
-        file.symlink_to("TaskApplication.php")
+        file.symlink_to("TaskStore.php")
         with self.assertRaises(ValueError):
             PACK["entries"](self.source)
         self.copy(2)
