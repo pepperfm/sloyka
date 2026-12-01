@@ -69,7 +69,7 @@ final readonly class InertiaRenderer implements ResultResolverContract
             throw new \LogicException('Unsafe page URL.');
         }
         $assets = $this->vite->resolve();
-        $inertia = ''
+        $inertia = ($original->headers->get('X-Inertia') ?? '')
             |> trim(...)
             |> strtolower(...)
             |> (fn($x) => in_array($x, ['true', '1'], true));
